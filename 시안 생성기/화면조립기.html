@@ -1,0 +1,3615 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TourLive 화면 조립기</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    /* ===== DESIGN TOKENS ===== */
+    :root {
+      --c-primary:       #FF730D;
+      --c-primary-hover: #FF5811;
+      --c-primary-light: #FFF3EC;
+      --c-primary-soft:  #FFF8F3;
+      --c-bg-elevated:   #F2F4F6;
+      --c-bg-pressed:    #E5E8EB;
+      --c-text-strong:   #1A1A1A;
+      --c-text-default:  #3A3A3A;
+      --c-text-subtle:   #8A8A8A;
+      --c-text-disabled: #A0A0A0;
+      --c-text-inverse:  #FFFFFF;
+      --c-bg-page:       #FFFFFF;
+      --c-bg-subtle:     #F9F9F9;
+      --c-bg-muted:      #F2F4F7;
+      --c-border:        #D1D1D1;
+      --c-border-strong: #A0A0A0;
+      --c-success:       #19B800;
+      --c-success-light: #E8FFF3;
+      --c-error:         #FA3E4D;
+      --c-error-light:   #FFF0F0;
+      --c-warning:       #FF9652;
+      --c-warning-light: #FFF3EC;
+      --r-sm: 8px;  --r-md: 12px;  --r-lg: 16px;  --r-xl: 20px;  --r-full: 9999px;
+      --sh-card:  0px 2px 8px 0px rgba(0,0,0,0.05);
+      --sh-hover: 0px 4px 12px 0px rgba(0,0,0,0.30);
+      --font: 'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,sans-serif;
+      --motion-fast:   150ms cubic-bezier(0.4,0,0.2,1);
+      --motion-normal: 250ms cubic-bezier(0.4,0,0.2,1);
+      --motion-spring: 250ms cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    /* ===== RESET ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); background: #F2F4F6; color: var(--c-text-strong); height: 100vh; overflow: hidden; }
+
+    /* ===== LAYOUT ===== */
+    .app { display: flex; height: 100vh; }
+
+    /* ===== LEFT PANEL ===== */
+    .left-panel {
+      width: 468px; min-width: 468px;
+      background: #FFFFFF;
+      border-right: 1px solid #E5E8EB;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 18px 22px 16px;
+      border-bottom: 1px solid #F2F4F6;
+      flex-shrink: 0;
+    }
+    .panel-header .logo-row {
+      display: flex; align-items: center; gap: 6px; margin-bottom: 2px;
+    }
+    .panel-header .logo-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--c-primary);
+      box-shadow: 0 0 0 4px var(--c-primary-light);
+    }
+    .panel-header .logo-text {
+      font-size: 12px; font-weight: 700; color: var(--c-primary); letter-spacing: 0.04em;
+    }
+    .panel-header h1 {
+      font-size: 15px; font-weight: 700; color: var(--c-text-strong);
+    }
+
+    /* Component list + layer list */
+    .panel-tabs { display: none; }
+    .panel-body {
+      flex: 1; min-height: 0;
+      display: grid; grid-template-columns: 280px 188px;
+      overflow: hidden;
+    }
+    .panel-pane { min-height: 0; overflow-y: auto; padding: 16px 14px; }
+    .panel-pane::-webkit-scrollbar { width: 4px; }
+    .panel-pane::-webkit-scrollbar-thumb { background: #D1D6DB; border-radius: 999px; }
+    #paneComp { border-right: 1px solid #F2F4F6; }
+    #paneLayer { display: flex; flex-direction: column; background: #FAFBFC; padding: 16px 12px; }
+    .layer-panel-title {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; font-weight: 700; letter-spacing: 0;
+      color: #6B7684; text-transform: none;
+      margin: 0 0 10px; padding: 0 4px;
+    }
+    .layer-panel-title .material-icons { font-size: 16px; color: #8B95A1; }
+
+    /* Layer list */
+    .layer-empty {
+      font-size: 12px; color: #8B95A1;
+      text-align: center; padding: 40px 10px; line-height: 1.8;
+    }
+    .layer-item {
+      display: flex; align-items: center; gap: 8px;
+      min-height: 42px; padding: 8px 9px; border-radius: 12px;
+      cursor: pointer; transition: background var(--motion-fast), box-shadow var(--motion-fast), transform var(--motion-fast);
+      border: 1px solid transparent; background: transparent;
+    }
+    .layer-item:hover { background: #FFFFFF; box-shadow: 0 2px 8px rgba(0,27,55,0.06); }
+    .layer-item.selected { background: #FFFFFF; border-color: #FFD9C2; box-shadow: 0 4px 12px rgba(255,115,13,0.14); }
+    .layer-item .material-icons {
+      width: 26px; height: 26px; border-radius: 9px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 15px; color: #6B7684; background: #F2F4F6; flex-shrink: 0;
+    }
+    .layer-item.selected .material-icons { color: var(--c-primary); background: var(--c-primary-light); }
+    .layer-name { flex: 1; font-size: 12px; color: #333D4B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+    .layer-item.selected .layer-name { color: #191F28; font-weight: 700; }
+    .layer-tag {
+      font-size: 10px; font-weight: 700; color: #6B7684;
+      background: #F2F4F6; padding: 3px 6px; border-radius: var(--r-full);
+      flex-shrink: 0;
+    }
+    .layer-divider { display: none; }
+    .layer-group-label {
+      font-size: 10px; font-weight: 700; color: #8B95A1;
+      padding: 14px 4px 6px; letter-spacing: 0;
+    }
+
+    .section-label {
+      font-size: 12px; font-weight: 700; letter-spacing: 0;
+      color: #4E5968; text-transform: none;
+      margin: 20px 0 10px; padding-left: 2px;
+    }
+    .section-label:first-child { margin-top: 0; }
+
+    /* Screen Type Grid */
+    .screen-type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .screen-type-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 12px 6px 11px;
+      border: 1px solid transparent; border-radius: 14px;
+      background: #F7F8FA; cursor: pointer;
+      transition: background var(--motion-fast), color var(--motion-fast), box-shadow var(--motion-fast), transform var(--motion-fast);
+      font-family: var(--font);
+      font-size: 12px; font-weight: 700; color: #4E5968;
+      line-height: 1.35;
+    }
+    .screen-type-btn:hover {
+      color: #191F28; background: #F2F4F6;
+      box-shadow: inset 0 0 0 1px #E5E8EB;
+    }
+    .screen-type-btn.active {
+      border-color: #FFC7A3; background: var(--c-primary-soft);
+      color: var(--c-primary); font-weight: 800;
+      box-shadow: 0 4px 12px rgba(255,115,13,0.14);
+    }
+    .screen-type-btn .material-icons { font-size: 22px; }
+
+    /* Component Group */
+    .comp-group-label {
+      font-size: 11px; font-weight: 700; color: #8B95A1;
+      letter-spacing: 0; text-transform: none;
+      margin: 18px 0 7px; padding-left: 2px;
+    }
+    .comp-group-label:first-child { margin-top: 0; }
+
+    .comp-item {
+      display: flex; align-items: center; gap: 10px;
+      min-height: 46px; padding: 9px 11px;
+      border: 1px solid transparent; border-radius: 14px;
+      background: #F7F8FA; cursor: grab;
+      transition: background var(--motion-fast), box-shadow var(--motion-fast), transform var(--motion-fast), border-color var(--motion-fast);
+      user-select: none; margin-bottom: 6px;
+    }
+    .comp-item:hover {
+      border-color: #E5E8EB; background: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(0,27,55,0.08);
+      transform: translateY(-1px);
+    }
+    .comp-item:active { cursor: grabbing; transform: translateY(0); background: #F2F4F6; }
+    .comp-item .material-icons {
+      width: 28px; height: 28px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 17px; color: #6B7684; background: #FFFFFF; flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px #E5E8EB;
+    }
+    .comp-item:hover .material-icons { color: var(--c-primary); background: var(--c-primary-light); box-shadow: none; }
+    .comp-item .comp-label {
+      font-size: 13px; color: #333D4B; flex: 1; font-weight: 700;
+    }
+    .comp-item:hover .comp-label { color: #191F28; }
+    .comp-item .comp-tag {
+      font-size: 10px; font-weight: 700; color: #6B7684;
+      background: #E5E8EB; padding: 3px 7px; border-radius: var(--r-full);
+    }
+
+    /* ===== CENTER CANVAS AREA ===== */
+    .center-area {
+      flex: 1; display: flex; flex-direction: column;
+      overflow: hidden; min-width: 0;
+    }
+
+    .canvas-toolbar {
+      height: 52px; min-height: 52px;
+      background: var(--c-bg-page);
+      border-bottom: 1px solid var(--c-border);
+      display: flex; align-items: center;
+      padding: 0 20px; gap: 8px;
+    }
+    .canvas-title {
+      flex: 1; font-size: 14px; font-weight: 600; color: var(--c-text-strong);
+    }
+    .canvas-title .screen-type-tag {
+      display: inline-flex; align-items: center;
+      background: var(--c-bg-muted);
+      color: var(--c-text-subtle);
+      font-size: 11px; font-weight: 400;
+      padding: 2px 8px; border-radius: var(--r-full); margin-left: 8px;
+    }
+
+    .tb-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 0 12px; height: 32px;
+      border-radius: var(--r-sm); font-family: var(--font);
+      font-size: 12px; font-weight: 500; cursor: pointer;
+      transition: all var(--motion-fast); border: 1.5px solid var(--c-border);
+      background: var(--c-bg-page); color: var(--c-text-strong);
+    }
+    .tb-btn:hover { background: var(--c-bg-muted); }
+    .tb-btn .material-icons { font-size: 14px; }
+    .tb-btn.danger { border-color: #FFB0B0; color: var(--c-error); }
+    .tb-btn.danger:hover { background: var(--c-error-light); }
+    .tb-btn.cta {
+      background: var(--c-primary); border-color: var(--c-primary);
+      color: #FFFFFF; font-weight: 600;
+    }
+    .tb-btn.cta:hover { background: var(--c-primary-hover); border-color: var(--c-primary-hover); }
+
+    /* Canvas scroll area */
+    .canvas-scroll {
+      flex: 1; overflow-y: auto; overflow-x: hidden;
+      display: flex; justify-content: center; align-items: flex-start;
+      padding: 28px 24px;
+    }
+    .canvas-scroll::-webkit-scrollbar { width: 5px; }
+    .canvas-scroll::-webkit-scrollbar-thumb { background: #D1D1D1; border-radius: 3px; }
+
+    /* ===== CANVAS TABS ===== */
+    .canvas-tabs {
+      height: 40px; min-height: 40px;
+      background: var(--c-bg-muted);
+      border-bottom: 1px solid var(--c-border);
+      display: flex; align-items: center;
+      padding: 0 12px; gap: 3px;
+      overflow-x: auto; overflow-y: hidden;
+      flex-shrink: 0;
+    }
+    .canvas-tabs::-webkit-scrollbar { height: 0; }
+
+    .canvas-tab {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 28px; padding: 0 10px 0 12px;
+      border-radius: var(--r-sm); border: 1px solid transparent;
+      font-family: var(--font); font-size: 12px; font-weight: 400;
+      color: var(--c-text-subtle); cursor: pointer; white-space: nowrap;
+      transition: all var(--motion-fast); background: transparent;
+      flex-shrink: 0;
+    }
+    .canvas-tab:hover { background: var(--c-bg-page); color: var(--c-text-default); }
+    .canvas-tab.active {
+      background: var(--c-bg-page); color: var(--c-text-strong);
+      font-weight: 600; border-color: var(--c-border);
+      box-shadow: var(--sh-card);
+    }
+    .canvas-tab .tab-close {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 16px; height: 16px; border-radius: var(--r-full);
+      font-size: 12px; color: var(--c-text-disabled);
+      transition: all var(--motion-fast); flex-shrink: 0;
+    }
+    .canvas-tab .tab-close:hover { background: var(--c-bg-muted); color: var(--c-error); }
+    .canvas-tab .tab-close .material-icons { font-size: 12px; }
+
+    .canvas-tab-add {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: var(--r-sm);
+      border: 1px dashed var(--c-border); background: transparent;
+      color: var(--c-text-disabled); cursor: pointer; flex-shrink: 0;
+      transition: all var(--motion-fast);
+    }
+    .canvas-tab-add:hover { border-color: var(--c-primary); color: var(--c-primary); background: var(--c-primary-light); }
+    .canvas-tab-add .material-icons { font-size: 16px; }
+    .canvas-tab-add:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    /* Phone frames: only active shown */
+    .phone-frame-wrap { display: none; }
+    .phone-frame-wrap.active { display: block; }
+
+    /* Phone frame */
+    .phone-frame {
+      width: 375px; height: 780px; flex-shrink: 0;
+      background: #FFFFFF;
+      border-radius: 44px;
+      box-shadow: 0 0 0 1.5px rgba(0,0,0,0.10), 0 0 0 8px rgba(255,255,255,0.5), 0 16px 60px rgba(0,0,0,0.20);
+      overflow: hidden; position: relative;
+      display: flex; flex-direction: column; align-items: stretch;
+    }
+
+    .phone-status {
+      height: 44px;
+      background: var(--c-bg-page);
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 12px 28px 0;
+      flex-shrink: 0; position: relative;
+    }
+    .phone-status .time {
+      font-size: 15px; font-weight: 700; color: var(--c-text-strong);
+    }
+    .phone-status .status-icons {
+      display: flex; align-items: center; gap: 5px;
+    }
+    .phone-status .material-icons { font-size: 15px; color: var(--c-text-strong); }
+
+    /* Phone screen (drop zone) */
+    .phone-screen {
+      width: 375px; flex: 1; min-height: 0;
+      background: var(--c-bg-page);
+      overflow-y: auto; overflow-x: hidden;
+      transition: background var(--motion-fast);
+    }
+    .phone-screen::-webkit-scrollbar { width: 3px; }
+    .phone-screen::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 2px; }
+    .phone-screen.drag-over { background: var(--c-primary-light); }
+
+    /* Empty state */
+    .canvas-empty {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 60px 32px;
+      gap: 12px; color: var(--c-text-disabled);
+    }
+    .canvas-empty .material-icons { font-size: 52px; opacity: 0.5; }
+    .canvas-empty .empty-title { font-size: 14px; font-weight: 600; color: var(--c-text-disabled); }
+    .canvas-empty .empty-sub { font-size: 12px; text-align: center; line-height: 1.6; }
+
+    /* Canvas component wrapper */
+    .cv-item {
+      position: relative; cursor: pointer;
+      outline: 2px solid transparent; outline-offset: -2px;
+      transition: outline-color var(--motion-fast);
+    }
+    .cv-item:hover { outline-color: rgba(255,115,13,0.4); }
+    .cv-item.selected { outline-color: var(--c-primary); }
+
+    .cv-controls {
+      position: absolute; top: 4px; right: 4px;
+      display: flex; gap: 3px; z-index: 50;
+      opacity: 0; transition: opacity var(--motion-fast);
+    }
+    .cv-item:hover .cv-controls,
+    .cv-item.selected .cv-controls { opacity: 1; }
+
+    .cv-ctrl-btn {
+      width: 22px; height: 22px; border-radius: var(--r-full);
+      display: flex; align-items: center; justify-content: center;
+      border: none; cursor: pointer; font-size: 12px;
+      transition: transform var(--motion-fast);
+    }
+    .cv-ctrl-btn:hover { transform: scale(1.12); }
+    .cv-ctrl-btn.up, .cv-ctrl-btn.dn {
+      background: rgba(58,58,58,0.85); color: #FFFFFF;
+    }
+    .cv-ctrl-btn.del { background: var(--c-error); color: #FFFFFF; }
+    .cv-ctrl-btn .material-icons { font-size: 13px; }
+
+    /* BottomTab / StickyBottomCTA fixed to bottom of phone screen */
+    .cv-item.fixed-bottom,
+    .cv-item.fixed-cta {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 20;
+      pointer-events: all;
+    }
+    .cv-item.fixed-bottom .cv-controls,
+    .cv-item.fixed-cta .cv-controls {
+      pointer-events: all; position: absolute; top: 8px; right: 8px; z-index: 10;
+    }
+
+    /* Drop indicator line */
+    .drop-indicator {
+      height: 3px; background: var(--c-primary);
+      border-radius: 2px; margin: 0; display: none;
+    }
+
+    /* ===== RIGHT PANEL ===== */
+    .right-panel {
+      width: 0; min-width: 0; overflow: hidden;
+      background: var(--c-bg-page);
+      border-left: 1px solid var(--c-border);
+      display: flex; flex-direction: column;
+      transition: width 180ms ease, min-width 180ms ease;
+      flex-shrink: 0;
+    }
+    .right-panel.open { width: 236px; min-width: 236px; }
+    .rp-header {
+      height: 52px; padding: 0 16px;
+      display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px solid var(--c-border); flex-shrink: 0;
+    }
+    .rp-comp-name {
+      flex: 1; font-size: 13px; font-weight: 600;
+      color: var(--c-text-strong); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .rp-ux-btn {
+      height: 26px; padding: 0 8px; border: none;
+      background: var(--c-primary); color: #fff;
+      border-radius: var(--r-sm); cursor: pointer;
+      font-family: var(--font); font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; gap: 3px;
+      transition: background var(--motion-fast); flex-shrink: 0;
+    }
+    .rp-ux-btn:hover { background: #E5620A; }
+    .rp-ux-btn .material-icons { font-size: 13px; }
+    .rp-close {
+      width: 28px; height: 28px; border: none; background: none;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; border-radius: var(--r-sm);
+      color: var(--c-text-subtle); transition: background var(--motion-fast);
+      flex-shrink: 0;
+    }
+    .rp-close:hover { background: var(--c-bg-muted); }
+    .rp-close .material-icons { font-size: 16px; }
+    .rp-section-label {
+      font-size: 10px; font-weight: 600; color: var(--c-text-disabled);
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 16px 16px 8px; flex-shrink: 0;
+    }
+    .rp-body {
+      flex: 1; overflow-y: auto; padding: 8px 16px 24px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .rp-body::-webkit-scrollbar { width: 3px; }
+    .rp-body::-webkit-scrollbar-thumb { background: var(--c-border); border-radius: 2px; }
+    .rp-empty {
+      font-size: 12px; color: var(--c-text-disabled);
+      text-align: center; line-height: 1.9; padding: 28px 0;
+    }
+    .rp-field { display: flex; flex-direction: column; gap: 5px; padding: 4px 0; }
+    .rp-label {
+      font-size: 10px; font-weight: 600; color: var(--c-text-subtle);
+      letter-spacing: 0.04em;
+    }
+    .rp-input {
+      width: 100%; padding: 8px 10px; box-sizing: border-box;
+      border: 1px solid var(--c-border); border-radius: var(--r-sm);
+      font-family: var(--font); font-size: 12px; color: var(--c-text-strong);
+      background: var(--c-bg-page); outline: none;
+      transition: border-color var(--motion-fast);
+      resize: none; line-height: 1.5;
+    }
+    .rp-input:focus { border-color: var(--c-primary); }
+    .rp-input::placeholder { color: var(--c-text-disabled); }
+
+    /* Tab manager in right panel */
+    .rp-tab-row { display: flex; align-items: center; gap: 6px; padding: 3px 0; }
+    .rp-tab-row .rp-input { flex: 1; }
+    .rp-tab-del {
+      flex-shrink: 0; width: 24px; height: 24px;
+      border: none; background: none; border-radius: 4px;
+      color: var(--c-text-disabled); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .rp-tab-del:hover:not(:disabled) { background: var(--c-border); color: var(--c-error); }
+    .rp-tab-del:disabled { opacity: 0.3; cursor: default; }
+    .rp-tab-del .material-icons { font-size: 14px; }
+    .rp-tab-add {
+      width: 100%; height: 32px; margin-top: 6px;
+      border: 1px dashed var(--c-border); background: none;
+      border-radius: var(--r-sm); color: var(--c-text-subtle);
+      font-family: var(--font); font-size: 12px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      transition: background var(--motion-fast), color var(--motion-fast);
+    }
+    .rp-tab-add:hover { background: var(--c-bg-elevated); color: var(--c-primary); border-color: var(--c-primary); }
+    .rp-tab-add .material-icons { font-size: 14px; }
+
+    /* App Toast */
+    .app-toast {
+      position: fixed; bottom: 28px; left: 50%;
+      transform: translateX(-50%) translateY(0);
+      background: rgba(26,26,26,0.9); color: #FFFFFF;
+      padding: 11px 20px; border-radius: 12px;
+      font-size: 13px; z-index: 9999;
+      transition: all 0.3s; pointer-events: none;
+      white-space: nowrap;
+    }
+    .app-toast.hide { opacity: 0; transform: translateX(-50%) translateY(8px); }
+
+    /* ===== COMPONENT PREVIEWS ===== */
+
+    /* TopBar */
+    .p-topbar {
+      height: 56px; background: #FFFFFF;
+      border-bottom: 1px solid #D1D1D1;
+      display: flex; align-items: center;
+      padding: 0 20px; gap: 0; flex-shrink: 0;
+    }
+    .p-topbar .tb-left { display: flex; gap: 8px; }
+    .p-topbar .tb-title {
+      flex: 1; text-align: center; font-size: 18px; font-weight: 600; color: #1A1A1A;
+    }
+    .p-topbar .tb-right { display: flex; gap: 8px; }
+    .p-topbar .material-icons { font-size: 24px; color: #1A1A1A; }
+
+    /* TopBar Player */
+    .p-topbar-player {
+      height: 56px; background: #000000;
+      display: flex; align-items: center; padding: 0 20px; gap: 0;
+    }
+    .p-topbar-player .tb-title {
+      flex: 1; text-align: center; font-size: 18px; font-weight: 600; color: #FFFFFF;
+    }
+    .p-topbar-player .material-icons { font-size: 24px; color: #FFFFFF; }
+
+    /* Bottom Tab */
+    .p-bottom-tab {
+      height: 60px; background: #FFFFFF;
+      border-top: 1px solid #D1D1D1;
+      display: flex; align-items: center;
+    }
+    .p-bottom-tab .tab-item {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 2px;
+      font-size: 12px; color: #8A8A8A; padding: 8px 0;
+    }
+    .p-bottom-tab .tab-item.active { color: #FF730D; }
+    .p-bottom-tab .tab-item .material-icons { font-size: 24px; }
+
+    /* Buttons */
+    .p-btn-filled {
+      margin: 12px 20px;
+      height: 50px; background: #FF730D; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      color: #FFFFFF; font-size: 16px; font-weight: 700;
+    }
+    .p-btn-outlined {
+      margin: 12px 20px; height: 50px;
+      border: 1.5px solid #A0A0A0; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      color: #1A1A1A; font-size: 16px; background: #FFFFFF;
+    }
+    .p-btn-linepoint {
+      margin: 12px 20px; height: 50px;
+      border: 1.5px solid #FF730D; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      color: #FF730D; font-size: 16px; background: #FFFFFF;
+    }
+    .p-btn-text {
+      margin: 12px 20px; display: inline-flex; align-items: center;
+      color: #FF730D; font-size: 15px; text-decoration: underline;
+    }
+
+    /* Horizontal Button Scroll */
+    .p-hscroll-buttons {
+      display: flex; gap: 8px; overflow-x: auto;
+      padding: 12px 20px; scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+    }
+    .p-hscroll-buttons::-webkit-scrollbar { display: none; }
+    .p-hscroll-buttons .hs-btn {
+      flex: 0 0 auto; min-width: 72px; height: 38px;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0 15px; border-radius: 999px;
+      border: 1px solid #E5E8EB; background: #FFFFFF;
+      color: #333D4B; font-size: 14px; font-weight: 700;
+      white-space: nowrap; scroll-snap-align: start;
+    }
+    .p-hscroll-buttons .hs-btn.active {
+      border-color: #FF730D; background: #FFF3EC; color: #FF730D;
+    }
+
+    /* Tabs */
+    .p-tab-underline {
+      display: flex; border-bottom: 1px solid #D1D1D1;
+      overflow-x: auto; padding: 0 5px;
+    }
+    .p-tab-underline::-webkit-scrollbar { display: none; }
+    .p-tab-underline .t-item {
+      padding: 12px 15px; font-size: 15px; color: #A0A0A0;
+      white-space: nowrap; flex-shrink: 0; border-bottom: 2px solid transparent;
+    }
+    .p-tab-underline .t-item.active {
+      color: #1A1A1A; font-weight: 700; border-bottom-color: #1A1A1A;
+    }
+
+    .p-tab-fill {
+      display: flex; gap: 8px; padding: 12px 20px;
+      overflow-x: auto;
+    }
+    .p-tab-fill::-webkit-scrollbar { display: none; }
+    .p-tab-fill .chip {
+      height: 38px; padding: 0 16px; border-radius: 9999px;
+      font-size: 15px; display: flex; align-items: center; white-space: nowrap;
+      flex-shrink: 0; border: 1.5px solid #D1D1D1; background: #FFFFFF; color: #1A1A1A;
+    }
+    .p-tab-fill .chip.active {
+      background: #FF730D; border-color: #FF730D; color: #FFFFFF; font-weight: 700;
+    }
+
+    /* SearchBar */
+    .p-searchbar {
+      margin: 12px 20px; height: 48px; border-radius: 9999px;
+      display: flex; align-items: center; padding: 0 16px; gap: 8px;
+      background: #F9F9F9;
+    }
+    .p-searchbar .material-icons { font-size: 20px; color: #8A8A8A; }
+    .p-searchbar span { font-size: 15px; color: #A0A0A0; }
+
+    /* Input */
+    .p-input {
+      margin: 12px 20px; height: 48px;
+      border: 1px solid #D1D1D1; border-radius: 8px;
+      display: flex; align-items: center; padding: 0 15px;
+      color: #A0A0A0; font-size: 15px; background: #FFFFFF;
+    }
+
+    /* Dropdown */
+    .p-dropdown {
+      margin: 12px 20px; height: 48px;
+      border: 1px solid #D1D1D1; border-radius: 8px;
+      display: flex; align-items: center; padding: 0 15px;
+      justify-content: space-between; background: #FFFFFF;
+    }
+    .p-dropdown span { font-size: 15px; color: #A0A0A0; }
+    .p-dropdown .material-icons { font-size: 20px; color: #8A8A8A; }
+
+    /* Toggle */
+    .p-toggle-row {
+      display: flex; align-items: center;
+      justify-content: space-between; padding: 16px 20px;
+      background: #FFFFFF; border-bottom: 1px solid #D1D1D1;
+    }
+    .p-toggle-row .tgl-label { font-size: 15px; color: #1A1A1A; }
+    .p-toggle {
+      width: 44px; height: 24px; border-radius: 9999px;
+      background: #FF730D; position: relative; flex-shrink: 0;
+    }
+    .p-toggle .handle {
+      position: absolute; width: 20px; height: 20px;
+      border-radius: 50%; background: #FFFFFF; top: 2px; right: 2px;
+    }
+
+    /* Checkbox / Radio */
+    .p-form-items {
+      padding: 12px 20px;
+      display: flex; flex-direction: column; gap: 14px; background: #FFFFFF;
+    }
+    .p-form-item { display: flex; align-items: center; gap: 12px; }
+    .p-checkbox {
+      width: 24px; height: 24px; border-radius: 4px;
+      border: 2px solid #FF730D; background: #FF730D;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .p-checkbox .material-icons { font-size: 14px; color: #FFFFFF; }
+    .p-checkbox.unchecked { background: #FFFFFF; border-color: #D1D1D1; }
+    .p-checkbox.unchecked .material-icons { display: none; }
+    .p-radio {
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 2px solid #FF730D;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .p-radio .dot { width: 10px; height: 10px; border-radius: 50%; background: #FF730D; }
+    .p-radio.unselected { border-color: #D1D1D1; }
+    .p-radio.unselected .dot { display: none; }
+    .p-form-item .fi-label { font-size: 15px; color: #1A1A1A; }
+
+    /* Badge */
+    .p-badge-row {
+      padding: 12px 20px; display: flex; gap: 6px;
+      flex-wrap: wrap; align-items: center; background: #FFFFFF;
+    }
+    .bdg {
+      display: inline-flex; align-items: center;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+    }
+    /* filled — radius 2px (spec 예외) */
+    .bdg[class*="filled-"] { padding: 3px 8px; border-radius: 2px; height: 18px; box-sizing: border-box; }
+    .bdg.filled-orange  { background: #FFF3EC; color: #FF730D; }
+    .bdg.filled-green   { background: #E8FFF3; color: #19B800; }
+    .bdg.filled-red     { background: #FFF0F0; color: #FA3E4D; }
+    .bdg.filled-default { background: #F2F4F7; color: #1A1A1A; }
+    /* outlined — radius 9999px */
+    .bdg[class*="outlined-"] { padding: 3px 8px; border-radius: 9999px; border: 1px solid; }
+    .bdg.outlined-default { border-color: #D1D1D1; color: #1A1A1A; }
+    .bdg.outlined-orange  { border-color: #FF730D; color: #FF730D; }
+    .bdg.outlined-red     { border-color: #FA3E4D; color: #FA3E4D; }
+    .bdg.outlined-green   { border-color: #19B800; color: #19B800; }
+    /* text — padding/border 없음 */
+    .bdg.text-orange { color: #FF730D; }
+    .bdg.text-red    { color: #FA3E4D; }
+    .bdg.text-green  { color: #19B800; }
+
+    /* Badge panel in right panel */
+    .rp-bdg-row { display: flex; align-items: center; gap: 5px; padding: 3px 0; }
+    .rp-bdg-row .rp-input { flex: 1; min-width: 0; }
+    .rp-bdg-swatches { display: flex; gap: 3px; flex-shrink: 0; }
+    .rp-bdg-sw {
+      width: 16px; height: 16px; border-radius: 3px; cursor: pointer;
+      border: 2px solid transparent; box-sizing: border-box;
+      transition: border-color 0.1s, transform 0.1s;
+    }
+    .rp-bdg-sw:hover { transform: scale(1.15); }
+    .rp-bdg-sw.active { border-color: var(--c-text-strong) !important; }
+    .rp-tab-del { /* reuse from tab panel */ }
+
+    /* List default */
+    .p-list-item {
+      display: flex; align-items: center;
+      padding: 15px 20px; gap: 15px;
+      border-bottom: 1px solid #D1D1D1; background: #FFFFFF;
+    }
+    .p-list-item .li-thumb {
+      width: 108px; height: 108px; border-radius: 8px;
+      background: #E1E1E1; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .p-list-item .li-thumb .material-icons { font-size: 32px; color: #A0A0A0; }
+    .p-list-item .li-body { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .p-list-item .li-body > .bdg { align-self: flex-start; }
+    .p-list-item .li-title { font-size: 16px; color: #1A1A1A; line-height: 1.5; }
+    .p-list-item .li-price { font-size: 16px; font-weight: 700; color: #1A1A1A; }
+    .p-list-item .li-price.purchased { font-size: 14px; font-weight: 400; color: #8A8A8A; }
+    .p-list-item .li-meta { font-size: 13px; color: #8A8A8A; }
+
+    /* List purchased */
+    .p-list-purchased {
+      display: flex; align-items: center;
+      padding: 16px 0 16px 20px; gap: 14px;
+      border-bottom: 1px solid #F2F4F6; background: #FFFFFF;
+    }
+    .p-list-purchased .lp-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+    .p-list-purchased .lp-title {
+      font-size: 18px; font-weight: 700; color: #191F28; line-height: 1.45;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .p-list-purchased .lp-meta { font-size: 14px; color: #8B95A1; line-height: 1.4; }
+    .p-list-purchased .lp-thumb {
+      width: 96px; height: 96px; border-radius: 14px;
+      background: #E5E8EB; flex-shrink: 0; position: relative;
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .p-list-purchased .lp-cover {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(135deg, rgba(20,37,68,0.15), rgba(255,115,13,0.18)),
+        linear-gradient(160deg, #2B5C9E 0%, #7DB7E8 42%, #FF9B64 43%, #1C2F56 100%);
+    }
+    .p-list-purchased .lp-cover::after {
+      content: ''; position: absolute; left: 20%; right: 18%; bottom: 16%; height: 30%;
+      border-radius: 3px; border: 2px solid rgba(255,255,255,0.72);
+      transform: skewX(-18deg);
+    }
+    .p-list-purchased.download-progress .lp-cover {
+      inset: 18px 34px 20px 34px; border-radius: 3px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.35);
+      background:
+        linear-gradient(rgba(0,0,0,0.05), rgba(0,0,0,0.12)),
+        linear-gradient(145deg, #2A6F50, #D9C28A 46%, #324E6A 47%, #232323);
+    }
+    .p-list-purchased.download-progress .lp-cover::after { display: none; }
+    .p-list-purchased .lp-action {
+      position: absolute; inset: 0; border-radius: 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    }
+    .p-list-purchased.download-waiting .lp-action { background: rgba(0,0,0,0.45); }
+    .p-list-purchased.download-waiting .lp-action .material-icons { color: #FFFFFF; }
+    .p-list-purchased.download-progress .lp-action { background: rgba(0,0,0,0.58); }
+    .p-list-purchased.download-complete .lp-action { background: transparent; }
+    .lp-progress-ring {
+      width: 46px; height: 46px; border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.82); border-right-color: rgba(255,255,255,0.28);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lp-progress-ring .material-icons { font-size: 17px; color: #FFFFFF; }
+    .lp-play-button {
+      width: 64px; height: 64px; border-radius: 50%; background: #FF730D;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 14px rgba(255,115,13,0.28);
+    }
+    .lp-play-button .material-icons { font-size: 36px; color: #FFFFFF; margin-left: 3px; }
+    .p-list-purchased .lp-action-label { font-size: 15px; font-weight: 800; color: #FFFFFF; line-height: 1; }
+    .p-list-purchased.download-complete .lp-action-label { display: none; }
+
+    /* Dividers */
+    .p-divider-default { height: 1px; background: #D1D1D1; }
+    .p-divider-thick   { height: 8px;  background: #F2F4F7; }
+
+    /* Spacer */
+    .p-spacer { width: 100%; box-sizing: border-box; }
+    .p-spacer-label { display: none; }
+
+    /* StickyBottomCTA */
+    .p-sticky-cta {
+      background: #FFFFFF; padding: 16px 20px;
+      display: flex; gap: 8px; border-top: none;
+    }
+    .p-sticky-cta .cta-main {
+      flex: 2; height: 50px; background: #FF730D; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      color: #FFFFFF; font-size: 16px; font-weight: 700;
+    }
+    .p-sticky-cta .cta-sub {
+      flex: 1; height: 50px; border: 1.5px solid #A0A0A0; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      color: #1A1A1A; font-size: 16px; background: #FFFFFF;
+    }
+    .p-sticky-cta[data-layout="1"] .cta-sub { display: none; }
+
+    /* Toast */
+    .p-toast {
+      padding: 14px 16px;
+      background: rgba(58,58,58,0.8); border-radius: 12px;
+      color: #FFFFFF; font-size: 15px; line-height: 1.5;
+      width: 335px;
+    }
+
+    /* Toast fixed wrapper */
+    .cv-item.fixed-toast {
+      position: sticky; bottom: 64px; z-index: 19;
+      display: flex; justify-content: center;
+      pointer-events: none;
+    }
+    .cv-item.fixed-toast .cv-controls { pointer-events: all; }
+
+    /* Phone content wrapper (screen + overlay) */
+    .phone-content {
+      position: relative; flex: 1; min-height: 0;
+      display: flex; flex-direction: column;
+    }
+
+    /* Overlay layer — sits on top of phone-screen, never scrolls */
+    .phone-overlay-layer {
+      position: absolute; inset: 0; z-index: 30;
+      pointer-events: none;
+    }
+
+    /* Modal cv-item inside overlay */
+    .cv-item.fixed-modal {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    .cv-item.fixed-modal .cv-controls {
+      pointer-events: all; position: absolute; top: 8px; right: 8px; z-index: 10;
+    }
+
+    /* Toast cv-item inside overlay */
+    .cv-item.fixed-toast {
+      position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .cv-item.fixed-toast .cv-controls { pointer-events: all; }
+    .p-modal-wrap {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0.50);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .p-modal {
+      background: #FFFFFF; border-radius: 20px;
+      overflow: hidden; box-shadow: var(--sh-hover);
+    }
+    .p-modal .modal-body {
+      padding: 28px 24px 20px; text-align: center;
+    }
+    .p-modal .modal-title { font-size: 20px; font-weight: 600; color: #1A1A1A; }
+    .p-modal .modal-text  { font-size: 15px; color: #3A3A3A; margin-top: 8px; line-height: 1.6; }
+    .p-modal .modal-btns  { display: flex; }
+    .p-modal[data-buttons="1"] .modal-cancel { display: none; }
+    .p-modal[data-buttons="1"] .modal-confirm { border-radius: 0 0 20px 20px; }
+    .p-modal .modal-cancel {
+      flex: 1; height: 56px; background: #F2F4F7;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; color: #1A1A1A; border-radius: 0 0 0 20px;
+    }
+    .p-modal .modal-confirm {
+      flex: 1; height: 56px; background: #FF730D;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 700; color: #FFFFFF; border-radius: 0 0 20px 0;
+    }
+
+    /* Accordion */
+    .p-accordion { background: #FFFFFF; }
+    .p-acc-item { border-top: 1px solid #D1D1D1; }
+    .p-acc-header {
+      display: flex; align-items: center; cursor: pointer;
+      justify-content: space-between; padding: 16px 20px;
+    }
+    .p-acc-title { font-size: 15px; color: #1A1A1A; }
+    .p-acc-header .material-icons { font-size: 20px; color: #8A8A8A; transition: transform var(--motion-fast); }
+    .p-acc-item.expanded .p-acc-header .material-icons { transform: rotate(180deg); }
+    .p-acc-body {
+      display: none;
+      padding: 0 20px 16px;
+      font-size: 14px; color: #8A8A8A; line-height: 1.6;
+    }
+    .p-acc-item.expanded .p-acc-body { display: block; }
+
+    /* Hero Search */
+    .p-hero {
+      padding: 20px; background: #FFFFFF;
+    }
+    .p-hero .hero-title {
+      font-size: 24px; font-weight: 700; color: #1A1A1A;
+      letter-spacing: -0.01em; margin-bottom: 16px; line-height: 1.4;
+    }
+    .p-hero .hero-search {
+      height: 48px; border-radius: 9999px;
+      display: flex; align-items: center; padding: 0 16px; gap: 8px;
+      background: #F9F9F9;
+    }
+    .p-hero .hero-search .material-icons { font-size: 20px; color: #8A8A8A; }
+    .p-hero .hero-search span { font-size: 15px; color: #A0A0A0; }
+
+    /* Media Carousel */
+    .p-media-carousel {
+      width: 100%; aspect-ratio: 375/260;
+      background: #E1E1E1; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      background-size: cover; background-position: center; background-repeat: no-repeat;
+    }
+    .p-media-carousel .material-icons { font-size: 52px; color: #A0A0A0; }
+    .p-media-carousel.has-image .material-icons { display: none; }
+    .p-media-carousel .carousel-indicator {
+      position: absolute; bottom: 12px; left: 50%;
+      transform: translateX(-50%);
+      background: rgba(58,58,58,0.6); color: #FFFFFF;
+      font-size: 12px; padding: 4px 10px; border-radius: 9999px;
+    }
+    .p-media-carousel .carousel-indicator:empty { display: none; }
+
+    /* Profile */
+    .p-profile {
+      padding: 20px; display: flex; align-items: center;
+      gap: 16px; background: #FFFFFF;
+    }
+    .p-profile .avatar {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: #E1E1E1; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .p-profile .avatar .material-icons { font-size: 32px; color: #A0A0A0; }
+    .p-profile .pf-name { font-size: 18px; font-weight: 600; color: #1A1A1A; }
+    .p-profile .pf-email { font-size: 14px; color: #8A8A8A; margin-top: 3px; }
+
+    /* Section title block */
+    .p-section-title {
+      padding: 20px 20px 12px;
+      font-size: 20px; font-weight: 700; color: #1A1A1A;
+      letter-spacing: -0.01em; background: #FFFFFF;
+    }
+
+    /* Skeleton */
+    .p-skeleton {
+      padding: 15px 20px; display: flex; gap: 15px;
+      align-items: center; background: #FFFFFF;
+      border-bottom: 1px solid #D1D1D1;
+    }
+    .sk-block {
+      background: linear-gradient(90deg,#F2F4F7 25%,rgba(255,255,255,0.6) 50%,#F2F4F7 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s linear infinite; border-radius: 8px;
+    }
+    @keyframes shimmer {
+      0%  { background-position: 200% 0; }
+      100%{ background-position: -200% 0; }
+    }
+
+    /* Audio Player */
+    .p-audio-player {
+      background: #000000; padding: 16px 20px;
+    }
+    .p-audio-player .ap-title { font-size: 15px; font-weight: 600; color: #FFFFFF; margin-bottom: 12px; }
+    .p-audio-player .ap-progress {
+      height: 4px; background: #3A3A3A; border-radius: 2px; margin-bottom: 8px; position: relative;
+    }
+    .p-audio-player .ap-progress .ap-fill {
+      width: 35%; height: 100%; background: #FF730D; border-radius: 2px;
+    }
+    .p-audio-player .ap-times {
+      display: flex; justify-content: space-between;
+      font-size: 12px; color: #8A8A8A; margin-bottom: 16px;
+    }
+    .p-audio-player .ap-controls {
+      display: flex; align-items: center; justify-content: center; gap: 20px;
+    }
+    .p-audio-player .ap-controls .material-icons { font-size: 32px; color: #FFFFFF; }
+    .p-audio-player .ap-controls .play-btn {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: #FFFFFF; display: flex; align-items: center; justify-content: center;
+    }
+    .p-audio-player .ap-controls .play-btn .material-icons { font-size: 32px; color: #000000; }
+
+    /* Ghost buttons (Player) */
+    .p-ghost-btns {
+      display: flex; gap: 8px; padding: 12px 20px;
+      background: #000000; flex-wrap: wrap;
+    }
+    .p-ghost-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      height: 34px; padding: 0 15px;
+      border: none; border-radius: 8px;
+      background: rgba(255,255,255,0.15); color: #FFFFFF;
+      font-family: var(--font); font-size: 14px; cursor: pointer;
+    }
+    .p-ghost-btn:active { background: rgba(255,255,255,0.25); }
+    .p-ghost-btn .material-icons { font-size: 16px; }
+
+    /* Segmented Control */
+    .p-segment {
+      background: #000000; padding: 10px 20px 14px;
+    }
+    .p-segmented {
+      background: #000000;
+      padding: 12px 20px;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    }
+    .p-segmented .seg-track {
+      display: flex; background: #E1E1E1;
+      border-radius: 16px; padding: 4px; height: 52px;
+      box-sizing: border-box;
+    }
+    .p-segmented .seg-item {
+      flex: 1; border: none; border-radius: 12px;
+      background: transparent;
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px; font-family: var(--font); font-size: 15px;
+      font-weight: 400; color: #000000; cursor: pointer;
+    }
+    .p-segmented .seg-item.active {
+      background: #FFFFFF; font-weight: 700;
+    }
+    .p-segmented .seg-item .material-icons { font-size: 18px; }
+
+    /* Text components */
+    .p-text { padding: 0 20px; color: var(--c-text-strong); }
+    .p-text.t-display  { font-size: 34px; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; }
+    .p-text.t-h1       { font-size: 28px; font-weight: 700; line-height: 1.30; letter-spacing: -0.01em; }
+    .p-text.t-h2       { font-size: 24px; font-weight: 700; line-height: 1.40; letter-spacing: -0.01em; }
+    .p-text.t-h3       { font-size: 20px; font-weight: 600; line-height: 1.45; }
+    .p-text.t-h4       { font-size: 18px; font-weight: 600; line-height: 1.45; }
+    .p-text.t-body-lg  { font-size: 16px; font-weight: 400; line-height: 1.60; color: var(--c-text-default); }
+    .p-text.t-body     { font-size: 15px; font-weight: 400; line-height: 1.60; color: var(--c-text-default); }
+    .p-text.t-body-sm  { font-size: 14px; font-weight: 400; line-height: 1.55; color: var(--c-text-default); }
+    .p-text.t-caption  { font-size: 13px; font-weight: 400; line-height: 1.50; color: var(--c-text-subtle); }
+    .p-text.t-caption-sm { font-size: 12px; font-weight: 400; line-height: 1.50; color: var(--c-text-subtle); }
+
+    /* Content Block (Player) */
+    .p-content-block { background: #000000; padding: 16px 20px; }
+    .p-content-block .cb-label { font-size: 13px; color: #8A8A8A; margin-bottom: 4px; }
+    .p-content-block .cb-title { font-size: 18px; font-weight: 600; color: #FFFFFF; line-height: 1.45; }
+    .p-content-block .cb-body  { font-size: 15px; color: #8A8A8A; margin-top: 8px; line-height: 1.6; }
+
+    /* ===== EXPORT MODAL ===== */
+    .export-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 999; display: none;
+    }
+    .export-overlay.show { display: flex; }
+    .export-modal {
+      background: #FFFFFF; border-radius: 20px; width: 320px;
+      overflow: hidden; box-shadow: var(--sh-hover);
+      animation: modalIn 250ms cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes modalIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+    .export-modal .em-header {
+      padding: 28px 24px 20px; text-align: center;
+    }
+    .export-modal .em-title { font-size: 20px; font-weight: 600; color: #1A1A1A; }
+    .export-modal .em-sub   { font-size: 14px; color: #8A8A8A; margin-top: 6px; line-height: 1.6; }
+    .export-modal .em-btns  { display: flex; flex-direction: column; padding: 0 24px 24px; gap: 8px; }
+    .export-modal .em-btn {
+      height: 50px; border-radius: 12px; display: flex;
+      align-items: center; justify-content: center; gap: 8px;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      border: none; font-family: var(--font); transition: all var(--motion-fast);
+    }
+    .export-modal .em-btn.png {
+      background: #FF730D; color: #FFFFFF;
+    }
+    .export-modal .em-btn.png:hover { background: #FF5811; }
+    .export-modal .em-btn.html {
+      background: #F2F4F7; color: #1A1A1A;
+    }
+    .export-modal .em-btn.html:hover { background: #E1E1E1; }
+    .export-modal .em-btn .material-icons { font-size: 20px; }
+    .export-modal .em-cancel {
+      text-align: center; padding: 0 24px 20px;
+      font-size: 14px; color: #8A8A8A; cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* ===== PHONE home indicator ===== */
+    .phone-home-bar {
+      height: 28px; background: #FFFFFF;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .phone-home-bar .bar {
+      width: 120px; height: 5px; border-radius: 3px; background: #1A1A1A; opacity: 0.2;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== LEFT PANEL ===== -->
+  <aside class="left-panel">
+    <div class="panel-header">
+      <div class="logo-row">
+        <div class="logo-dot"></div>
+        <span class="logo-text">TOURLIVE</span>
+      </div>
+      <h1>화면 조립기</h1>
+    </div>
+
+    <div class="panel-body" id="panelBody">
+
+      <!-- ===== 컴포넌트 pane ===== -->
+      <div class="panel-pane active" id="paneComp">
+      <!-- Screen Types -->
+      <div class="section-label">화면 유형</div>
+      <div class="screen-type-grid">
+        <button class="screen-type-btn" onclick="loadScreenType('home')" data-type="home">
+          <span class="material-icons">home</span>홈
+        </button>
+        <button class="screen-type-btn" onclick="loadScreenType('list')" data-type="list">
+          <span class="material-icons">list</span>목록/검색
+        </button>
+        <button class="screen-type-btn" onclick="loadScreenType('detail')" data-type="detail">
+          <span class="material-icons">info</span>투어 상세
+        </button>
+        <button class="screen-type-btn" onclick="loadScreenType('mypage')" data-type="mypage">
+          <span class="material-icons">person</span>마이페이지
+        </button>
+        <button class="screen-type-btn" onclick="loadScreenType('player')" data-type="player">
+          <span class="material-icons">play_circle</span>플레이어
+        </button>
+        <button class="screen-type-btn" onclick="loadScreenType('blank')" data-type="blank">
+          <span class="material-icons">crop_square</span>빈 화면
+        </button>
+      </div>
+
+      <!-- Component Library -->
+      <div class="section-label">컴포넌트</div>
+
+      <div class="comp-group-label">화면 구조</div>
+      <div class="comp-item" draggable="true" data-comp="topbar">
+        <span class="material-icons">horizontal_rule</span>
+        <span class="comp-label">상단 바</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="bottom-tab">
+        <span class="material-icons">tab</span>
+        <span class="comp-label">하단 메뉴</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="section-title">
+        <span class="material-icons">title</span>
+        <span class="comp-label">섹션 제목</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="divider-default">
+        <span class="material-icons">remove</span>
+        <span class="comp-label">구분선</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="spacer-16">
+        <span class="material-icons">space_bar</span>
+        <span class="comp-label">빈 공간</span>
+      </div>
+
+      <div class="comp-group-label">입력/선택</div>
+      <div class="comp-item" draggable="true" data-comp="searchbar">
+        <span class="material-icons">search</span>
+        <span class="comp-label">검색창</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="input">
+        <span class="material-icons">text_format</span>
+        <span class="comp-label">글자 입력칸</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="dropdown">
+        <span class="material-icons">expand_more</span>
+        <span class="comp-label">선택 메뉴</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="checkbox">
+        <span class="material-icons">check_box</span>
+        <span class="comp-label">체크박스</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="radio">
+        <span class="material-icons">radio_button_checked</span>
+        <span class="comp-label">라디오 버튼</span>
+        <span class="comp-tag">하나만 선택</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="tab-fill">
+        <span class="material-icons">filter_list</span>
+        <span class="comp-label">필터 선택</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="hscroll-buttons">
+        <span class="material-icons">swipe</span>
+        <span class="comp-label">가로 버튼 목록</span>
+      </div>
+
+      <div class="comp-group-label">콘텐츠</div>
+      <div class="comp-item" draggable="true" data-comp="hero-search">
+        <span class="material-icons">travel_explore</span>
+        <span class="comp-label">큰 제목 + 검색</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="media-carousel">
+        <span class="material-icons">image</span>
+        <span class="comp-label">이미지 영역</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="text-h2">
+        <span class="material-icons">title</span>
+        <span class="comp-label">제목</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="text-body">
+        <span class="material-icons">text_fields</span>
+        <span class="comp-label">텍스트</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="list-default">
+        <span class="material-icons">view_list</span>
+        <span class="comp-label">상품 목록</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="list-purchased">
+        <span class="material-icons">download_done</span>
+        <span class="comp-label">다운로드 목록</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="profile">
+        <span class="material-icons">account_circle</span>
+        <span class="comp-label">프로필</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="accordion">
+        <span class="material-icons">expand</span>
+        <span class="comp-label">접히는 질문 목록</span>
+      </div>
+
+      <div class="comp-group-label">행동</div>
+      <div class="comp-item" draggable="true" data-comp="btn-filled">
+        <span class="material-icons">smart_button</span>
+        <span class="comp-label">버튼</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="sticky-cta">
+        <span class="material-icons">push_pin</span>
+        <span class="comp-label">하단 고정 버튼</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="modal">
+        <span class="material-icons">open_in_new</span>
+        <span class="comp-label">팝업</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="toast">
+        <span class="material-icons">notifications</span>
+        <span class="comp-label">알림</span>
+      </div>
+
+      <div class="comp-group-label">상태</div>
+      <div class="comp-item" draggable="true" data-comp="skeleton">
+        <span class="material-icons">gradient</span>
+        <span class="comp-label">로딩 화면</span>
+      </div>
+
+      <div class="comp-group-label">재생 화면 전용</div>
+      <div class="comp-item" draggable="true" data-comp="topbar-player">
+        <span class="material-icons">horizontal_rule</span>
+        <span class="comp-label">재생 상단 바</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="audio-player">
+        <span class="material-icons">queue_music</span>
+        <span class="comp-label">오디오 재생 바</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="ghost-btns">
+        <span class="material-icons">touch_app</span>
+        <span class="comp-label">재생 화면 버튼</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="segmented">
+        <span class="material-icons">view_column</span>
+        <span class="comp-label">구간 선택</span>
+      </div>
+      <div class="comp-item" draggable="true" data-comp="content-block">
+        <span class="material-icons">article</span>
+        <span class="comp-label">제목 + 설명 블록</span>
+      </div>
+
+      <div style="height:20px"></div>
+      </div><!-- /paneComp -->
+
+      <!-- ===== 레이어 pane ===== -->
+      <div class="panel-pane" id="paneLayer">
+        <div class="layer-panel-title">
+          <span>레이어</span>
+          <span class="material-icons">layers</span>
+        </div>
+        <div id="layerList">
+          <div class="layer-empty">캔버스에 컴포넌트를<br>추가하면 여기서 볼 수 있어요</div>
+        </div>
+      </div><!-- /paneLayer -->
+
+    </div><!-- /panel-body -->
+  </aside>
+
+  <!-- ===== CENTER ===== -->
+  <div class="center-area">
+    <!-- Toolbar -->
+    <div class="canvas-toolbar">
+      <div class="canvas-title">
+        캔버스
+        <span class="screen-type-tag" id="screenTypeTag">빈 화면</span>
+      </div>
+      <button class="tb-btn" onclick="openExportModal()">
+        <span class="material-icons">file_download</span> 내보내기
+      </button>
+      <button class="tb-btn danger" onclick="clearCanvas()">
+        <span class="material-icons">delete_outline</span> 초기화
+      </button>
+    </div>
+
+    <!-- Canvas Tabs -->
+    <div class="canvas-tabs" id="canvasTabs"></div>
+
+    <!-- Canvas -->
+    <div class="canvas-scroll" id="canvasScroll"></div>
+  </div>
+
+  <!-- ===== RIGHT PANEL (텍스트 편집) ===== -->
+  <div class="right-panel" id="rightPanel">
+    <div class="rp-header">
+      <span class="rp-comp-name" id="rpCompName">—</span>
+      <button class="rp-ux-btn" id="rpUxBtn" onclick="openUxChecker()" title="UX Writing 체크" style="display:none">
+        <span class="material-icons">spellcheck</span>UX 체크
+      </button>
+      <button class="rp-close" onclick="deselectItem()" title="닫기">
+        <span class="material-icons">close</span>
+      </button>
+    </div>
+    <div class="rp-section-label">텍스트 편집</div>
+    <div class="rp-body" id="rpBody">
+      <div class="rp-empty">컴포넌트를 선택하면<br>텍스트를 바꿀 수 있어요</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== UX Writing Checker ===== -->
+<style>
+  #ck-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:500; }
+  #ck-backdrop.open { display:block; }
+  #ck-sheet {
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%) translateY(100%);
+    width:72%; min-width:680px; height:88vh;
+    background:#F5F5F5; border-radius:20px 20px 0 0; z-index:510;
+    transition:transform 0.32s cubic-bezier(0.32,0.72,0,1);
+    display:flex; flex-direction:column; overflow:hidden;
+    font-family:'Pretendard Variable','Pretendard',-apple-system,sans-serif;
+  }
+  #ck-sheet.open { transform:translateX(-50%) translateY(0); }
+  .ck-handle { position:absolute; top:8px; left:50%; transform:translateX(-50%); width:36px; height:4px; border-radius:2px; background:#D0D0D0; }
+  .ck-header { background:#fff; border-bottom:1px solid #E5E5E5; padding:0 20px; height:52px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+  .ck-header-title { font-size:15px; font-weight:700; display:flex; align-items:center; gap:8px; }
+  .ck-close-btn { background:#F2F2F2; border:none; border-radius:8px; width:32px; height:32px; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:#666; }
+  .ck-close-btn:hover { background:#E5E5E5; }
+  .ck-body { flex:1; overflow-y:auto; padding:16px 20px 24px; display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+  .ck-panel { background:#fff; border-radius:10px; border:1px solid #E5E5E5; overflow:hidden; }
+  .ck-panel-header { padding:12px 16px; border-bottom:1px solid #F2F2F2; font-size:13px; font-weight:700; background:#F9F9F9; }
+  .ck-panel-body { padding:16px; }
+  .ck-ctx-label { font-size:11px; font-weight:700; color:#A0A0A0; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:7px; }
+  .ck-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .ck-chip { padding:5px 11px; border-radius:20px; font-size:12px; font-weight:600; border:1.5px solid #E5E5E5; background:#fff; color:#666; cursor:pointer; transition:all 0.15s; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ck-chip:hover { border-color:#FF730D; color:#FF730D; }
+  .ck-chip.active { border-color:#FF730D; background:#FFF3EC; color:#FF730D; }
+  .ck-comp-row { background:#FFF3EC; border:1px solid #FFD4B2; border-radius:8px; padding:10px 12px; margin-bottom:14px; }
+  .ck-comp-row-label { font-size:10px; font-weight:700; color:#FF730D; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px; }
+  .ck-textarea { width:100%; min-height:110px; padding:12px; font-family:inherit; font-size:14px; line-height:1.7; border:1.5px solid #E5E5E5; border-radius:8px; resize:vertical; outline:none; transition:border-color 0.15s; color:#1A1A1A; box-sizing:border-box; }
+  .ck-textarea:focus { border-color:#FF730D; }
+  .ck-textarea::placeholder { color:#A0A0A0; font-size:13px; }
+  .ck-textarea-footer { display:flex; justify-content:space-between; margin-top:6px; font-size:12px; color:#A0A0A0; }
+  .ck-char.warn { color:#B45309; } .ck-char.error { color:#C0392B; }
+  .ck-btn-row { display:flex; gap:8px; margin-top:12px; }
+  .ck-btn { padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; border:none; transition:all 0.15s; font-family:inherit; }
+  .ck-btn-primary { background:#FF730D; color:#fff; flex:1; }
+  .ck-btn-primary:hover { background:#E5620A; }
+  .ck-btn-secondary { background:#F2F2F2; color:#666; }
+  .ck-btn-secondary:hover { background:#E5E5E5; }
+  .ck-score { display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid #F2F2F2; }
+  .ck-score-icon { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+  .ck-score-icon.pass { background:#F0FBF4; } .ck-score-icon.warn { background:#FFFBEB; }
+  .ck-score-icon.fail { background:#FEF0EF; } .ck-score-icon.empty { background:#F2F2F2; }
+  .ck-score-label { font-size:14px; font-weight:700; }
+  .ck-score-label.pass { color:#1A7F4B; } .ck-score-label.warn { color:#B45309; }
+  .ck-score-label.fail { color:#C0392B; } .ck-score-label.empty { color:#A0A0A0; }
+  .ck-score-sub { font-size:12px; color:#A0A0A0; margin-top:1px; }
+  .ck-issues { list-style:none; }
+  .ck-issue { display:flex; gap:8px; align-items:flex-start; padding:9px 0; border-bottom:1px solid #F2F2F2; font-size:13px; }
+  .ck-issue:last-child { border-bottom:none; }
+  .ck-badge { flex-shrink:0; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:700; margin-top:1px; }
+  .ck-badge.error { background:#FEF0EF; color:#C0392B; border:1px solid #F5B7B1; }
+  .ck-badge.warning { background:#FFFBEB; color:#B45309; border:1px solid #FCD34D; }
+  .ck-issue-desc { color:#1A1A1A; line-height:1.5; }
+  .ck-issue-rule { font-size:11px; color:#A0A0A0; margin-top:2px; }
+  .ck-issue-fix { font-size:12px; color:#1A7F4B; margin-top:3px; font-weight:600; }
+  .ck-issue-fix::before { content:'→ '; }
+  .ck-suggestion { background:#F0FBF4; border:1px solid #A3E4BF; border-radius:8px; padding:12px; margin-top:12px; }
+  .ck-suggestion-label { font-size:10px; font-weight:800; color:#1A7F4B; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px; }
+  .ck-suggestion-text { font-size:14px; line-height:1.7; color:#1A1A1A; }
+  .ck-copy-btn { margin-top:8px; padding:5px 11px; background:#1A7F4B; color:#fff; border:none; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .ck-copy-btn:hover { background:#166638; }
+  .ck-copy-btn.copied { background:#A0A0A0; }
+  .ck-pattern-item { background:#F5F5FF; border:1px solid #D0D0FF; border-radius:8px; padding:10px 12px; margin-bottom:8px; }
+  .ck-pattern-title { font-size:12px; font-weight:700; color:#3333AA; margin-bottom:4px; }
+  .ck-pattern-ex { font-size:12px; color:#666; }
+  .ck-pattern-ex div::before { content:'→ '; color:#FF730D; font-weight:700; }
+  .ck-section-title { font-size:11px; font-weight:700; color:#A0A0A0; text-transform:uppercase; letter-spacing:0.06em; margin:14px 0 7px; padding-top:12px; border-top:1px solid #F2F2F2; }
+  .ck-section-title:first-child { margin-top:0; padding-top:0; border-top:none; }
+  .ck-empty { text-align:center; padding:40px 16px; color:#A0A0A0; }
+  .ck-empty-icon { font-size:32px; margin-bottom:10px; }
+  .ck-empty-text { font-size:13px; }
+  .ck-pass { text-align:center; padding:28px 16px; color:#1A7F4B; }
+  .ck-pass-icon { font-size:32px; margin-bottom:10px; }
+  .ck-pass-text { font-size:14px; font-weight:600; }
+  .ck-pass-sub { font-size:12px; color:#A0A0A0; margin-top:4px; }
+</style>
+
+<div id="ck-backdrop" onclick="ckCloseSheet()"></div>
+<div id="ck-sheet">
+  <div class="ck-handle"></div>
+  <div class="ck-header">
+    <div class="ck-header-title">
+      <span class="material-icons" style="color:#FF730D;font-size:18px;">spellcheck</span>
+      UX Writing 체커
+    </div>
+    <button class="ck-close-btn" onclick="ckCloseSheet()">✕</button>
+  </div>
+  <div class="ck-body">
+
+    <!-- 입력 패널 -->
+    <div class="ck-panel">
+      <div class="ck-panel-header">문구 입력</div>
+      <div class="ck-panel-body">
+
+        <!-- 컴포넌트 텍스트 -->
+        <div id="ckCompRow" class="ck-comp-row" style="display:none">
+          <div class="ck-comp-row-label">컴포넌트 텍스트 — 클릭해서 불러오기</div>
+          <div class="ck-chips" id="ckCompChips"></div>
+        </div>
+
+        <!-- 컨텍스트 -->
+        <div class="ck-ctx-label">컨텍스트 선택</div>
+        <div class="ck-chips" id="ckCtxChips">
+          <div class="ck-chip active" data-ck-ctx="general">일반 문구</div>
+          <div class="ck-chip" data-ck-ctx="button">버튼</div>
+          <div class="ck-chip" data-ck-ctx="toast">토스트</div>
+          <div class="ck-chip" data-ck-ctx="dialog-title">팝업 제목</div>
+          <div class="ck-chip" data-ck-ctx="dialog-body">팝업 본문</div>
+          <div class="ck-chip" data-ck-ctx="empty">빈 상태</div>
+        </div>
+
+        <textarea class="ck-textarea" id="ckInputText"
+          placeholder="문구를 입력하거나 위에서 불러오세요&#10;예: 다운로드에 실패했습니다. 다시 시도해주세요."
+          oninput="ckOnInput()"></textarea>
+        <div class="ck-textarea-footer">
+          <span class="ck-char" id="ckCharCount">0자</span>
+          <span id="ckCharLimit"></span>
+        </div>
+        <div class="ck-btn-row">
+          <button class="ck-btn ck-btn-primary" onclick="ckRunAnalysis()">분석하기</button>
+          <button class="ck-btn ck-btn-secondary" onclick="ckClearAll()">초기화</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 결과 패널 -->
+    <div class="ck-panel" id="ckResultPanel">
+      <div class="ck-score" id="ckScore">
+        <div class="ck-score-icon empty">✏️</div>
+        <div>
+          <div class="ck-score-label empty">분석 대기 중</div>
+          <div class="ck-score-sub">문구를 입력하고 분석하기를 눌러주세요</div>
+        </div>
+      </div>
+      <div class="ck-panel-body" id="ckResultBody">
+        <div class="ck-empty">
+          <div class="ck-empty-icon">🔍</div>
+          <div class="ck-empty-text">문구를 입력하면<br>가이드라인 기준으로 분석해 드려요</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== Export Modal ===== -->
+<div class="export-overlay" id="exportOverlay" onclick="closeExportModal(event)">
+  <div class="export-modal" onclick="event.stopPropagation()">
+    <div class="em-header">
+      <div class="em-title">화면 내보내기</div>
+      <div class="em-sub">조립한 화면을 파일로 저장합니다</div>
+    </div>
+    <div class="em-btns">
+      <button class="em-btn png" onclick="exportPNG()">
+        <span class="material-icons">image</span> PNG 이미지로 저장
+      </button>
+      <button class="em-btn html" onclick="exportHTML()">
+        <span class="material-icons">code</span> HTML 파일로 저장
+      </button>
+    </div>
+    <div class="em-cancel" onclick="closeExportModal()">취소</div>
+  </div>
+</div>
+
+<!-- App Toast -->
+<div class="app-toast hide" id="appToast"></div>
+
+<script>
+// ===== STATE =====
+let dragComp = null;
+let selectedItem = null;
+let activeCanvasId = 'c1';
+let canvasCounter = 1;
+const MAX_CANVAS = 8;
+const canvasState = {}; // id → { screenType, screenTypeLabel }
+
+// ===== CANVAS HELPERS =====
+function getActiveScreen()  { return document.getElementById('screen-'  + activeCanvasId); }
+function getActiveOverlay() { return document.getElementById('overlay-' + activeCanvasId); }
+function getActiveFrame()   { return document.getElementById('frame-'   + activeCanvasId); }
+
+function createPhoneFrameHTML(id) {
+  return `
+  <div class="phone-frame-wrap active" id="wrap-${id}">
+    <div class="phone-frame" id="frame-${id}">
+      <div class="phone-status">
+        <span class="time">9:41</span>
+        <div class="status-icons">
+          <span class="material-icons">signal_cellular_alt</span>
+          <span class="material-icons">wifi</span>
+          <span class="material-icons">battery_full</span>
+        </div>
+      </div>
+      <div class="phone-content">
+        <div class="phone-screen" id="screen-${id}"
+          ondragover="onDragOver(event)"
+          ondragleave="onDragLeave(event)"
+          ondrop="onDrop(event)">
+          <div class="canvas-empty" id="empty-${id}">
+            <span class="material-icons">add_circle_outline</span>
+            <div class="empty-title">화면을 선택하거나</div>
+            <div class="empty-sub">왼쪽 컴포넌트를 이곳으로<br>드래그해서 배치하세요</div>
+          </div>
+        </div>
+        <div class="phone-overlay-layer" id="overlay-${id}"></div>
+      </div>
+      <div class="phone-home-bar"><div class="bar"></div></div>
+    </div>
+  </div>`;
+}
+
+function renderTabs() {
+  const tabs = document.getElementById('canvasTabs');
+  const ids = Object.keys(canvasState);
+  tabs.innerHTML = ids.map(id => {
+    const { screenTypeLabel } = canvasState[id];
+    const isActive = id === activeCanvasId;
+    const label = screenTypeLabel !== '빈 화면' ? screenTypeLabel : canvasState[id].name;
+    return `
+      <div class="canvas-tab ${isActive ? 'active' : ''}" onclick="switchCanvas('${id}')">
+        <span>${label}</span>
+        ${ids.length > 1 ? `<span class="tab-close" onclick="removeCanvas(event,'${id}')"><span class="material-icons">close</span></span>` : ''}
+      </div>`;
+  }).join('') +
+  `<button class="canvas-tab-add" onclick="addCanvas()" title="캔버스 추가 (최대 ${MAX_CANVAS}개)" ${ids.length >= MAX_CANVAS ? 'disabled' : ''}>
+    <span class="material-icons">add</span>
+  </button>`;
+}
+
+function switchCanvas(id) {
+  if (id === activeCanvasId) return;
+  document.getElementById('wrap-' + activeCanvasId)?.classList.remove('active');
+  activeCanvasId = id;
+  document.getElementById('wrap-' + id)?.classList.add('active');
+  // Update toolbar tag
+  document.getElementById('screenTypeTag').textContent = canvasState[id].screenTypeLabel;
+  renderTabs();
+  bindLayerObserver();
+  refreshLayers();
+}
+
+function addCanvas() {
+  const ids = Object.keys(canvasState);
+  if (ids.length >= MAX_CANVAS) { showToast(`캔버스는 최대 ${MAX_CANVAS}개까지 생성할 수 있습니다`); return; }
+  canvasCounter++;
+  const id = 'c' + canvasCounter;
+  canvasState[id] = { name: '화면 ' + canvasCounter, screenType: 'blank', screenTypeLabel: '빈 화면' };
+  const scroll = document.getElementById('canvasScroll');
+  scroll.insertAdjacentHTML('beforeend', createPhoneFrameHTML(id));
+  // Bind click-outside for new screen
+  bindScreenClick(id);
+  switchCanvas(id);
+  showToast('캔버스 추가됨 (' + Object.keys(canvasState).length + '/' + MAX_CANVAS + ')');
+}
+
+function removeCanvas(e, id) {
+  e.stopPropagation();
+  const ids = Object.keys(canvasState);
+  if (ids.length <= 1) return;
+  document.getElementById('wrap-' + id)?.remove();
+  delete canvasState[id];
+  const remaining = Object.keys(canvasState);
+  if (activeCanvasId === id) {
+    activeCanvasId = remaining[0];
+    document.getElementById('wrap-' + activeCanvasId)?.classList.add('active');
+    document.getElementById('screenTypeTag').textContent = canvasState[activeCanvasId].screenTypeLabel;
+  }
+  renderTabs();
+  bindLayerObserver();
+  refreshLayers();
+  showToast('캔버스 삭제됨');
+}
+
+function bindScreenClick(id) {
+  const screen = document.getElementById('screen-' + id);
+  if (!screen) return;
+  screen.addEventListener('click', e => {
+    if (e.target === screen || e.target.id === 'empty-' + id) {
+      deselectItem();
+    }
+  });
+}
+
+// ===== INIT first canvas =====
+canvasState['c1'] = { name: '화면 1', screenType: 'blank', screenTypeLabel: '빈 화면' };
+document.getElementById('canvasScroll').insertAdjacentHTML('beforeend', createPhoneFrameHTML('c1'));
+bindScreenClick('c1');
+renderTabs();
+
+// ===== COMPONENT RENDERERS =====
+const COMP_RENDERERS = {
+  'topbar': () => `
+    <div class="p-topbar">
+      <div class="tb-left"><span class="material-icons">arrow_back</span></div>
+      <div class="tb-title">페이지 제목</div>
+      <div class="tb-right"><span class="material-icons">more_vert</span></div>
+    </div>`,
+
+  'topbar-player': () => `
+    <div class="p-topbar-player">
+      <span class="material-icons">arrow_back</span>
+      <div class="tb-title">투어 제목</div>
+      <span class="material-icons">more_vert</span>
+    </div>`,
+
+  'bottom-tab': () => `
+    <div class="p-bottom-tab">
+      <div class="tab-item active"><span class="material-icons">home</span><span class="et">홈</span></div>
+      <div class="tab-item"><span class="material-icons">search</span><span class="et">검색</span></div>
+      <div class="tab-item"><span class="material-icons">map</span><span class="et">여행지도</span></div>
+      <div class="tab-item"><span class="material-icons">library_books</span><span class="et">나의 콘텐츠</span></div>
+      <div class="tab-item"><span class="material-icons">person</span><span class="et">프로필</span></div>
+    </div>`,
+
+  'sticky-cta': () => `
+    <div class="p-sticky-cta" data-layout="2">
+      <div class="cta-sub">찜하기</div>
+      <div class="cta-main">구매하기</div>
+    </div>`,
+
+  'media-carousel': () => `
+    <div class="p-media-carousel">
+      <span class="material-icons">image</span>
+      <div class="carousel-indicator">1 / 5</div>
+    </div>`,
+
+  'hero-search': () => `
+    <div class="p-hero">
+      <div class="hero-title">어디로<br>떠나시나요?</div>
+      <div class="hero-search">
+        <span class="material-icons">search</span>
+        <span>도시, 투어 검색</span>
+      </div>
+    </div>`,
+
+  'section-title': () => `<div class="p-section-title">섹션 제목</div>`,
+
+  'profile': () => `
+    <div class="p-profile">
+      <div class="avatar"><span class="material-icons">person</span></div>
+      <div>
+        <div class="pf-name">홍길동</div>
+        <div class="pf-email">user@tourlive.co.kr</div>
+      </div>
+    </div>`,
+
+  'btn-filled': () => `<div class="p-btn-filled">구매하기</div>`,
+  'btn-outlined': () => `<div class="p-btn-outlined">취소</div>`,
+  'btn-linepoint': () => `<div class="p-btn-linepoint">투어 미리보기</div>`,
+  'btn-text': () => `<div class="p-btn-text">자세히 보기</div>`,
+
+  'tab-underline': () => `
+    <div class="p-tab-underline">
+      <div class="t-item active">목차</div>
+      <div class="t-item">후기</div>
+      <div class="t-item">크리에이터</div>
+      <div class="t-item">이용안내</div>
+    </div>`,
+
+  'tab-fill': () => `
+    <div class="p-tab-fill">
+      <div class="chip active">전체</div>
+      <div class="chip">서울</div>
+      <div class="chip">부산</div>
+      <div class="chip">제주</div>
+      <div class="chip">경주</div>
+    </div>`,
+
+  'hscroll-buttons': () => `
+    <div class="p-hscroll-buttons">
+      <div class="hs-btn active">전체</div>
+      <div class="hs-btn">인기</div>
+      <div class="hs-btn">신규</div>
+      <div class="hs-btn">무료</div>
+      <div class="hs-btn">오디오</div>
+      <div class="hs-btn">가이드</div>
+    </div>`,
+
+  'searchbar': () => `
+    <div class="p-searchbar">
+      <span class="material-icons">search</span>
+      <span>투어 검색</span>
+    </div>`,
+
+  'input': () => `<div class="p-input">입력하세요</div>`,
+
+  'dropdown': () => `
+    <div class="p-dropdown">
+      <span>선택하세요</span>
+      <span class="material-icons">expand_more</span>
+    </div>`,
+
+  'toggle': () => `
+    <div class="p-toggle-row">
+      <span class="tgl-label">알림 설정</span>
+      <div class="p-toggle"><div class="handle"></div></div>
+    </div>`,
+
+  'checkbox': () => `
+    <div class="p-form-items">
+      <div class="p-form-item">
+        <div class="p-checkbox"><span class="material-icons">check</span></div>
+        <span class="fi-label">선택 항목 1</span>
+      </div>
+      <div class="p-form-item">
+        <div class="p-checkbox unchecked"><span class="material-icons">check</span></div>
+        <span class="fi-label">선택 항목 2</span>
+      </div>
+    </div>`,
+
+  'radio': () => `
+    <div class="p-form-items">
+      <div class="p-form-item">
+        <div class="p-radio"><div class="dot"></div></div>
+        <span class="fi-label">선택 항목 1</span>
+      </div>
+      <div class="p-form-item">
+        <div class="p-radio unselected"><div class="dot"></div></div>
+        <span class="fi-label">선택 항목 2</span>
+      </div>
+    </div>`,
+
+  'badge-filled': () => `
+    <div class="p-badge-row">
+      <span class="bdg filled-orange">NEW</span>
+      <span class="bdg filled-green">완료</span>
+      <span class="bdg filled-red">마감임박</span>
+      <span class="bdg filled-default">일반</span>
+    </div>`,
+
+  'badge-outlined': () => `
+    <div class="p-badge-row">
+      <span class="bdg outlined-default">기본</span>
+      <span class="bdg outlined-orange">할인</span>
+      <span class="bdg text-orange">무료 2개</span>
+    </div>`,
+
+  'list-default': () => `
+    <div class="p-list-item">
+      <div class="li-thumb"><span class="material-icons">image</span></div>
+      <div class="li-body">
+        <span class="bdg filled-orange" style="margin-bottom:4px">업데이트</span>
+        <div class="li-title">서울 종로 역사탐방 오디오 투어</div>
+        <div class="li-price">39,000원</div>
+        <div class="li-meta">⭐ 4.8 · 오디오 · 90분</div>
+      </div>
+    </div>`,
+
+  'list-purchased': () => `
+    <div class="p-list-purchased download-waiting" data-download-state="waiting">
+      <div class="lp-body">
+        <div class="lp-title">Tour name Tour name Tour name Tour name Tour name...</div>
+        <div class="lp-meta">YYYY.MM.DD까지 · nn.nMB</div>
+      </div>
+      <div class="lp-thumb">
+        <div class="lp-cover"></div>
+        <div class="lp-action">
+          <span class="material-icons lp-action-icon">file_download</span>
+          <span class="lp-action-label">다운로드</span>
+        </div>
+      </div>
+    </div>`,
+
+  'skeleton': () => `
+    <div class="p-skeleton">
+      <div class="sk-block" style="width:108px;height:108px;flex-shrink:0"></div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+        <div class="sk-block" style="width:60px;height:11px"></div>
+        <div class="sk-block" style="width:100%;height:16px"></div>
+        <div class="sk-block" style="width:70%;height:16px"></div>
+        <div class="sk-block" style="width:80px;height:16px"></div>
+        <div class="sk-block" style="width:120px;height:13px"></div>
+      </div>
+    </div>`,
+
+  'modal': () => `
+    <div class="p-modal-wrap">
+      <div class="p-modal" data-buttons="2" style="width:335px;position:relative;z-index:1">
+        <div class="modal-body">
+          <div class="modal-title">정말 삭제하시겠어요?</div>
+          <div class="modal-text">삭제된 내용은 복구할 수 없습니다.</div>
+        </div>
+        <div class="modal-btns">
+          <div class="modal-cancel">취소</div>
+          <div class="modal-confirm">삭제</div>
+        </div>
+      </div>
+    </div>`,
+
+  'toast': () => `<div class="p-toast">저장되었습니다</div>`,
+
+  'accordion': () => `
+    <div class="p-accordion">
+      <div class="p-acc-item">
+        <div class="p-acc-header">
+          <span class="p-acc-title">투어 환불 규정은 어떻게 되나요?</span>
+          <span class="material-icons">expand_more</span>
+        </div>
+        <div class="p-acc-body">투어 시작 24시간 전까지는 전액 환불이 가능하며, 이후에는 수수료가 발생할 수 있습니다.</div>
+      </div>
+      <div class="p-acc-item expanded">
+        <div class="p-acc-header">
+          <span class="p-acc-title">오프라인에서도 이용 가능한가요?</span>
+          <span class="material-icons">expand_more</span>
+        </div>
+        <div class="p-acc-body">네, 다운로드 후 오프라인에서도 이용하실 수 있습니다. 마이페이지에서 다운로드해 주세요.</div>
+      </div>
+    </div>`,
+
+  'divider-default': () => `<div class="p-divider-default"></div>`,
+  'divider-thick':   () => `<div class="p-divider-thick"></div>`,
+
+  'audio-player': () => `
+    <div class="p-audio-player">
+      <div class="ap-title">경복궁 근정전 - 조선의 법궁</div>
+      <div class="ap-progress"><div class="ap-fill"></div></div>
+      <div class="ap-times"><span>1:23</span><span>4:52</span></div>
+      <div class="ap-controls">
+        <span class="material-icons">skip_previous</span>
+        <span class="material-icons" style="font-size:40px">pause_circle</span>
+        <span class="material-icons">skip_next</span>
+      </div>
+    </div>`,
+
+  'ghost-btns': () => `
+    <div class="p-ghost-btns">
+      <button class="p-ghost-btn"><span class="material-icons">bookmark_border</span><span class="et">저장하기</span></button>
+      <button class="p-ghost-btn"><span class="material-icons">share</span><span class="et">공유하기</span></button>
+      <button class="p-ghost-btn"><span class="material-icons">file_download</span><span class="et">다운로드</span></button>
+    </div>`,
+
+  'segmented': () => `
+    <div class="p-segmented">
+      <div class="seg-track">
+        <button class="seg-item active"><span class="et">목차보기</span></button>
+        <button class="seg-item"><span class="et">지도보기</span></button>
+      </div>
+    </div>`,
+
+  'content-block': () => `
+    <div class="p-content-block">
+      <div class="cb-label">현장 가이드</div>
+      <div class="cb-title">경복궁 근정전</div>
+      <div class="cb-body">조선시대 법궁인 경복궁의 중심 건물입니다. 근정전은 왕이 신하들의 조례를 받거나 외국 사신을 맞이하던 곳으로, 현재 국보 제223호로 지정되어 있습니다.</div>
+    </div>`,
+
+  'spacer-4':  () => `<div class="p-spacer" style="height:4px"><span class="p-spacer-label">4px</span></div>`,
+  'spacer-8':  () => `<div class="p-spacer" style="height:8px"><span class="p-spacer-label">8px</span></div>`,
+  'spacer-12': () => `<div class="p-spacer" style="height:12px"><span class="p-spacer-label">12px</span></div>`,
+  'spacer-16': () => `<div class="p-spacer" style="height:16px"><span class="p-spacer-label">16px</span></div>`,
+  'spacer-20': () => `<div class="p-spacer" style="height:20px"><span class="p-spacer-label">20px</span></div>`,
+  'spacer-24': () => `<div class="p-spacer" style="height:24px"><span class="p-spacer-label">24px</span></div>`,
+  'spacer-32': () => `<div class="p-spacer" style="height:32px"><span class="p-spacer-label">32px</span></div>`,
+  'spacer-40': () => `<div class="p-spacer" style="height:40px"><span class="p-spacer-label">40px</span></div>`,
+
+  'text-display':    () => `<p class="p-text t-display et">히어로 타이틀</p>`,
+  'text-h1':         () => `<p class="p-text t-h1 et">페이지 대표 제목</p>`,
+  'text-h2':         () => `<p class="p-text t-h2 et">섹션 제목</p>`,
+  'text-h3':         () => `<p class="p-text t-h3 et">카드 제목</p>`,
+  'text-h4':         () => `<p class="p-text t-h4 et">서브 제목</p>`,
+  'text-body-lg':    () => `<p class="p-text t-body-lg et">주요 본문 텍스트입니다. 상세 설명을 작성하세요.</p>`,
+  'text-body':       () => `<p class="p-text t-body et">일반 본문 텍스트입니다.</p>`,
+  'text-body-sm':    () => `<p class="p-text t-body-sm et">부가 설명 텍스트입니다.</p>`,
+  'text-caption':    () => `<p class="p-text t-caption et">메타 정보, 날짜, 조회수 등</p>`,
+  'text-caption-sm': () => `<p class="p-text t-caption-sm et">법적 고지 등 아주 작은 보조 정보</p>`,
+};
+
+// ===== SCREEN PRESETS =====
+const SCREEN_PRESETS = {
+  home: {
+    label: '홈',
+    comps: ['topbar','hero-search','tab-fill','divider-default','section-title','list-default','list-default','divider-thick','section-title','list-default','bottom-tab']
+  },
+  list: {
+    label: '목록/검색',
+    comps: ['topbar','searchbar','tab-fill','list-default','list-default','list-default','skeleton','bottom-tab']
+  },
+  detail: {
+    label: '투어 상세',
+    comps: ['media-carousel','badge-filled','section-title','divider-thick','tab-underline','accordion','divider-thick','sticky-cta']
+  },
+  mypage: {
+    label: '마이페이지',
+    comps: ['topbar','profile','divider-thick','section-title','list-purchased','list-purchased','divider-thick','toggle','toggle','bottom-tab']
+  },
+  player: {
+    label: '플레이어',
+    comps: ['topbar-player','media-carousel','content-block','ghost-btns','audio-player','segmented']
+  },
+  blank: {
+    label: '빈 화면',
+    comps: []
+  }
+};
+
+// ===== RIGHT PANEL TEXT EDITOR =====
+const COMP_NAMES = {
+  'topbar':'상단 바','topbar-player':'재생 상단 바','bottom-tab':'하단 메뉴',
+  'sticky-cta':'하단 고정 버튼','media-carousel':'이미지 영역','hero-search':'큰 제목 + 검색',
+  'section-title':'섹션 제목','profile':'프로필','btn-filled':'버튼',
+  'btn-outlined':'버튼','btn-linepoint':'버튼','btn-text':'버튼',
+  'tab-underline':'탭','tab-fill':'필터 선택','hscroll-buttons':'가로 버튼 목록','searchbar':'검색창',
+  'input':'글자 입력칸','dropdown':'선택 메뉴','toggle':'켜고 끄는 스위치','checkbox':'체크박스',
+  'radio':'라디오 버튼','badge-filled':'라벨','badge-outlined':'라벨',
+  'list-default':'상품 목록','list-purchased':'다운로드 목록','skeleton':'로딩 화면',
+  'modal':'팝업','toast':'알림','accordion':'접히는 질문 목록','divider-default':'구분선',
+  'divider-thick':'구분선','audio-player':'오디오 재생 바','ghost-btns':'재생 화면 버튼',
+  'segmented':'구간 선택','content-block':'제목 + 설명 블록',
+  'spacer-4':'빈 공간','spacer-8':'빈 공간','spacer-12':'빈 공간',
+  'spacer-16':'빈 공간','spacer-20':'빈 공간','spacer-24':'빈 공간',
+  'spacer-32':'빈 공간','spacer-40':'빈 공간',
+  'text-display':'제목','text-h1':'제목','text-h2':'제목',
+  'text-h3':'제목','text-h4':'제목','text-body-lg':'텍스트',
+  'text-body':'텍스트','text-body-sm':'텍스트',
+  'text-caption':'텍스트','text-caption-sm':'텍스트'
+};
+
+const SKIP_CLASSES = [
+  'cv-controls','cv-ctrl-btn','material-icons','sk-block','ap-fill',
+  'ap-progress','handle','dot','bar','canvas-empty','phone-status',
+  'li-price','li-meta', // 투어 목록: 가격·부가정보는 텍스트 수정 불가
+  'lp-meta','lp-action-label' // 구매 목록: 부가정보·다운로드 버튼 문구는 텍스트 수정 불가
+];
+
+const CLASS_LABELS = {
+  'tb-title':'제목','tgl-label':'레이블','hero-title':'헤드라인',
+  'pf-name':'이름','pf-email':'이메일','li-title':'제목','li-price':'가격',
+  'li-meta':'부가정보','lp-title':'제목','lp-meta':'부가정보',
+  'lp-action-label':'다운로드 버튼 문구',
+  'cta-main':'메인 버튼 문구','cta-sub':'보조 버튼 문구',
+  'p-section-title':'섹션 제목','modal-title':'제목','modal-text':'내용',
+  'modal-cancel':'취소 버튼','modal-confirm':'확인 버튼','p-acc-title':'질문',
+  'p-acc-body':'답변','cb-label':'레이블','cb-title':'제목','cb-body':'본문',
+  'ap-title':'트랙 제목','p-toast':'메시지','et':'텍스트',
+  'carousel-indicator':'슬라이드 번호','fi-label':'항목','bdg':'배지',
+  'p-dropdown-label':'레이블','p-input-label':'레이블',
+  'hero-sub':'부제목'
+};
+
+function getTextLabel(el) {
+  for (const cls of el.classList) {
+    if (cls in CLASS_LABELS) return CLASS_LABELS[cls];
+  }
+  return null;
+}
+
+function scanEditableTexts(wrapper) {
+  const results = [];
+  let eidCounter = 0;
+  wrapper.querySelectorAll('*').forEach(el => {
+    if (el.closest('.cv-controls')) return;
+    for (const cls of SKIP_CLASSES) {
+      if (el.classList.contains(cls) || el.closest('.' + cls)) return;
+    }
+    const isEt   = el.classList.contains('et');
+    const isLeaf = el.children.length === 0 && el.textContent.trim().length > 0;
+    if (isEt || isLeaf) {
+      const eid = 'eid-' + (eidCounter++);
+      el.dataset.eid = eid;
+      results.push({ eid, el, text: el.textContent.trim() });
+    }
+  });
+  return results;
+}
+
+// ===== PANEL TAB SWITCHER =====
+function switchPanelTab(tab) {
+  refreshLayers();
+}
+
+// ===== LAYER PANEL =====
+const COMP_ICONS = {
+  'topbar':'horizontal_rule','topbar-player':'horizontal_rule',
+  'bottom-tab':'tab','sticky-cta':'push_pin',
+  'media-carousel':'image','hero-search':'travel_explore',
+  'section-title':'title','profile':'account_circle',
+  'btn-filled':'smart_button','btn-outlined':'radio_button_unchecked',
+  'btn-linepoint':'trip_origin','btn-text':'text_fields',
+  'tab-underline':'tab_unselected','tab-fill':'filter_list','hscroll-buttons':'swipe',
+  'list-default':'view_list','list-purchased':'download_done',
+  'skeleton':'gradient','searchbar':'search','input':'text_format',
+  'dropdown':'expand_more','toggle':'toggle_on',
+  'checkbox':'check_box','radio':'radio_button_checked',
+  'badge-filled':'label','badge-outlined':'label_outline',
+  'modal':'open_in_new','toast':'notifications','accordion':'expand',
+  'divider-default':'remove','divider-thick':'drag_handle',
+  'audio-player':'queue_music','ghost-btns':'touch_app',
+  'segmented':'view_column','content-block':'article',
+  'spacer-4':'space_bar','spacer-8':'space_bar','spacer-12':'space_bar',
+  'spacer-16':'space_bar','spacer-20':'space_bar','spacer-24':'space_bar',
+  'spacer-32':'space_bar','spacer-40':'space_bar',
+  'text-display':'title','text-h1':'title','text-h2':'title',
+  'text-h3':'title','text-h4':'title',
+  'text-body-lg':'text_fields','text-body':'text_fields',
+  'text-body-sm':'text_fields','text-caption':'text_fields','text-caption-sm':'text_fields',
+};
+
+const FIXED_TAG = { 'fixed-bottom':'하단고정','fixed-cta':'하단고정','fixed-modal':'오버레이','fixed-toast':'오버레이' };
+
+function refreshLayers() {
+  const list = document.getElementById('layerList');
+  if (!list) return;
+  const screen  = getActiveScreen();
+  const overlay = getActiveOverlay();
+  if (!screen) return;
+
+  const screenItems  = [...screen.querySelectorAll(':scope > .cv-item')];
+  const overlayItems = [...(overlay ? overlay.querySelectorAll(':scope > .cv-item') : [])];
+  const allItems = [...screenItems, ...overlayItems];
+
+  if (allItems.length === 0) {
+    list.innerHTML = '<div class="layer-empty">캔버스에 컴포넌트를<br>추가하면 여기서 볼 수 있어요</div>';
+    return;
+  }
+
+  function renderGroup(items, groupLabel) {
+    if (items.length === 0) return '';
+    const rows = items.map(item => {
+      const key   = item.dataset.comp || '';
+      const icon  = COMP_ICONS[key] || 'widgets';
+      const name  = COMP_NAMES[key] || key;
+      const fixedCls = [...item.classList].find(c => FIXED_TAG[c]);
+      const tag   = fixedCls ? `<span class="layer-tag">${FIXED_TAG[fixedCls]}</span>` : '';
+      const isSel = item === selectedItem;
+      return `<div class="layer-item${isSel ? ' selected' : ''}" data-layer-key="${key}">
+        <span class="material-icons">${icon}</span>
+        <span class="layer-name">${name}</span>
+        ${tag}
+      </div>`;
+    }).join('');
+    return `<div class="layer-divider"></div><div class="layer-group-label">${groupLabel}</div>${rows}`;
+  }
+
+  list.innerHTML =
+    renderGroup(screenItems, '스크롤 영역') +
+    renderGroup(overlayItems, '고정 / 오버레이');
+
+  // 클릭 → 캔버스 컴포넌트 선택
+  list.querySelectorAll('.layer-item').forEach((li, idx) => {
+    li.addEventListener('click', () => {
+      const item = allItems[idx];
+      if (!item) return;
+      if (selectedItem) selectedItem.classList.remove('selected');
+      selectedItem = item;
+      item.classList.add('selected');
+      item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const key = item.dataset.comp || '';
+      showRightPanel(item, key);
+      refreshLayers(); // 선택 상태 갱신
+    });
+  });
+}
+
+// MutationObserver: 캔버스 변경 시 레이어 자동 갱신
+let _layerObserver = null;
+function bindLayerObserver() {
+  if (_layerObserver) _layerObserver.disconnect();
+  const screen  = getActiveScreen();
+  const overlay = getActiveOverlay();
+  _layerObserver = new MutationObserver(() => {
+    refreshLayers();
+  });
+  const opts = { childList: true, subtree: false };
+  if (screen)  _layerObserver.observe(screen, opts);
+  if (overlay) _layerObserver.observe(overlay, opts);
+}
+
+bindLayerObserver();
+refreshLayers();
+
+const BADGE_VARIANTS = {
+  'badge-filled': [
+    { cls: 'filled-default', label: '기본',   dot: '#D1D1D1' },
+    { cls: 'filled-orange',  label: '브랜드', dot: '#FF730D' },
+    { cls: 'filled-red',     label: '경고',   dot: '#FA3E4D' },
+    { cls: 'filled-green',   label: '완료',   dot: '#19B800' },
+  ],
+  'badge-outlined': [
+    { cls: 'outlined-default', label: '기본',     dot: '#D1D1D1' },
+    { cls: 'outlined-orange',  label: '브랜드',   dot: '#FF730D' },
+    { cls: 'outlined-red',     label: '경고',     dot: '#FA3E4D' },
+    { cls: 'outlined-green',   label: '완료',     dot: '#19B800' },
+    { cls: 'text-orange',      label: '텍스트',   dot: '#FF730D', isText: true },
+  ],
+};
+
+function renderBadgePanel(rpBody, wrapper, compKey) {
+  const container = wrapper.querySelector('.p-badge-row');
+  if (!container) return;
+  const variants = BADGE_VARIANTS[compKey] || [];
+  const defaultCls = variants[0]?.cls || '';
+
+  function getCurrentCls(el) {
+    return variants.map(v => v.cls).find(c => el.classList.contains(c)) || defaultCls;
+  }
+
+  function getBadges() { return [...container.querySelectorAll('.bdg')]; }
+
+  function rebuild() {
+    const badges = getBadges();
+    const canDel = badges.length > 1;
+    rpBody.innerHTML = badges.map((bdg, i) => {
+      const curCls = getCurrentCls(bdg);
+      const swatches = variants.map(v =>
+        `<div class="rp-bdg-sw ${v.cls === curCls ? 'active' : ''}"
+          data-bidx="${i}" data-cls="${v.cls}"
+          style="background:${v.dot}${v.isText ? ';opacity:0.5' : ''}"
+          title="${v.label}"></div>`
+      ).join('');
+      return `
+        <div class="rp-bdg-row">
+          <input class="rp-input" type="text" data-bidx="${i}" value="${bdg.textContent.trim()}" placeholder="배지 텍스트">
+          <div class="rp-bdg-swatches">${swatches}</div>
+          <button class="rp-tab-del" data-bidx="${i}" ${canDel ? '' : 'disabled'} title="삭제">
+            <span class="material-icons">close</span>
+          </button>
+        </div>`;
+    }).join('') +
+    `<button class="rp-tab-add" id="rpBdgAdd"><span class="material-icons">add</span>배지 추가</button>`;
+
+    // text sync
+    rpBody.querySelectorAll('input[data-bidx]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const bdg = getBadges()[+inp.dataset.bidx];
+        if (bdg) bdg.textContent = inp.value;
+      });
+    });
+
+    // color swatch click
+    rpBody.querySelectorAll('.rp-bdg-sw').forEach(sw => {
+      sw.addEventListener('click', () => {
+        const idx = +sw.dataset.bidx;
+        const newCls = sw.dataset.cls;
+        const bdg = getBadges()[idx];
+        if (!bdg) return;
+        variants.forEach(v => bdg.classList.remove(v.cls));
+        bdg.classList.add(newCls);
+        rebuild();
+      });
+    });
+
+    // delete
+    rpBody.querySelectorAll('.rp-tab-del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const badges = getBadges();
+        if (badges.length <= 1) return;
+        badges[+btn.dataset.bidx].remove();
+        rebuild();
+      });
+    });
+
+    // add
+    document.getElementById('rpBdgAdd')?.addEventListener('click', () => {
+      const el = document.createElement('span');
+      el.className = `bdg ${defaultCls}`;
+      el.textContent = '새 배지';
+      container.appendChild(el);
+      rebuild();
+    });
+  }
+
+  rebuild();
+}
+
+function renderTabPanel(rpBody, wrapper, compKey) {
+  const isUnderline = compKey === 'tab-underline';
+  const container   = wrapper.querySelector(isUnderline ? '.p-tab-underline' : '.p-tab-fill');
+  if (!container) return;
+  const itemSel = isUnderline ? '.t-item' : '.chip';
+
+  function getItems() { return [...container.querySelectorAll(itemSel)]; }
+
+  function rebuild() {
+    const items = getItems();
+    const canDel = items.length > 2;
+    rpBody.innerHTML = items.map((item, i) => `
+      <div class="rp-tab-row">
+        <input class="rp-input" type="text" data-tidx="${i}" value="${item.textContent.trim()}" placeholder="탭 이름">
+        <button class="rp-tab-del" data-tidx="${i}" ${canDel ? '' : 'disabled'} title="삭제">
+          <span class="material-icons">close</span>
+        </button>
+      </div>
+    `).join('') + `<button class="rp-tab-add" id="rpTabAdd"><span class="material-icons">add</span>탭 추가</button>`;
+
+    rpBody.querySelectorAll('input[data-tidx]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const el = getItems()[+inp.dataset.tidx];
+        if (el) el.textContent = inp.value;
+      });
+    });
+
+    rpBody.querySelectorAll('.rp-tab-del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const items = getItems();
+        if (items.length <= 2) return;
+        const idx = +btn.dataset.tidx;
+        const wasActive = items[idx].classList.contains('active');
+        items[idx].remove();
+        if (wasActive) {
+          const remaining = getItems();
+          if (remaining.length) remaining[0].classList.add('active');
+        }
+        rebuild();
+      });
+    });
+
+    document.getElementById('rpTabAdd')?.addEventListener('click', () => {
+      const el = document.createElement('div');
+      el.className = isUnderline ? 't-item' : 'chip';
+      el.textContent = `탭 ${getItems().length + 1}`;
+      container.appendChild(el);
+      rebuild();
+    });
+  }
+
+  rebuild();
+}
+
+
+function renderDownloadListPanel(rpBody, wrapper, compKey) {
+  const item = wrapper.querySelector('.p-list-purchased');
+  if (!item) return;
+  const states = [
+    { key: 'waiting', label: '다운로드 대기', meta: 'YYYY.MM.DD까지 · nn.nMB', cls: 'download-waiting', actionHtml: '<span class="material-icons lp-action-icon">file_download</span><span class="lp-action-label">다운로드</span>' },
+    { key: 'progress', label: '다운로드 진행 중', meta: 'YYYY.MM.DD까지 · nn.nMB', cls: 'download-progress', actionHtml: '<div class="lp-progress-ring"><span class="material-icons">stop</span></div><span class="lp-action-label">중지</span>' },
+    { key: 'complete', label: '다운로드 완료 · 재생 가능', meta: 'YYYY.MM.DD까지 · nn.nMB', cls: 'download-complete', actionHtml: '<div class="lp-play-button"><span class="material-icons">play_arrow</span></div>' }
+  ];
+  const stateClasses = states.map(s => s.cls);
+  function applyState(stateKey) {
+    const state = states.find(s => s.key === stateKey) || states[0];
+    item.dataset.downloadState = state.key;
+    stateClasses.forEach(cls => item.classList.remove(cls));
+    item.classList.add(state.cls);
+    const action = item.querySelector('.lp-action');
+    const meta = item.querySelector('.lp-meta');
+    if (action) action.innerHTML = state.actionHtml;
+    if (meta) meta.textContent = state.meta;
+  }
+  function rebuild() {
+    const current = item.dataset.downloadState || 'waiting';
+    const btnStyle = (active) => 'justify-content:center;min-height:36px;' +
+      (active ? 'background:var(--c-primary-light);border-color:var(--c-primary);color:var(--c-primary);font-weight:700;' : '');
+    rpBody.innerHTML = `
+      <div class="rp-field">
+        <label class="rp-label">다운로드 상태</label>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          ${states.map(state => `<button class="tb-btn" data-download-state="${state.key}" style="${btnStyle(state.key === current)}">${state.label}</button>`).join('')}
+        </div>
+      </div>`;
+    rpBody.querySelectorAll('[data-download-state]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyState(btn.dataset.downloadState);
+        rebuild();
+      });
+    });
+  }
+  applyState(item.dataset.downloadState || 'waiting');
+  rebuild();
+}
+
+function renderListPanel(rpBody, wrapper, compKey) {
+  const priceEl = wrapper.querySelector('.li-price');
+  const texts = scanEditableTexts(wrapper); // 가격·부가정보는 SKIP_CLASSES 처리되어 여기 포함 안 됨
+
+  function fieldsHtml() {
+    if (texts.length === 0) return '<div class="rp-empty">편집할 수 있는 텍스트가<br>없어요</div>';
+    const labelCount = {};
+    texts.forEach(({ el }) => {
+      const lbl = getTextLabel(el) || '텍스트';
+      labelCount[lbl] = (labelCount[lbl] || 0) + 1;
+    });
+    const labelIdx = {};
+    return texts.map(({ eid, el }) => {
+      const text = el.textContent.trim();
+      const baseLbl = getTextLabel(el) || '텍스트';
+      labelIdx[baseLbl] = (labelIdx[baseLbl] || 0) + 1;
+      const lbl = labelCount[baseLbl] > 1 ? `${baseLbl} ${labelIdx[baseLbl]}` : baseLbl;
+      const isLong = text.length > 24;
+      if (isLong) {
+        return `<div class="rp-field"><label class="rp-label">${lbl}</label><textarea class="rp-input" rows="2" data-eid="${eid}"></textarea></div>`;
+      }
+      return `<div class="rp-field"><label class="rp-label">${lbl}</label><input class="rp-input" type="text" data-eid="${eid}"></div>`;
+    }).join('');
+  }
+
+  function rebuild() {
+    const isPurchased = !!(priceEl && priceEl.classList.contains('purchased'));
+    const btnStyle = (active) => 'flex:1;justify-content:center;' +
+      (active ? 'background:var(--c-primary-light);border-color:var(--c-primary);color:var(--c-primary);font-weight:700;' : '');
+    rpBody.innerHTML = `
+      <div class="rp-field">
+        <label class="rp-label">구매 상태</label>
+        <div style="display:flex;gap:6px">
+          <button class="tb-btn" data-state="before" style="${btnStyle(!isPurchased)}">구매 전</button>
+          <button class="tb-btn" data-state="after" style="${btnStyle(isPurchased)}">구매 후</button>
+        </div>
+      </div>
+    ` + fieldsHtml();
+
+    rpBody.querySelectorAll('button[data-state]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!priceEl) return;
+        if (btn.dataset.state === 'after') {
+          if (!priceEl.classList.contains('purchased')) {
+            priceEl.dataset.origText = priceEl.textContent;
+          }
+          priceEl.classList.add('purchased');
+          priceEl.textContent = '구매완료';
+        } else {
+          priceEl.classList.remove('purchased');
+          priceEl.textContent = priceEl.dataset.origText || priceEl.textContent;
+        }
+        rebuild();
+      });
+    });
+
+    texts.forEach(({ eid, el }) => {
+      const input = rpBody.querySelector(`[data-eid="${eid}"]`);
+      if (!input) return;
+      input.value = el.textContent.trim();
+      input.addEventListener('input', () => { el.textContent = input.value; });
+    });
+  }
+
+  rebuild();
+}
+
+function renderStickyCtaPanel(rpBody, wrapper, compKey) {
+  const container = wrapper.querySelector('.p-sticky-cta');
+  const allTexts = scanEditableTexts(wrapper);
+
+  function visibleTexts() {
+    const layout = container.dataset.layout || '2';
+    return allTexts.filter(({ el }) => !(layout === '1' && el.closest('.cta-sub')));
+  }
+
+  function fieldsHtml(texts) {
+    if (texts.length === 0) return '<div class="rp-empty">편집할 수 있는 텍스트가<br>없어요</div>';
+    const labelCount = {};
+    texts.forEach(({ el }) => {
+      const lbl = getTextLabel(el) || '텍스트';
+      labelCount[lbl] = (labelCount[lbl] || 0) + 1;
+    });
+    const labelIdx = {};
+    return texts.map(({ eid, el }) => {
+      const text = el.textContent.trim();
+      const baseLbl = getTextLabel(el) || '텍스트';
+      labelIdx[baseLbl] = (labelIdx[baseLbl] || 0) + 1;
+      const lbl = labelCount[baseLbl] > 1 ? `${baseLbl} ${labelIdx[baseLbl]}` : baseLbl;
+      const isLong = text.length > 24;
+      if (isLong) {
+        return `<div class="rp-field"><label class="rp-label">${lbl}</label><textarea class="rp-input" rows="2" data-eid="${eid}"></textarea></div>`;
+      }
+      return `<div class="rp-field"><label class="rp-label">${lbl}</label><input class="rp-input" type="text" data-eid="${eid}"></div>`;
+    }).join('');
+  }
+
+  function rebuild() {
+    const layout = container.dataset.layout || '2';
+    const btnStyle = (active) => 'flex:1;justify-content:center;' +
+      (active ? 'background:var(--c-primary-light);border-color:var(--c-primary);color:var(--c-primary);font-weight:700;' : '');
+    const texts = visibleTexts();
+    rpBody.innerHTML = `
+      <div class="rp-field">
+        <label class="rp-label">버튼 레이아웃</label>
+        <div style="display:flex;gap:6px">
+          <button class="tb-btn" data-layout="1" style="${btnStyle(layout === '1')}">1단 (버튼 1개)</button>
+          <button class="tb-btn" data-layout="2" style="${btnStyle(layout === '2')}">2단 (버튼 2개)</button>
+        </div>
+      </div>
+    ` + fieldsHtml(texts);
+
+    rpBody.querySelectorAll('button[data-layout]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        container.dataset.layout = btn.dataset.layout;
+        rebuild();
+      });
+    });
+
+    texts.forEach(({ eid, el }) => {
+      const input = rpBody.querySelector(`[data-eid="${eid}"]`);
+      if (!input) return;
+      input.value = el.textContent.trim();
+      input.addEventListener('input', () => { el.textContent = input.value; });
+    });
+  }
+
+  rebuild();
+}
+
+function renderModalPanel(rpBody, wrapper, compKey) {
+  const container = wrapper.querySelector('.p-modal');
+  const allTexts = scanEditableTexts(wrapper);
+
+  function visibleTexts() {
+    const buttons = container.dataset.buttons || '2';
+    return allTexts.filter(({ el }) => !(buttons === '1' && el.closest('.modal-cancel')));
+  }
+
+  function fieldsHtml(texts) {
+    if (texts.length === 0) return '<div class="rp-empty">편집할 수 있는 텍스트가<br>없어요</div>';
+    const labelCount = {};
+    texts.forEach(({ el }) => {
+      const lbl = getTextLabel(el) || '텍스트';
+      labelCount[lbl] = (labelCount[lbl] || 0) + 1;
+    });
+    const labelIdx = {};
+    return texts.map(({ eid, el }) => {
+      const text = el.textContent.trim();
+      const baseLbl = getTextLabel(el) || '텍스트';
+      labelIdx[baseLbl] = (labelIdx[baseLbl] || 0) + 1;
+      const lbl = labelCount[baseLbl] > 1 ? `${baseLbl} ${labelIdx[baseLbl]}` : baseLbl;
+      const isLong = text.length > 24;
+      if (isLong) {
+        return `<div class="rp-field"><label class="rp-label">${lbl}</label><textarea class="rp-input" rows="2" data-eid="${eid}"></textarea></div>`;
+      }
+      return `<div class="rp-field"><label class="rp-label">${lbl}</label><input class="rp-input" type="text" data-eid="${eid}"></div>`;
+    }).join('');
+  }
+
+  function rebuild() {
+    const buttons = container.dataset.buttons || '2';
+    const btnStyle = (active) => 'flex:1;justify-content:center;' +
+      (active ? 'background:var(--c-primary-light);border-color:var(--c-primary);color:var(--c-primary);font-weight:700;' : '');
+    const texts = visibleTexts();
+    rpBody.innerHTML = `
+      <div class="rp-field">
+        <label class="rp-label">버튼 개수</label>
+        <div style="display:flex;gap:6px">
+          <button class="tb-btn" data-buttons="1" style="${btnStyle(buttons === '1')}">1개</button>
+          <button class="tb-btn" data-buttons="2" style="${btnStyle(buttons === '2')}">2개</button>
+        </div>
+      </div>
+    ` + fieldsHtml(texts);
+
+    rpBody.querySelectorAll('button[data-buttons]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        container.dataset.buttons = btn.dataset.buttons;
+        rebuild();
+      });
+    });
+
+    texts.forEach(({ eid, el }) => {
+      const input = rpBody.querySelector(`[data-eid="${eid}"]`);
+      if (!input) return;
+      input.value = el.textContent.trim();
+      input.addEventListener('input', () => { el.textContent = input.value; });
+    });
+  }
+
+  rebuild();
+}
+
+function renderMediaCarouselPanel(rpBody, wrapper, compKey) {
+  const container = wrapper.querySelector('.p-media-carousel');
+  const indicatorEl = wrapper.querySelector('.carousel-indicator');
+
+  function esc(str) { return str.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+  function rebuild() {
+    const hasImage = container.classList.contains('has-image');
+    const indicatorText = indicatorEl ? indicatorEl.textContent.trim() : '';
+    rpBody.innerHTML = `
+      <div class="rp-field">
+        <label class="rp-label">사진</label>
+        <div style="display:flex;gap:6px">
+          <button class="tb-btn" id="rpImgAttach" style="flex:1;justify-content:center">
+            <span class="material-icons" style="font-size:14px">upload</span>${hasImage ? '사진 변경' : '사진 첨부'}
+          </button>
+          ${hasImage ? '<button class="tb-btn danger" id="rpImgRemove">삭제</button>' : ''}
+        </div>
+        <input type="file" id="rpImgFile" accept="image/*" style="display:none">
+      </div>
+      ${indicatorEl ? `
+      <div class="rp-field">
+        <label class="rp-label">슬라이드 번호</label>
+        <input class="rp-input" type="text" id="rpIndicatorInput" value="${esc(indicatorText)}" placeholder="예: 1 / 5 (비우면 숨겨져요)">
+      </div>` : ''}
+    `;
+
+    document.getElementById('rpImgAttach')?.addEventListener('click', () => {
+      document.getElementById('rpImgFile').click();
+    });
+    document.getElementById('rpImgFile')?.addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        container.style.backgroundImage = `url(${reader.result})`;
+        container.classList.add('has-image');
+        rebuild();
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('rpImgRemove')?.addEventListener('click', () => {
+      container.style.backgroundImage = '';
+      container.classList.remove('has-image');
+      rebuild();
+    });
+
+    document.getElementById('rpIndicatorInput')?.addEventListener('input', e => {
+      if (indicatorEl) indicatorEl.textContent = e.target.value;
+    });
+  }
+
+  rebuild();
+}
+
+function renderFormItemsPanel(rpBody, wrapper, compKey) {
+  const isCheckbox = compKey === 'checkbox';
+  const container = wrapper.querySelector('.p-form-items');
+  const indicatorClass = isCheckbox ? 'p-checkbox' : 'p-radio';
+  const uncheckedClass = isCheckbox ? 'unchecked' : 'unselected';
+  const indicatorInnerHTML = isCheckbox ? '<span class="material-icons">check</span>' : '<div class="dot"></div>';
+
+  function getItems() { return [...container.querySelectorAll(':scope > .p-form-item')]; }
+
+  function rebuild() {
+    const items = getItems();
+    const canDel = items.length > 1;
+    rpBody.innerHTML = items.map((item, i) => {
+      const label = item.querySelector('.fi-label')?.textContent.trim() || '';
+      const indicatorEl = item.querySelector('.' + indicatorClass);
+      const checked = indicatorEl ? !indicatorEl.classList.contains(uncheckedClass) : false;
+      return `
+        <div class="rp-tab-row">
+          <button class="rp-form-check" data-fidx="${i}" title="${isCheckbox ? '체크 여부' : '선택 여부'}"
+            style="width:20px;height:20px;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;
+              border-radius:${isCheckbox ? '4px' : '50%'};border:2px solid ${checked ? '#FF730D' : '#D1D1D1'};
+              background:${checked ? '#FF730D' : '#FFFFFF'}">
+            ${checked ? '<span class="material-icons" style="font-size:12px;color:#fff">check</span>' : ''}
+          </button>
+          <input class="rp-input" type="text" data-fidx="${i}" value="${label}" placeholder="항목 이름">
+          <button class="rp-tab-del" data-fidx="${i}" ${canDel ? '' : 'disabled'} title="삭제">
+            <span class="material-icons">close</span>
+          </button>
+        </div>`;
+    }).join('') + `<button class="rp-tab-add" id="rpFormAdd"><span class="material-icons">add</span>항목 추가</button>`;
+
+    // 라벨 편집
+    rpBody.querySelectorAll('input[data-fidx]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const item = getItems()[+inp.dataset.fidx];
+        const lbl = item?.querySelector('.fi-label');
+        if (lbl) lbl.textContent = inp.value;
+      });
+    });
+
+    // 체크/선택 상태 토글
+    rpBody.querySelectorAll('.rp-form-check').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = +btn.dataset.fidx;
+        const items = getItems();
+        if (isCheckbox) {
+          const el = items[idx].querySelector('.' + indicatorClass);
+          if (el) el.classList.toggle(uncheckedClass);
+        } else {
+          // 라디오: 한 번에 하나만 선택
+          items.forEach((it, i) => {
+            const el = it.querySelector('.' + indicatorClass);
+            if (el) el.classList.toggle(uncheckedClass, i !== idx);
+          });
+        }
+        rebuild();
+      });
+    });
+
+    // 삭제
+    rpBody.querySelectorAll('.rp-tab-del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const items = getItems();
+        if (items.length <= 1) return;
+        const idx = +btn.dataset.fidx;
+        const removedIndicator = items[idx].querySelector('.' + indicatorClass);
+        const wasChecked = removedIndicator ? !removedIndicator.classList.contains(uncheckedClass) : false;
+        items[idx].remove();
+        if (!isCheckbox && wasChecked) {
+          const remaining = getItems();
+          const firstIndicator = remaining[0]?.querySelector('.' + indicatorClass);
+          if (firstIndicator) firstIndicator.classList.remove(uncheckedClass);
+        }
+        rebuild();
+      });
+    });
+
+    // 추가
+    document.getElementById('rpFormAdd')?.addEventListener('click', () => {
+      const n = getItems().length + 1;
+      const el = document.createElement('div');
+      el.className = 'p-form-item';
+      el.innerHTML = `<div class="${indicatorClass} ${uncheckedClass}">${indicatorInnerHTML}</div><span class="fi-label">선택 항목 ${n}</span>`;
+      container.appendChild(el);
+      rebuild();
+    });
+  }
+
+  rebuild();
+}
+
+function renderAccordionPanel(rpBody, wrapper, compKey) {
+  const container = wrapper.querySelector('.p-accordion');
+
+  function esc(str) { return String(str).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+  function getItems() { return [...container.querySelectorAll(':scope > .p-acc-item')]; }
+
+  function rebuild() {
+    const items = getItems();
+    const canDel = items.length > 1;
+    rpBody.innerHTML = items.map((item, i) => {
+      const q = item.querySelector('.p-acc-title')?.textContent.trim() || '';
+      const a = item.querySelector('.p-acc-body')?.textContent.trim() || '';
+      const expanded = item.classList.contains('expanded');
+      return `
+        <div class="rp-field" style="border:1px solid var(--c-border);border-radius:var(--r-sm);padding:8px;margin-bottom:4px">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+            <label class="rp-label" style="flex:1">질문·답변 ${i + 1}</label>
+            <button class="tb-btn" data-toggleidx="${i}" title="펼치기/접기" style="height:26px;padding:0 8px;font-size:11px">
+              <span class="material-icons" style="font-size:14px">${expanded ? 'unfold_less' : 'unfold_more'}</span>${expanded ? '펼침' : '접힘'}
+            </button>
+            <button class="rp-tab-del" data-fidx="${i}" ${canDel ? '' : 'disabled'} title="이 질문·답변 삭제">
+              <span class="material-icons">close</span>
+            </button>
+          </div>
+          <input class="rp-input" type="text" data-qidx="${i}" value="${esc(q)}" placeholder="질문" style="margin-bottom:6px">
+          <textarea class="rp-input" rows="2" data-aidx="${i}" placeholder="답변">${esc(a)}</textarea>
+        </div>`;
+    }).join('') + `<button class="rp-tab-add" id="rpAccAdd"><span class="material-icons">add</span>질문·답변 추가</button>`;
+
+    rpBody.querySelectorAll('input[data-qidx]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const item = getItems()[+inp.dataset.qidx];
+        const t = item?.querySelector('.p-acc-title');
+        if (t) t.textContent = inp.value;
+      });
+    });
+    rpBody.querySelectorAll('textarea[data-aidx]').forEach(ta => {
+      ta.addEventListener('input', () => {
+        const item = getItems()[+ta.dataset.aidx];
+        const b = item?.querySelector('.p-acc-body');
+        if (b) b.textContent = ta.value;
+      });
+    });
+    rpBody.querySelectorAll('button[data-toggleidx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = getItems()[+btn.dataset.toggleidx];
+        if (item) item.classList.toggle('expanded');
+        rebuild();
+      });
+    });
+    rpBody.querySelectorAll('.rp-tab-del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const items = getItems();
+        if (items.length <= 1) return;
+        items[+btn.dataset.fidx].remove();
+        rebuild();
+      });
+    });
+    document.getElementById('rpAccAdd')?.addEventListener('click', () => {
+      const el = document.createElement('div');
+      el.className = 'p-acc-item';
+      el.innerHTML = `
+        <div class="p-acc-header">
+          <span class="p-acc-title">새 질문을 입력하세요</span>
+          <span class="material-icons">expand_more</span>
+        </div>
+        <div class="p-acc-body">답변을 입력하세요.</div>`;
+      container.appendChild(el);
+      rebuild();
+    });
+  }
+
+  rebuild();
+}
+
+
+function renderButtonPanel(rpBody, wrapper) {
+  const variants = [
+    { key: 'btn-filled', cls: 'p-btn-filled', label: '주요 버튼' },
+    { key: 'btn-outlined', cls: 'p-btn-outlined', label: '보조 버튼' },
+    { key: 'btn-linepoint', cls: 'p-btn-linepoint', label: '강조 보조 버튼' },
+    { key: 'btn-text', cls: 'p-btn-text', label: '텍스트 링크' }
+  ];
+  const buttonEl = wrapper.querySelector('.p-btn-filled,.p-btn-outlined,.p-btn-linepoint,.p-btn-text');
+  if (!buttonEl) return;
+  const current = variants.find(v => buttonEl.classList.contains(v.cls)) || variants[0];
+  const btnStyle = (active) => 'flex:1;justify-content:center;' +
+    (active ? 'background:var(--c-primary-light);border-color:var(--c-primary);color:var(--c-primary);font-weight:700' : '');
+  const esc = str => String(str).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+
+  rpBody.innerHTML = `
+    <div class="rp-field">
+      <label class="rp-label">버튼 종류</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        ${variants.map(v => `<button class="tb-btn" data-btn-variant="${v.key}" style="${btnStyle(v.key === current.key)}">${v.label}</button>`).join('')}
+      </div>
+    </div>
+    <div class="rp-field">
+      <label class="rp-label">버튼 문구</label>
+      <input class="rp-input" id="rpButtonText" type="text" value="${esc(buttonEl.textContent.trim())}">
+    </div>`;
+
+  rpBody.querySelectorAll('[data-btn-variant]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const variant = variants.find(v => v.key === btn.dataset.btnVariant);
+      if (!variant) return;
+      variants.forEach(v => buttonEl.classList.remove(v.cls));
+      buttonEl.classList.add(variant.cls);
+      wrapper.dataset.comp = variant.key;
+      document.getElementById('rpCompName').textContent = COMP_NAMES[variant.key] || '버튼';
+      renderButtonPanel(rpBody, wrapper);
+      refreshLayers();
+    });
+  });
+  document.getElementById('rpButtonText')?.addEventListener('input', e => {
+    buttonEl.textContent = e.target.value;
+  });
+}
+
+function renderTextPanel(rpBody, wrapper) {
+  const titleVariants = [
+    { key: 'text-display', cls: 't-display', label: '가장 큰 제목' },
+    { key: 'text-h1', cls: 't-h1', label: '큰 제목' },
+    { key: 'text-h2', cls: 't-h2', label: '제목' },
+    { key: 'text-h3', cls: 't-h3', label: '소제목' },
+    { key: 'text-h4', cls: 't-h4', label: '작은 소제목' }
+  ];
+  const bodyVariants = [
+    { key: 'text-body-lg', cls: 't-body-lg', label: '큰 본문' },
+    { key: 'text-body', cls: 't-body', label: '본문' },
+    { key: 'text-body-sm', cls: 't-body-sm', label: '작은 본문' },
+    { key: 'text-caption', cls: 't-caption', label: '설명' },
+    { key: 'text-caption-sm', cls: 't-caption-sm', label: '작은 설명' }
+  ];
+  const textEl = wrapper.querySelector('.p-text');
+  if (!textEl) return;
+  const allVariants = [...titleVariants, ...bodyVariants];
+  const isTitle = titleVariants.some(v => textEl.classList.contains(v.cls)) || (wrapper.dataset.comp || '').match(/^text-(display|h1|h2|h3|h4)$/);
+  const variants = isTitle ? titleVariants : bodyVariants;
+  const current = variants.find(v => textEl.classList.contains(v.cls)) || variants.find(v => v.key === wrapper.dataset.comp) || variants[0];
+  const panelLabel = isTitle ? '제목 종류' : '텍스트 종류';
+  const btnStyle = (active) => 'justify-content:center;' +
+    (active ? 'background:var(--c-primary-light);border-color:var(--c-primary);color:var(--c-primary);font-weight:700' : '');
+  const esc = str => String(str).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+
+  rpBody.innerHTML = `
+    <div class="rp-field">
+      <label class="rp-label">${panelLabel}</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        ${variants.map(v => `<button class="tb-btn" data-text-variant="${v.key}" style="${btnStyle(v.key === current.key)}">${v.label}</button>`).join('')}
+      </div>
+    </div>
+    <div class="rp-field">
+      <label class="rp-label">내용</label>
+      <textarea class="rp-input" id="rpTextContent" rows="3">${esc(textEl.textContent.trim())}</textarea>
+    </div>`;
+
+  rpBody.querySelectorAll('[data-text-variant]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const variant = variants.find(v => v.key === btn.dataset.textVariant);
+      if (!variant) return;
+      allVariants.forEach(v => textEl.classList.remove(v.cls));
+      textEl.classList.add(variant.cls);
+      textEl.classList.add('p-text', 'et');
+      wrapper.dataset.comp = variant.key;
+      document.getElementById('rpCompName').textContent = COMP_NAMES[variant.key] || (isTitle ? '제목' : '텍스트');
+      renderTextPanel(rpBody, wrapper);
+      refreshLayers();
+    });
+  });
+  document.getElementById('rpTextContent')?.addEventListener('input', e => {
+    textEl.textContent = e.target.value;
+  });
+}
+
+
+
+
+function renderDividerPanel(rpBody, wrapper, compKey) {
+  const divider = wrapper.querySelector('.p-divider-default,.p-divider-thick');
+  if (!divider) return;
+  const variants = [
+    { key: 'divider-default', cls: 'p-divider-default', label: '얇은 구분선', desc: '1px' },
+    { key: 'divider-thick', cls: 'p-divider-thick', label: '두꺼운 구분선', desc: '8px' }
+  ];
+  const current = variants.find(v => divider.classList.contains(v.cls)) || variants.find(v => v.key === compKey) || variants[0];
+  const btnStyle = (active) => 'justify-content:center;' +
+    (active ? 'background:var(--c-primary-light);border-color:var(--c-primary);color:var(--c-primary);font-weight:700;' : '');
+
+  rpBody.innerHTML = `
+    <div class="rp-field">
+      <label class="rp-label">구분선 종류</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        ${variants.map(v => `<button class="tb-btn" data-divider-type="${v.key}" style="${btnStyle(v.key === current.key)}">${v.label} · ${v.desc}</button>`).join('')}
+      </div>
+    </div>`;
+
+  rpBody.querySelectorAll('[data-divider-type]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const variant = variants.find(v => v.key === btn.dataset.dividerType);
+      if (!variant) return;
+      variants.forEach(v => divider.classList.remove(v.cls));
+      divider.classList.add(variant.cls);
+      wrapper.dataset.comp = variant.key;
+      document.getElementById('rpCompName').textContent = '구분선';
+      renderDividerPanel(rpBody, wrapper, wrapper.dataset.comp);
+      refreshLayers();
+    });
+  });
+}
+
+function renderSpacerPanel(rpBody, wrapper, compKey) {
+  const spacer = wrapper.querySelector('.p-spacer');
+  if (!spacer) return;
+  const sizes = [4, 8, 12, 16, 20, 24, 32, 40];
+  const current = parseInt(spacer.style.height, 10) || parseInt(compKey.replace('spacer-', ''), 10) || 16;
+  const btnStyle = (active) => 'justify-content:center;' +
+    (active ? 'background:var(--c-primary-light);border-color:var(--c-primary);color:var(--c-primary);font-weight:700;' : '');
+
+  rpBody.innerHTML = `
+    <div class="rp-field">
+      <label class="rp-label">빈 공간 크기</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        ${sizes.map(size => `<button class="tb-btn" data-spacer-size="${size}" style="${btnStyle(size === current)}">${size}px</button>`).join('')}
+      </div>
+    </div>`;
+
+  rpBody.querySelectorAll('[data-spacer-size]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const size = Number(btn.dataset.spacerSize);
+      spacer.style.height = size + 'px';
+      const label = spacer.querySelector('.p-spacer-label');
+      if (label) label.textContent = size + 'px';
+      wrapper.dataset.comp = 'spacer-' + size;
+      document.getElementById('rpCompName').textContent = '빈 공간';
+      renderSpacerPanel(rpBody, wrapper, wrapper.dataset.comp);
+      refreshLayers();
+    });
+  });
+}
+
+function renderHScrollButtonsPanel(rpBody, wrapper, compKey) {
+  const container = wrapper.querySelector('.p-hscroll-buttons');
+  if (!container) return;
+  function esc(str) { return String(str).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+  function getButtons() { return [...container.querySelectorAll(':scope > .hs-btn')]; }
+
+  function rebuild() {
+    const buttons = getButtons();
+    const canDelete = buttons.length > 1;
+    rpBody.innerHTML = buttons.map((btn, i) => `
+      <div class="rp-tab-row">
+        <button class="rp-form-check" data-activeidx="${i}" title="활성 버튼"
+          style="${btn.classList.contains('active') ? 'background:var(--c-primary);border-color:var(--c-primary);' : ''}">
+          ${btn.classList.contains('active') ? '<span class="material-icons" style="font-size:12px;color:#fff">check</span>' : ''}
+        </button>
+        <input class="rp-input" type="text" data-hsidx="${i}" value="${esc(btn.textContent.trim())}" placeholder="버튼 문구">
+        <button class="rp-tab-del" data-hsdel="${i}" ${canDelete ? '' : 'disabled'} title="삭제">
+          <span class="material-icons">close</span>
+        </button>
+      </div>`).join('') + `
+      <button class="rp-tab-add" id="rpHsAdd"><span class="material-icons">add</span>버튼 추가</button>`;
+
+    rpBody.querySelectorAll('input[data-hsidx]').forEach(input => {
+      input.addEventListener('input', () => {
+        const btn = getButtons()[+input.dataset.hsidx];
+        if (btn) btn.textContent = input.value;
+      });
+    });
+    rpBody.querySelectorAll('[data-activeidx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        getButtons().forEach((item, idx) => item.classList.toggle('active', idx === +btn.dataset.activeidx));
+        rebuild();
+      });
+    });
+    rpBody.querySelectorAll('[data-hsdel]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = getButtons()[+btn.dataset.hsdel];
+        if (!item || getButtons().length <= 1) return;
+        const wasActive = item.classList.contains('active');
+        item.remove();
+        if (wasActive) getButtons()[0]?.classList.add('active');
+        rebuild();
+      });
+    });
+    document.getElementById('rpHsAdd')?.addEventListener('click', () => {
+      const item = document.createElement('div');
+      item.className = 'hs-btn';
+      item.textContent = '새 버튼';
+      container.appendChild(item);
+      rebuild();
+    });
+  }
+
+  rebuild();
+}
+
+function showRightPanel(wrapper, compKey) {
+  const panel  = document.getElementById('rightPanel');
+  const rpBody = document.getElementById('rpBody');
+  const rpName = document.getElementById('rpCompName');
+  rpName.textContent = COMP_NAMES[wrapper.dataset.comp || compKey] || COMP_NAMES[compKey] || compKey;
+
+  // 버튼: 왼쪽에서는 하나로 고르고, 오른쪽에서 역할을 선택
+  if (['btn-filled','btn-outlined','btn-linepoint','btn-text'].includes(compKey) || ['btn-filled','btn-outlined','btn-linepoint','btn-text'].includes(wrapper.dataset.comp)) {
+    renderButtonPanel(rpBody, wrapper);
+    panel.classList.add('open');
+    const uxBtn = document.getElementById('rpUxBtn');
+    if (uxBtn) uxBtn.style.display = 'flex';
+    return;
+  }
+
+  // 텍스트: 왼쪽에서는 하나로 고르고, 오른쪽에서 위계를 선택
+  if (compKey.startsWith('text-') || (wrapper.dataset.comp || '').startsWith('text-')) {
+    renderTextPanel(rpBody, wrapper);
+    panel.classList.add('open');
+    const uxBtn = document.getElementById('rpUxBtn');
+    if (uxBtn) uxBtn.style.display = 'flex';
+    return;
+  }
+
+  // 구분선: 얇은/두꺼운 타입 선택 UI
+  if (compKey.startsWith('divider-') || (wrapper.dataset.comp || '').startsWith('divider-')) {
+    renderDividerPanel(rpBody, wrapper, wrapper.dataset.comp || compKey);
+    panel.classList.add('open');
+    const uxBtn = document.getElementById('rpUxBtn');
+    if (uxBtn) uxBtn.style.display = 'none';
+    return;
+  }
+
+  // 빈 공간: 크기 선택 UI
+  if (compKey.startsWith('spacer-') || (wrapper.dataset.comp || '').startsWith('spacer-')) {
+    renderSpacerPanel(rpBody, wrapper, wrapper.dataset.comp || compKey);
+    panel.classList.add('open');
+    const uxBtn = document.getElementById('rpUxBtn');
+    if (uxBtn) uxBtn.style.display = 'none';
+    return;
+  }
+
+  // 가로 버튼 목록: 버튼 추가·삭제·활성 상태 관리 UI
+  if (compKey === 'hscroll-buttons') {
+    renderHScrollButtonsPanel(rpBody, wrapper, compKey);
+    panel.classList.add('open');
+    const uxBtn = document.getElementById('rpUxBtn');
+    if (uxBtn) uxBtn.style.display = 'flex';
+    return;
+  }
+
+  // 탭 컴포넌트: 전용 관리 UI
+  if (compKey === 'tab-underline' || compKey === 'tab-fill') {
+    renderTabPanel(rpBody, wrapper, compKey);
+    panel.classList.add('open');
+    const uxBtn = document.getElementById('rpUxBtn');
+    if (uxBtn) uxBtn.style.display = 'none';
+    return;
+  }
+
+  // 배지 컴포넌트: 전용 관리 UI
+  if (compKey === 'badge-filled' || compKey === 'badge-outlined') {
+    renderBadgePanel(rpBody, wrapper, compKey);
+    panel.classList.add('open');
+    const uxBtn = document.getElementById('rpUxBtn');
+    if (uxBtn) uxBtn.style.display = 'none';
+    return;
+  }
+
+  // 다운로드 목록: 다운로드 상태 전환 UI
+  if (compKey === 'list-purchased') {
+    renderDownloadListPanel(rpBody, wrapper, compKey);
+    panel.classList.add('open');
+    const uxBtn = document.getElementById('rpUxBtn');
+    if (uxBtn) uxBtn.style.display = 'flex';
+    return;
+  }
+
+  // 투어 목록: 구매 전/후 상태 전환 UI
+  if (compKey === 'list-default') {
+    renderListPanel(rpBody, wrapper, compKey);
+    panel.classList.add('open');
+    const uxBtn = document.getElementById('rpUxBtn');
+    if (uxBtn) uxBtn.style.display = 'flex';
+    return;
+  }
+
+  // 하단 고정 버튼: 1단/2단 레이아웃 전환 UI
+  if (compKey === 'sticky-cta') {
+    renderStickyCtaPanel(rpBody, wrapper, compKey);
+    panel.classList.add('open');
+    const uxBtn = document.getElementById('rpUxBtn');
+    if (uxBtn) uxBtn.style.display = 'flex';
+    return;
+  }
+
+  // 모달: 버튼 1개/2개 타입 전환 UI
+  if (compKey === 'modal') {
+    renderModalPanel(rpBody, wrapper, compKey);
+    panel.classList.add('open');
+    const uxBtn = document.getElementById('rpUxBtn');
+    if (uxBtn) uxBtn.style.display = 'flex';
+    return;
+  }
+
+  // 사진 슬라이드: 사진 첨부 + 슬라이드 번호 UI
+  if (compKey === 'media-carousel') {
+    renderMediaCarouselPanel(rpBody, wrapper, compKey);
+    panel.classList.add('open');
+    const uxBtn = document.getElementById('rpUxBtn');
+    if (uxBtn) uxBtn.style.display = 'none';
+    return;
+  }
+
+  // 체크박스 / 라디오 버튼: 항목 추가·삭제·체크 상태 관리 UI
+  if (compKey === 'checkbox' || compKey === 'radio') {
+    renderFormItemsPanel(rpBody, wrapper, compKey);
+    panel.classList.add('open');
+    const uxBtn = document.getElementById('rpUxBtn');
+    if (uxBtn) uxBtn.style.display = 'flex';
+    return;
+  }
+
+  // 아코디언: 질문·답변 세트 추가·삭제 UI
+  if (compKey === 'accordion') {
+    renderAccordionPanel(rpBody, wrapper, compKey);
+    panel.classList.add('open');
+    const uxBtn = document.getElementById('rpUxBtn');
+    if (uxBtn) uxBtn.style.display = 'flex';
+    return;
+  }
+
+  const texts = scanEditableTexts(wrapper);
+  if (texts.length === 0) {
+    rpBody.innerHTML = '<div class="rp-empty">편집할 수 있는 텍스트가<br>없어요</div>';
+  } else {
+    const labelCount = {};
+    texts.forEach(({ el }) => {
+      const lbl = getTextLabel(el) || '텍스트';
+      labelCount[lbl] = (labelCount[lbl] || 0) + 1;
+    });
+    const labelIdx = {};
+    rpBody.innerHTML = texts.map(({ eid, el, text }) => {
+      const baseLbl = getTextLabel(el) || '텍스트';
+      labelIdx[baseLbl] = (labelIdx[baseLbl] || 0) + 1;
+      const lbl = labelCount[baseLbl] > 1 ? `${baseLbl} ${labelIdx[baseLbl]}` : baseLbl;
+      const isLong = text.length > 24;
+      if (isLong) {
+        return `<div class="rp-field"><label class="rp-label">${lbl}</label><textarea class="rp-input" rows="2" data-eid="${eid}"></textarea></div>`;
+      } else {
+        return `<div class="rp-field"><label class="rp-label">${lbl}</label><input class="rp-input" type="text" data-eid="${eid}"></div>`;
+      }
+    }).join('');
+    texts.forEach(({ eid, text }) => {
+      const input = rpBody.querySelector(`[data-eid="${eid}"]`);
+      if (!input) return;
+      input.value = text;
+      input.addEventListener('input', () => {
+        const target = wrapper.querySelector(`[data-eid="${eid}"]`);
+        if (target) target.textContent = input.value;
+      });
+    });
+  }
+  panel.classList.add('open');
+  const uxBtn = document.getElementById('rpUxBtn');
+  if (uxBtn) uxBtn.style.display = texts.length > 0 ? 'flex' : 'none';
+}
+
+function hideRightPanel() {
+  document.getElementById('rightPanel').classList.remove('open');
+  document.getElementById('rpBody').innerHTML =
+    '<div class="rp-empty">컴포넌트를 선택하면<br>텍스트를 바꿀 수 있어요</div>';
+  document.getElementById('rpCompName').textContent = '—';
+  const uxBtn = document.getElementById('rpUxBtn');
+  if (uxBtn) uxBtn.style.display = 'none';
+}
+
+function deselectItem() {
+  if (selectedItem) {
+    selectedItem.classList.remove('selected');
+    selectedItem = null;
+  }
+  hideRightPanel();
+}
+
+// ===== UX WRITING CHECKER =====
+const CK_CONTEXT_LIMITS = {
+  'general':      { label: '일반', limit: null, warn: null, sentences: null },
+  'button':       { label: '버튼', limit: 12, warn: 8, sentences: null },
+  'toast':        { label: '토스트', limit: 30, warn: 24, sentences: 1 },
+  'dialog-title': { label: '팝업 제목', limit: 20, warn: 16, sentences: null },
+  'dialog-body':  { label: '팝업 본문', limit: null, warn: null, sentences: 2 },
+  'empty':        { label: '빈 상태', limit: null, warn: null, sentences: 2 },
+};
+
+const CK_RULES = [
+  { id:'tone-1',  pattern:/완료되었습니다/g, fix:'완료했어요',   rule:'Rule-01 Tone', severity:'error',   desc:'합쇼체 → 해요체' },
+  { id:'tone-2',  pattern:/등록되었습니다/g, fix:'등록했어요',   rule:'Rule-01 Tone', severity:'error',   desc:'합쇼체 → 해요체' },
+  { id:'tone-3',  pattern:/처리되었습니다/g, fix:'처리했어요',   rule:'Rule-01 Tone', severity:'error',   desc:'합쇼체 → 해요체' },
+  { id:'tone-4',  pattern:/실패하였습니다/g, fix:'실패했어요',   rule:'Rule-01 Tone', severity:'error',   desc:'합쇼체 → 해요체' },
+  { id:'tone-7',  pattern:/([가-힣]+)합니다/g, fix:'$1해요',     rule:'Rule-01 Tone', severity:'error',   desc:'합쇼체 → 해요체' },
+  { id:'tone-8',  pattern:/([가-힣]+)습니다/g, fix:'$1어요',     rule:'Rule-01 Tone', severity:'error',   desc:'합쇼체 → 해요체' },
+  { id:'tone-9',  pattern:/입니다/g,         fix:'이에요',        rule:'Rule-01 Tone', severity:'error',   desc:'합쇼체 → 해요체' },
+  { id:'tone-10', pattern:/바랍니다/g,       fix:'주세요',        rule:'Rule-01 Tone', severity:'error',   desc:'합쇼체 → 해요체' },
+  { id:'hon-1',   pattern:/시겠어요/g,       fix:'할까요',        rule:'Rule-04 Casual Honorific', severity:'error', desc:'과도한 경어' },
+  { id:'hon-2',   pattern:/시겠습니까/g,     fix:'할까요',        rule:'Rule-04 Casual Honorific', severity:'error', desc:'과도한 경어' },
+  { id:'hon-3',   pattern:/하십시오/g,       fix:'해 주세요',     rule:'Rule-06 Forbidden', severity:'error', desc:'금지어' },
+  { id:'hon-4',   pattern:/계시/g,           fix:'있',            rule:'Rule-04 Casual Honorific', severity:'warning', desc:'과도한 경어' },
+  { id:'pos-1',   pattern:/이용할\s?수\s?없어요/g, fix:'~하면 이용할 수 있어요', rule:'Rule-03 Positive Writing', severity:'warning', desc:'부정형 → 가능한 조건으로', nofix:true },
+  { id:'pos-2',   pattern:/이용할\s?수\s?없습니다/g, fix:'~하면 이용할 수 있어요', rule:'Rule-03 Positive Writing', severity:'warning', desc:'부정형 → 가능한 조건으로', nofix:true },
+  { id:'pos-3',   pattern:/사용할\s?수\s?없어요/g, fix:'~하면 사용할 수 있어요', rule:'Rule-03 Positive Writing', severity:'warning', desc:'부정형 → 가능한 조건으로', nofix:true },
+  { id:'pos-8',   pattern:/되지\s?않아요/g,  fix:'~하면 할 수 있어요', rule:'Rule-03 Positive Writing', severity:'warning', desc:'부정형 → 가능한 조건으로', nofix:true },
+  { id:'fbd-1',   pattern:/이용\s?불가/g,    fix:'지금은 이용할 수 없어요', rule:'Rule-06 Forbidden Words', severity:'error', desc:'금지어' },
+  { id:'fbd-2',   pattern:/취소$/g,          fix:'닫기', rule:'Rule-06 Forbidden Words', severity:'warning', desc:'다이얼로그 닫기는 "닫기"로' },
+  { id:'trm-1',   pattern:/결제하기/g,       fix:'구매하기',      rule:'Terminology', severity:'error', desc:'구매 → 구매하기' },
+  { id:'trm-2',   pattern:/구입하기/g,       fix:'구매하기',      rule:'Terminology', severity:'error', desc:'구매 → 구매하기' },
+  { id:'trm-3',   pattern:/찜하기/g,         fix:'저장하기',      rule:'Terminology', severity:'error', desc:'보관 → 저장하기' },
+  { id:'trm-4',   pattern:/이어듣기/g,       fix:'이어서 재생',   rule:'Terminology', severity:'error', desc:'이어보기 → 이어서 재생' },
+  { id:'trm-5',   pattern:/재다운로드/g,     fix:'다시 다운로드', rule:'Terminology', severity:'error', desc:'재다운로드 → 다시 다운로드' },
+  { id:'trm-6',   pattern:/유효기간\s?초과/g,fix:'사용 기간이 끝났어요', rule:'Terminology', severity:'error', desc:'만료 표현' },
+  { id:'trm-7',   pattern:/이용권\s?만료/g,  fix:'사용 기간이 끝났어요', rule:'Terminology', severity:'error', desc:'만료 표현' },
+  { id:'trm-8',   pattern:/미리듣기/g,       fix:'무료듣기',      rule:'Terminology', severity:'error', desc:'샘플 체험 → 무료듣기' },
+  { id:'trm-9',   pattern:/오프라인\s?저장/g,fix:'다운로드',      rule:'Terminology', severity:'error', desc:'오프라인 저장 → 다운로드' },
+  { id:'trm-10',  pattern:/근처\s?투어/g,    fix:'주변 투어',     rule:'Terminology', severity:'error', desc:'위치 표현' },
+  { id:'trm-11',  pattern:/재결제/g,         fix:'다시 구매',     rule:'Terminology', severity:'error', desc:'재구매 표현' },
+  { id:'trm-12',  pattern:/다운로드\s완료/g, fix:'다운로드했어요 (리스트 레이블이면 허용)', rule:'Terminology', severity:'warning', desc:'일반 문구는 해요체' },
+  { id:'trm-13',  pattern:/다운로드\s중/g,   fix:'다운로드하고 있어요 (리스트 레이블이면 허용)', rule:'Terminology', severity:'warning', desc:'일반 문구는 해요체' },
+];
+
+const CK_PATTERNS = [
+  { name:'구매 완료', keywords:['구매','결제','이용권'], struct:'[완료] + [다음 행동]', examples:['구매했어요. 앱에서 바로 재생해 보세요.','이용권을 등록했어요. 앱에서 콘텐츠를 재생해 보세요.'] },
+  { name:'다운로드 실패', keywords:['다운로드','멈','실패','저장 공간'], struct:'[상태] + [해결 방법]', examples:['다운로드가 멈췄어요. 다시 시도해 주세요.'] },
+  { name:'콘텐츠 만료', keywords:['만료','기간','끝'], struct:'[현재 상태] + [다음 행동]', examples:['사용 기간이 끝났어요. 다시 구매하면 이용할 수 있어요.'] },
+  { name:'오프라인 사용', keywords:['오프라인','인터넷','연결'], struct:'[가능 여부] + [준비 행동]', examples:['다운로드하면 인터넷 없이 재생할 수 있어요.'] },
+  { name:'웹 ↔ 앱 역할', keywords:['쿠폰','앱에서','웹에서','이용권'], struct:'[완료] + [어디서 무엇을]', examples:['쿠폰을 등록했어요. 웹 결제에서 사용할 수 있어요.'] },
+];
+
+let ckContext = 'general';
+
+function openUxChecker() {
+  const inputs  = document.querySelectorAll('#rpBody .rp-input');
+  const compRow = document.getElementById('ckCompRow');
+  const chips   = document.getElementById('ckCompChips');
+  chips.innerHTML = '';
+  if (inputs.length > 0) {
+    inputs.forEach(input => {
+      const val = input.value.trim();
+      if (!val) return;
+      const chip = document.createElement('div');
+      chip.className = 'ck-chip';
+      chip.textContent = val.length > 24 ? val.slice(0, 22) + '…' : val;
+      chip.title = val;
+      chip.addEventListener('click', () => {
+        document.getElementById('ckInputText').value = val;
+        ckOnInput();
+        chips.querySelectorAll('.ck-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+      });
+      chips.appendChild(chip);
+    });
+    compRow.style.display = chips.childElementCount > 0 ? 'block' : 'none';
+  } else {
+    compRow.style.display = 'none';
+  }
+  document.getElementById('ck-sheet').classList.add('open');
+  document.getElementById('ck-backdrop').classList.add('open');
+}
+function ckCloseSheet() {
+  document.getElementById('ck-sheet').classList.remove('open');
+  document.getElementById('ck-backdrop').classList.remove('open');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-ck-ctx]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('[data-ck-ctx]').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      ckContext = chip.dataset.ckCtx;
+      ckUpdateLimit();
+    });
+  });
+  // 레이어 Observer 초기 바인딩 (첫 캔버스 생성 후)
+  setTimeout(bindLayerObserver, 100);
+});
+
+function ckUpdateLimit() {
+  const ctx = CK_CONTEXT_LIMITS[ckContext] || CK_CONTEXT_LIMITS.general;
+  const limitEl = document.getElementById('ckCharLimit');
+  limitEl.textContent = ctx.limit ? `최대 ${ctx.limit}자` : (ctx.warn ? `권장 ${ctx.warn}자` : '');
+  ckOnInput();
+}
+
+function ckOnInput() {
+  const text = document.getElementById('ckInputText').value;
+  const len  = text.length;
+  const ctx  = CK_CONTEXT_LIMITS[ckContext] || CK_CONTEXT_LIMITS.general;
+  const el   = document.getElementById('ckCharCount');
+  el.textContent = `${len}자`;
+  el.className = 'ck-char';
+  if (ctx.limit && len > ctx.limit) el.classList.add('error');
+  else if (ctx.warn && len > ctx.warn) el.classList.add('warn');
+}
+
+function ckClearAll() {
+  document.getElementById('ckInputText').value = '';
+  ckOnInput();
+  document.getElementById('ckScore').innerHTML = `
+    <div class="ck-score-icon empty">✏️</div>
+    <div><div class="ck-score-label empty">분석 대기 중</div>
+    <div class="ck-score-sub">문구를 입력하고 분석하기를 눌러주세요</div></div>`;
+  document.getElementById('ckResultBody').innerHTML =
+    '<div class="ck-empty"><div class="ck-empty-icon">🔍</div><div class="ck-empty-text">문구를 입력하면<br>가이드라인 기준으로 분석해 드려요</div></div>';
+}
+
+function ckRunAnalysis() {
+  const text = document.getElementById('ckInputText').value.trim();
+  if (!text) { ckClearAll(); return; }
+  const ctx = CK_CONTEXT_LIMITS[ckContext] || CK_CONTEXT_LIMITS.general;
+  const issues = [];
+
+  CK_RULES.forEach(rule => {
+    const re = new RegExp(rule.pattern.source, 'g');
+    const matches = [...text.matchAll(re)];
+    if (matches.length > 0) {
+      const matched = matches[0][0];
+      let suggestion = matched.replace(new RegExp(rule.pattern.source), rule.fix);
+      issues.push({ severity: rule.severity, desc: `"${matched}" 감지됨 — ${rule.desc}`, rule: rule.rule, fix: rule.nofix ? rule.fix : `${matched} → ${suggestion}` });
+    }
+  });
+
+  if (ctx.limit && text.length > ctx.limit) {
+    issues.push({ severity:'error', desc:`${text.length}자 — ${ctx.label} 최대 ${ctx.limit}자 초과`, rule:'Rule-05 Length', fix:`${text.length - ctx.limit}자 줄이세요` });
+  } else if (ctx.warn && text.length > ctx.warn) {
+    issues.push({ severity:'warning', desc:`${text.length}자 — 권장 ${ctx.warn}자 초과`, rule:'Rule-05 Length', fix:'가능하면 더 짧게' });
+  }
+  if (ctx.sentences) {
+    const sentCount = text.split(/[.!?。]+/).filter(s => s.trim()).length;
+    if (sentCount > ctx.sentences) {
+      issues.push({ severity:'warning', desc:`${sentCount}문장 — 최대 ${ctx.sentences}문장`, rule:'Rule-05 Length', fix:'문장을 줄이세요' });
+    }
+  }
+
+  const errors = issues.filter(i => i.severity === 'error');
+  const warnings = issues.filter(i => i.severity === 'warning');
+
+  let suggested = text;
+  CK_RULES.filter(r => r.severity === 'error' && !r.nofix).forEach(rule => {
+    suggested = suggested.replace(new RegExp(rule.pattern.source, 'g'), rule.fix);
+  });
+  const hasSuggestion = suggested !== text;
+
+  const relPatterns = CK_PATTERNS.filter(p => p.keywords.some(k => text.includes(k)));
+
+  const scoreEl = document.getElementById('ckScore');
+  if (errors.length === 0 && warnings.length === 0) {
+    scoreEl.innerHTML = `<div class="ck-score-icon pass">✅</div><div><div class="ck-score-label pass">가이드라인 통과</div><div class="ck-score-sub">발견된 문제가 없어요</div></div>`;
+  } else if (errors.length > 0) {
+    scoreEl.innerHTML = `<div class="ck-score-icon fail">❌</div><div><div class="ck-score-label fail">${errors.length}개 오류 · ${warnings.length}개 경고</div><div class="ck-score-sub">수정이 필요한 항목이 있어요</div></div>`;
+  } else {
+    scoreEl.innerHTML = `<div class="ck-score-icon warn">⚠️</div><div><div class="ck-score-label warn">${warnings.length}개 경고</div><div class="ck-score-sub">확인이 필요한 항목이 있어요</div></div>`;
+  }
+
+  let html = '';
+  if (issues.length === 0) {
+    html = `<div class="ck-pass"><div class="ck-pass-icon">🎉</div><div class="ck-pass-text">모든 규칙을 통과했어요</div><div class="ck-pass-sub">TourLive UX Writing 가이드라인 준수</div></div>`;
+  } else {
+    html += `<div class="ck-section-title">발견된 문제 (${issues.length})</div><ul class="ck-issues">`;
+    issues.forEach(issue => {
+      html += `<li class="ck-issue">
+        <span class="ck-badge ${issue.severity === 'error' ? 'error' : 'warning'}">${issue.severity === 'error' ? '오류' : '경고'}</span>
+        <div><div class="ck-issue-desc">${issue.desc}</div>
+        <div class="ck-issue-rule">${issue.rule}</div>
+        ${issue.fix ? `<div class="ck-issue-fix">${issue.fix}</div>` : ''}
+        </div></li>`;
+    });
+    html += '</ul>';
+  }
+  if (hasSuggestion) {
+    const esc = suggested.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    html += `<div class="ck-suggestion"><div class="ck-suggestion-label">자동 수정 제안</div><div class="ck-suggestion-text" id="ckSuggestedText">${esc}</div><button class="ck-copy-btn" id="ckCopyBtn" onclick="ckCopySuggestion()">복사하기</button></div>`;
+  }
+  if (relPatterns.length > 0) {
+    html += `<div class="ck-section-title">관련 패턴 예시</div>`;
+    relPatterns.slice(0,2).forEach(p => {
+      html += `<div class="ck-pattern-item"><div class="ck-pattern-title">${p.name} — <span style="font-weight:400;color:#666">${p.struct}</span></div><div class="ck-pattern-ex">${p.examples.map(e=>`<div>${e}</div>`).join('')}</div></div>`;
+    });
+  }
+  document.getElementById('ckResultBody').innerHTML = html;
+}
+
+function ckCopySuggestion() {
+  const text = document.getElementById('ckSuggestedText')?.textContent || '';
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('ckCopyBtn');
+    if (btn) { btn.textContent = '복사됨!'; btn.classList.add('copied'); setTimeout(()=>{ btn.textContent='복사하기'; btn.classList.remove('copied'); }, 2000); }
+  });
+}
+
+// ===== DRAG FROM LIBRARY =====
+document.querySelectorAll('.comp-item[draggable]').forEach(el => {
+  let dragMoved = false;
+  el.addEventListener('dragstart', e => {
+    dragComp = el.dataset.comp;
+    dragMoved = true;
+    e.dataTransfer.effectAllowed = 'copy';
+  });
+  el.addEventListener('dragend', () => { dragComp = null; });
+  // 클릭으로도 캔버스에 바로 추가
+  el.addEventListener('click', () => {
+    if (dragMoved) { dragMoved = false; return; } // 드래그 직후 발생하는 click은 무시
+    addComponent(el.dataset.comp);
+  });
+});
+
+function onDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'copy';
+  e.currentTarget.classList.add('drag-over');
+}
+function onDragLeave(e) {
+  if (!e.currentTarget.contains(e.relatedTarget)) {
+    e.currentTarget.classList.remove('drag-over');
+  }
+}
+function onDrop(e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if (dragComp) addComponent(dragComp);
+}
+
+// ===== ADD COMPONENT TO CANVAS =====
+function addComponent(compKey) {
+  const renderer = COMP_RENDERERS[compKey];
+  if (!renderer) return;
+  hideEmpty();
+  const wrapper = document.createElement('div');
+  const extraClass = compKey === 'bottom-tab'  ? ' fixed-bottom'
+                   : compKey === 'sticky-cta' ? ' fixed-cta'
+                   : compKey === 'toast'      ? ' fixed-toast'
+                   : compKey === 'modal'      ? ' fixed-modal'
+                   : '';
+  wrapper.className = 'cv-item' + extraClass;
+  wrapper.dataset.comp = compKey;
+  wrapper.innerHTML = `
+    <div class="cv-controls">
+      <button class="cv-ctrl-btn up" onclick="moveUp(this)" title="위로">
+        <span class="material-icons">keyboard_arrow_up</span>
+      </button>
+      <button class="cv-ctrl-btn dn" onclick="moveDown(this)" title="아래로">
+        <span class="material-icons">keyboard_arrow_down</span>
+      </button>
+      <button class="cv-ctrl-btn del" onclick="deleteItem(this)" title="삭제">
+        <span class="material-icons">close</span>
+      </button>
+    </div>
+    ${renderer()}
+  `;
+  wrapper.addEventListener('click', () => {
+    if (selectedItem) selectedItem.classList.remove('selected');
+    selectedItem = wrapper;
+    wrapper.classList.add('selected');
+    showRightPanel(wrapper, compKey);
+  });
+  if (compKey === 'accordion') {
+    // 헤더 클릭 시 펼침/접힘 토글 (새로 추가된 질문·답변에도 동일하게 적용되도록 위임 방식으로 처리)
+    wrapper.addEventListener('click', e => {
+      const header = e.target.closest('.p-acc-header');
+      if (!header) return;
+      const item = header.closest('.p-acc-item');
+      if (!item) return;
+      item.classList.toggle('expanded');
+      if (selectedItem === wrapper) showRightPanel(wrapper, compKey);
+    });
+  }
+  if (compKey === 'modal' || compKey === 'toast' || compKey === 'bottom-tab' || compKey === 'sticky-cta') {
+    const overlay = getActiveOverlay();
+    const cls = compKey === 'modal'       ? 'fixed-modal'
+              : compKey === 'toast'       ? 'fixed-toast'
+              : compKey === 'bottom-tab'  ? 'fixed-bottom'
+              : 'fixed-cta';
+    overlay.querySelectorAll('.' + cls).forEach(el => el.remove());
+    overlay.appendChild(wrapper);
+  } else {
+    getActiveScreen().appendChild(wrapper);
+  }
+  showToast(`${COMP_NAMES[compKey] || compKey} 추가됨`);
+  refreshLayers();
+}
+
+function hideEmpty() {
+  const emp = document.getElementById('empty-' + activeCanvasId);
+  if (emp) emp.style.display = 'none';
+}
+function checkEmpty() {
+  const screen = getActiveScreen();
+  if (!screen) return;
+  const items = screen.querySelectorAll('.cv-item');
+  const emp = document.getElementById('empty-' + activeCanvasId);
+  if (emp) emp.style.display = items.length === 0 ? 'flex' : 'none';
+}
+
+// ===== CONTROLS =====
+function moveUp(btn) {
+  const item = btn.closest('.cv-item');
+  const prev = item.previousElementSibling;
+  if (prev && prev.classList.contains('cv-item')) item.parentNode.insertBefore(item, prev);
+  refreshLayers();
+}
+function moveDown(btn) {
+  const item = btn.closest('.cv-item');
+  const next = item.nextElementSibling;
+  if (next && next.classList.contains('cv-item')) item.parentNode.insertBefore(next, item);
+  refreshLayers();
+}
+function deleteItem(btn) {
+  const item = btn.closest('.cv-item');
+  item.remove();
+  if (selectedItem === item) { selectedItem = null; hideRightPanel(); }
+  checkEmpty();
+  showToast('컴포넌트 삭제됨');
+}
+
+// ===== SCREEN TYPE LOADER =====
+function loadScreenType(type) {
+  const preset = SCREEN_PRESETS[type];
+  if (!preset) return;
+  document.querySelectorAll('.screen-type-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`.screen-type-btn[data-type="${type}"]`);
+  if (btn) btn.classList.add('active');
+  document.getElementById('screenTypeTag').textContent = preset.label;
+  const screen = getActiveScreen();
+  screen.querySelectorAll('.cv-item').forEach(el => el.remove());
+  const overlay = getActiveOverlay();
+  overlay.innerHTML = '';
+  selectedItem = null;
+  hideRightPanel();
+  preset.comps.forEach(c => addComponent(c));
+  checkEmpty();
+  screen.style.background = type === 'player' ? '#000000' : '#FFFFFF';
+  canvasState[activeCanvasId].screenType = type;
+  canvasState[activeCanvasId].screenTypeLabel = preset.label;
+  renderTabs();
+  showToast(`${preset.label} 화면 로드됨`);
+  bindLayerObserver();
+  refreshLayers();
+}
+
+// ===== CLEAR =====
+function clearCanvas() {
+  if (!confirm('현재 캔버스를 초기화하시겠어요?')) return;
+  const screen = getActiveScreen();
+  screen.querySelectorAll('.cv-item').forEach(el => el.remove());
+  screen.style.background = '#FFFFFF';
+  getActiveOverlay().innerHTML = '';
+  selectedItem = null;
+  hideRightPanel();
+  document.querySelectorAll('.screen-type-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screenTypeTag').textContent = '빈 화면';
+  canvasState[activeCanvasId].screenType = 'blank';
+  canvasState[activeCanvasId].screenTypeLabel = '빈 화면';
+  renderTabs();
+  showToast('캔버스 초기화됨');
+  bindLayerObserver();
+  refreshLayers();
+}
+
+// ===== EXPORT =====
+let exportModal = null;
+function openExportModal() {
+  document.getElementById('exportOverlay').classList.add('show');
+}
+function closeExportModal(e) {
+  if (!e || e.target === document.getElementById('exportOverlay')) {
+    document.getElementById('exportOverlay').classList.remove('show');
+  }
+}
+function exportPNG() {
+  const frame = getActiveFrame();
+  if (!frame) return;
+  html2canvas(frame, { scale: 2, useCORS: true }).then(canvas => {
+    const a = document.createElement('a');
+    a.download = `tourlive-screen-${activeCanvasId}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  });
+  closeExportModal();
+  showToast('PNG로 내보내는 중...');
+}
+function exportHTML() {
+  const screen = getActiveScreen();
+  if (!screen) return;
+  const items = screen.querySelectorAll(':scope > .cv-item');
+  const bodyContent = [...items].map(item => {
+    const clone = item.cloneNode(true);
+    const ctrl = clone.querySelector('.cv-controls');
+    if (ctrl) ctrl.remove();
+    return clone.innerHTML;
+  }).join('\n');
+  const screenBg = canvasState[activeCanvasId]?.screenType === 'player' ? '#000000' : '#FFFFFF';
+  const screenLabel = canvasState[activeCanvasId]?.screenTypeLabel || '화면';
+  const htmlContent = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TourLive — ${screenLabel}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Icons" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Pretendard Variable','Pretendard',-apple-system,sans-serif; background: #F5F5F5; display: flex; justify-content: center; padding: 40px 20px; }
+    .phone { width: 375px; background: ${screenBg}; min-height: 700px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+<div class="phone">
+${bodyContent}
+</div>
+</body>
+</html>`;
+  const blob = new Blob([htmlContent], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.download = `tourlive-screen-${activeCanvasId}.html`;
+  a.href = URL.createObjectURL(blob);
+  a.click();
+  closeExportModal();
+  showToast('HTML로 내보내기 완료');
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const el = document.getElementById('appToast');
+  el.textContent = msg;
+  el.classList.remove('hide');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.add('hide'), 2200);
+}
+
+// ===== KEYBOARD =====
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Delete' || e.key === 'Backspace') && selectedItem) {
+    const active = document.activeElement;
+    const inPanel = active && active.closest('#rightPanel');
+    if (!inPanel && active.tagName !== 'INPUT' && active.tagName !== 'TEXTAREA') {
+      selectedItem.remove();
+      selectedItem = null;
+      hideRightPanel();
+      checkEmpty();
+      showToast('컴포넌트 삭제됨');
+    }
+  }
+  if (e.key === 'Escape') {
+    deselectItem();
+    closeExportModal();
+    ckCloseSheet();
+  }
+});
+
+// Click outside to deselect — handled per-canvas via bindScreenClick()
+</script>
+</body>
+</html>

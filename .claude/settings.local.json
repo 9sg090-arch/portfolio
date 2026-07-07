@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -c ' *)",
+      "Bash(find /tmp /var/folders -maxdepth 4 -iname \"*.png\" -newermt \"-10 minutes\" 2>/dev/null | head -20)",
+      "Bash(command -v node)",
+      "Bash(command -v python3)",
+      "Bash(python3)",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(git ls-remote *)",
+      "Bash(gh auth *)",
+      "Bash(gh repo *)",
+      "Bash(git config *)",
+      "Read(//Users/sk/**)",
+      "Bash(git credential-osxkeychain *)",
+      "Bash(security dump-keychain *)"
+    ]
+  }
+}

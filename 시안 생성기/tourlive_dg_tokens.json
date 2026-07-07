@@ -1,0 +1,1937 @@
+{
+  "_readme": {
+    "purpose": "투어라이브 디자인 시스템 — AI가 화면을 구현할 때 읽는 단일 소스입니다.",
+    "how_to_use": "이 파일을 AI에게 첨부하고 '이 파일의 토큰과 컴포넌트만 사용해'라고 지시하세요.",
+    "important": "값(value)과 사용처(usage), 금지(never)를 함께 읽어야 일관된 결과가 나옵니다. 값만 보고 판단하지 마세요.",
+    "version": "3.0",
+    "last_updated": "2026-05-12"
+  },
+  "tokens": {
+    "color": {
+      "_rule": "아래 정의된 색상만 사용하세요. 임의 hex 추가 금지. 색상마다 usage와 never를 반드시 확인하세요.",
+      "primary": {
+        "default": {
+          "$value": "{Orange.500}",
+          "$type": "color",
+          "usage": "CTA 버튼(구매·시작·확인), 하단 탭 활성 아이콘, 핵심 강조 1곳에만"
+        },
+        "hover": {
+          "$value": "{Orange.600}",
+          "$type": "color"
+        },
+        "light": {
+          "$value": "{Orange.100}",
+          "$type": "color"
+        },
+        "never": "배경 전체 사용 금지, 본문 텍스트 대량 사용 금지, 보더에만 단독 사용 금지"
+      },
+      "text": {
+        "strong": {
+          "usage": "제목, 본문 주요 텍스트, 가격 숫자",
+          "$value": "{Gray.800}",
+          "$type": "color"
+        },
+        "default": {
+          "usage": "서브 제목, 중요도 2순위 텍스트",
+          "$value": "{Gray.700}",
+          "$type": "color"
+        },
+        "subtle": {
+          "usage": "보조 설명, 날짜, 메타 정보",
+          "$value": "{Gray.600}",
+          "$type": "color"
+        },
+        "disabled": {
+          "usage": "비활성 상태 텍스트 전용",
+          "$value": "{Gray.500}",
+          "$type": "color"
+        },
+        "inverse": {
+          "usage": "어두운 배경 위 텍스트 (primary 버튼, 이미지 오버레이)",
+          "$value": "{Gray.0}",
+          "$type": "color"
+        }
+      },
+      "background": {
+        "page": {
+          "usage": "페이지 기본 배경, 카드 배경, 네비바 배경",
+          "$value": "{Gray.0}",
+          "$type": "color"
+        },
+        "subtle": {
+          "usage": "섹션 구분 배경, 입력창 배경",
+          "$value": "{Gray.100}",
+          "$type": "color"
+        },
+        "muted": {
+          "usage": "비활성 영역 배경, 스켈레톤 배경",
+          "$value": "{Gray.200}",
+          "$type": "color"
+        },
+        "toast": {
+          "opacity": 0.8,
+          "usage": "Toast 배경 전용. opacity 0.8 적용 필수.",
+          "never": "primitive 참조 없이 직접 지정값 사용",
+          "$value": "{Gray.700}",
+          "$type": "color"
+        }
+      },
+      "border": {
+        "default": {
+          "primitive": "Gray.400",
+          "usage": "카드 보더, 입력창 보더, 리스트 아이템 구분선, TopBar/BottomTab 구분선",
+          "$value": "{Gray.400}",
+          "$type": "color"
+        },
+        "strong": {
+          "primitive": "Gray.500",
+          "usage": "강조가 필요한 구분선, 선택된 보더",
+          "$value": "{Gray.500}",
+          "$type": "color"
+        }
+      },
+      "overlay": {
+        "usage": "모달·바텀시트 딤 처리",
+        "never": "콘텐츠 위 텍스트 없이 단독 사용 금지",
+        "$value": "rgba(0,0,0,0.50)",
+        "$type": "color"
+      },
+      "player": {
+        "_rule": "Player 화면 전용 컬러. Player 컨텍스트 밖에서 사용 금지.",
+        "background": {
+          "page": {
+            "$value": "{Gray.900}",
+            "$type": "color",
+            "usage": "Player 화면 전체 배경 (#000000)"
+          }
+        },
+        "text": {
+          "strong": {
+            "$value": "{Gray.0}",
+            "$type": "color",
+            "usage": "Player 제목, 주요 텍스트 (#FFFFFF)"
+          },
+          "subtle": {
+            "$value": "{Gray.600}",
+            "$type": "color",
+            "usage": "Player 부제목, 보조 텍스트, 시간 표시 (#8A8A8A)"
+          }
+        },
+        "icon": {
+          "default": {
+            "$value": "{Gray.0}",
+            "$type": "color",
+            "usage": "TopBar 아이콘, 재생 컨트롤 기본 아이콘 (#FFFFFF)"
+          },
+          "subtle": {
+            "$value": "{Gray.600}",
+            "$type": "color",
+            "usage": "보조 컨트롤 아이콘 — 속도, 자동 등 (#8A8A8A)"
+          }
+        },
+        "control": {
+          "play_bg": {
+            "$value": "{Gray.0}",
+            "$type": "color",
+            "usage": "재생/일시정지 버튼 배경 (#FFFFFF)"
+          },
+          "play_icon": {
+            "$value": "{Gray.900}",
+            "$type": "color",
+            "usage": "재생/일시정지 버튼 아이콘 (#000000)"
+          }
+        },
+        "segment": {
+          "container": {
+            "$value": "{Gray.300}",
+            "$type": "color",
+            "usage": "SegmentedControl 컨테이너 배경 (#E1E1E1)"
+          },
+          "active_bg": {
+            "$value": "{Gray.0}",
+            "$type": "color",
+            "usage": "SegmentedControl 활성 아이템 배경 (#FFFFFF)"
+          },
+          "text": {
+            "$value": "{Gray.900}",
+            "$type": "color",
+            "usage": "SegmentedControl 텍스트 — 활성/비활성 공통 (#000000)"
+          }
+        }
+      },
+      "feedback": {
+        "success": {
+          "usage": "완료·성공 상태 표시",
+          "$value": "{Green.500}",
+          "$type": "color"
+        },
+        "success-light": {
+          "primitive": "Green.100",
+          "usage": "성공 상태 배경 (Badge filled/green, Message 등)",
+          "$value": "{Green.100}",
+          "$type": "color"
+        },
+        "warning": {
+          "usage": "주의 상태 (Orange.400)",
+          "$value": "{Orange.400}",
+          "$type": "color"
+        },
+        "warning-light": {
+          "primitive": "Orange.100",
+          "usage": "주의 상태 배경",
+          "$value": "{Orange.100}",
+          "$type": "color"
+        },
+        "error": {
+          "usage": "오류, 삭제 버튼, 필수 입력 표시",
+          "$value": "{Red.500}",
+          "$type": "color"
+        },
+        "error-light": {
+          "primitive": "Red.100",
+          "usage": "오류 상태 배경 (Badge filled/red, Message caution 등)",
+          "$value": "{Red.100}",
+          "$type": "color"
+        },
+        "star": {
+          "usage": "별점 색상 (Orange.600)",
+          "$value": "{Orange.600}",
+          "$type": "color"
+        }
+      }
+    },
+    "typography": {
+      "_rule": "폰트는 Pretendard Variable 단독 사용. 아래 scale 외 임의 크기·굵기 금지. 한국어 행간 최소 1.5.",
+      "font_family": "'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif",
+      "font_cdn": "https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css",
+      "scale": {
+        "display": {
+          "size": "34px",
+          "weight": "700",
+          "lineHeight": "1.25",
+          "letterSpacing": "-0.02em",
+          "usage": "히어로 타이틀, 온보딩 핵심 문구",
+          "$fontSize": "{Font-size.34}",
+          "$weight": "{Weight.bold}",
+          "$lineHeight": "{Line-height.125}"
+        },
+        "h1": {
+          "size": "28px",
+          "weight": "700",
+          "lineHeight": "1.30",
+          "letterSpacing": "-0.01em",
+          "usage": "페이지 대표 제목",
+          "$fontSize": "{Font-size.28}",
+          "$weight": "{Weight.bold}",
+          "$lineHeight": "{Line-height.130}"
+        },
+        "h2": {
+          "size": "24px",
+          "weight": "700",
+          "lineHeight": "1.40",
+          "letterSpacing": "-0.01em",
+          "usage": "섹션 제목, 모달 제목",
+          "$fontSize": "{Font-size.24}",
+          "$weight": "{Weight.bold}",
+          "$lineHeight": "{Line-height.140}"
+        },
+        "h3": {
+          "size": "20px",
+          "weight": "600",
+          "lineHeight": "1.45",
+          "letterSpacing": "0",
+          "usage": "카드 제목, 리스트 아이템 제목",
+          "$fontSize": "{Font-size.20}",
+          "$weight": "{Weight.semibold}",
+          "$lineHeight": "{Line-height.145}"
+        },
+        "h4": {
+          "size": "18px",
+          "weight": "600",
+          "lineHeight": "1.45",
+          "letterSpacing": "0",
+          "usage": "서브 카드 제목, 섹션 내 소제목",
+          "$fontSize": "{Font-size.18}",
+          "$weight": "{Weight.semibold}",
+          "$lineHeight": "{Line-height.145}"
+        },
+        "body_lg": {
+          "size": "16px",
+          "weight": "400",
+          "lineHeight": "1.60",
+          "letterSpacing": "0",
+          "usage": "주요 본문, 상세 설명 텍스트",
+          "$fontSize": "{Font-size.16}",
+          "$weight": "{Weight.regular}",
+          "$lineHeight": "{Line-height.160}"
+        },
+        "body_lg_bold": {
+          "size": "16px",
+          "weight": "700",
+          "lineHeight": "1.60",
+          "letterSpacing": "0",
+          "usage": "주요 본문 강조",
+          "$fontSize": "{Font-size.16}",
+          "$weight": "{Weight.bold}",
+          "$lineHeight": "{Line-height.160}"
+        },
+        "body": {
+          "size": "15px",
+          "weight": "400",
+          "lineHeight": "1.60",
+          "letterSpacing": "0",
+          "usage": "일반 본문, UI 레이블, 버튼 텍스트",
+          "$fontSize": "{Font-size.15}",
+          "$weight": "{Weight.regular}",
+          "$lineHeight": "{Line-height.160}"
+        },
+        "body_bold": {
+          "size": "15px",
+          "weight": "700",
+          "lineHeight": "1.60",
+          "letterSpacing": "0",
+          "usage": "일반 본문 강조",
+          "$fontSize": "{Font-size.15}",
+          "$weight": "{Weight.bold}",
+          "$lineHeight": "{Line-height.160}"
+        },
+        "body_sm": {
+          "size": "14px",
+          "weight": "400",
+          "lineHeight": "1.55",
+          "letterSpacing": "0",
+          "usage": "부가 설명, 원가 취소선 텍스트",
+          "$fontSize": "{Font-size.14}",
+          "$weight": "{Weight.regular}",
+          "$lineHeight": "{Line-height.155}"
+        },
+        "body_sm_bold": {
+          "size": "14px",
+          "weight": "700",
+          "lineHeight": "1.55",
+          "letterSpacing": "0",
+          "usage": "부가 설명 강조",
+          "$fontSize": "{Font-size.14}",
+          "$weight": "{Weight.bold}",
+          "$lineHeight": "{Line-height.155}"
+        },
+        "caption": {
+          "size": "13px",
+          "weight": "400",
+          "lineHeight": "1.50",
+          "letterSpacing": "0",
+          "usage": "메타 정보, 날짜, 조회수 등 보조 정보",
+          "$fontSize": "{Font-size.13}",
+          "$weight": "{Weight.regular}",
+          "$lineHeight": "{Line-height.150}"
+        },
+        "caption_bold": {
+          "size": "13px",
+          "weight": "700",
+          "lineHeight": "1.50",
+          "letterSpacing": "0",
+          "usage": "메타 정보 강조",
+          "$fontSize": "{Font-size.13}",
+          "$weight": "{Weight.bold}",
+          "$lineHeight": "{Line-height.150}"
+        },
+        "caption_sm": {
+          "size": "12px",
+          "weight": "400",
+          "lineHeight": "1.50",
+          "letterSpacing": "0",
+          "usage": "법적 고지, 아주 작은 보조 정보",
+          "$fontSize": "{Font-size.12}",
+          "$weight": "{Weight.regular}",
+          "$lineHeight": "{Line-height.150}"
+        },
+        "caption_sm_bold": {
+          "size": "12px",
+          "weight": "700",
+          "lineHeight": "1.50",
+          "letterSpacing": "0",
+          "usage": "작은 보조 정보 강조",
+          "$fontSize": "{Font-size.12}",
+          "$weight": "{Weight.bold}",
+          "$lineHeight": "{Line-height.150}"
+        },
+        "label": {
+          "size": "11px",
+          "weight": "600",
+          "lineHeight": "1.50",
+          "letterSpacing": "0.04em",
+          "usage": "배지 텍스트, 태그, 상태 레이블",
+          "$fontSize": "{Font-size.11}",
+          "$weight": "{Weight.semibold}",
+          "$lineHeight": "{Line-height.150}"
+        },
+        "label_regular": {
+          "size": "11px",
+          "weight": "400",
+          "lineHeight": "1.50",
+          "letterSpacing": "0.04em",
+          "usage": "배지 텍스트 lighter 버전",
+          "$fontSize": "{Font-size.11}",
+          "$weight": "{Weight.regular}",
+          "$lineHeight": "{Line-height.150}"
+        }
+      }
+    },
+    "spacing": {
+      "_rule": "컴포넌트 내부 여백·간격. _primitive.Base를 참조. 임의 수치 금지.",
+      "_note": "5px 그리드(5/10/15…) 대신 Base 토큰 기반으로 전환. 코드에서는 Base px값 사용.",
+      "xs": {
+        "$value": "{Base.4}",
+        "$type": "dimension",
+        "px": "4px",
+        "usage": "아이콘-텍스트 간격, 뱃지 내부"
+      },
+      "sm": {
+        "$value": "{Base.8}",
+        "$type": "dimension",
+        "px": "8px",
+        "usage": "컴포넌트 내부 tight 간격"
+      },
+      "md": {
+        "$value": "{Base.12}",
+        "$type": "dimension",
+        "px": "12px",
+        "usage": "컴포넌트 내부 기본 간격"
+      },
+      "lg": {
+        "$value": "{Base.16}",
+        "$type": "dimension",
+        "px": "16px",
+        "usage": "섹션 내부 패딩, 컴포넌트 y 패딩"
+      },
+      "xl": {
+        "$value": "{Base.20}",
+        "$type": "dimension",
+        "px": "20px",
+        "usage": "페이지 좌우 패딩(모바일), 카드 패딩"
+      },
+      "2xl": {
+        "$value": "{Base.24}",
+        "$type": "dimension",
+        "px": "24px",
+        "usage": "페이지 좌우 패딩(웹), 모달 패딩"
+      },
+      "3xl": {
+        "$value": "{Base.32}",
+        "$type": "dimension",
+        "px": "32px",
+        "usage": "섹션 간 여백"
+      },
+      "4xl": {
+        "$value": "{Base.40}",
+        "$type": "dimension",
+        "px": "40px",
+        "usage": "큰 섹션 간 여백"
+      }
+    },
+    "radius": {
+      "_rule": "아래 값만 사용. 컴포넌트별 기본값 따르기.",
+      "sm": {
+        "$value": "{Radius.sm}",
+        "$type": "dimension",
+        "px": "8px",
+        "usage": "입력창, 작은 카드"
+      },
+      "md": {
+        "$value": "{Radius.md}",
+        "$type": "dimension",
+        "px": "12px",
+        "usage": "카드 썸네일, 이미지"
+      },
+      "lg": {
+        "$value": "{Radius.lg}",
+        "$type": "dimension",
+        "px": "16px",
+        "usage": "큰 카드, 섹션 블록"
+      },
+      "xl": {
+        "$value": "{Radius.xl}",
+        "$type": "dimension",
+        "px": "20px",
+        "usage": "바텀시트 상단"
+      },
+      "full": {
+        "$value": "{Radius.full}",
+        "$type": "dimension",
+        "px": "9999px",
+        "usage": "버튼, 검색바, 배지, 칩, 토글, 툴팁"
+      }
+    },
+    "shadow": {
+      "_rule": "카드·플로팅 요소에만 적용. rgba 직접값 사용.",
+      "card": {
+        "$value": "0px 2px 8px 0px rgba(0,0,0,0.05)",
+        "$type": "shadow",
+        "usage": "카드 기본 상태"
+      },
+      "hover": {
+        "$value": "0px 4px 12px 0px rgba(0,0,0,0.30)",
+        "$type": "shadow",
+        "usage": "카드 hover, 플로팅 버튼"
+      }
+    },
+    "breakpoint": {
+      "_rule": "모바일 우선. p-sm 이하가 기본, p-lg부터 웹 레이아웃 적용.",
+      "mobile": {
+        "value": "max-width: 701px",
+        "tailwind": "p-sm",
+        "usage": "모바일 전용 스타일"
+      },
+      "web": {
+        "value": "min-width: 702px",
+        "tailwind": "p-lg",
+        "usage": "웹 확장 스타일"
+      }
+    },
+    "layout": {
+      "container_max_width": {
+        "value": "600px",
+        "usage": "웹에서 콘텐츠 최대 너비, 초과 시 중앙 정렬"
+      },
+      "page_padding_mobile": {
+        "value": "20px",
+        "usage": "모바일 좌우 여백"
+      },
+      "page_padding_web": {
+        "value": "24px",
+        "usage": "웹 좌우 여백"
+      },
+      "nav_height": {
+        "value": "56px",
+        "usage": "상단 네비바 높이"
+      },
+      "bottom_tab_height": {
+        "value": "60px",
+        "usage": "하단 탭바 높이 (safe-area 별도 추가)"
+      },
+      "min_touch_target": {
+        "value": "44px",
+        "usage": "모든 터치 가능 요소의 최소 크기"
+      },
+      "_responsive_rule": "375px 기준 설계. 디바이스 너비에 따라 유동 확장. 600px 초과 시 컨테이너 고정 후 중앙 정렬. 고정 px 대신 %, rem 사용 권장.",
+      "sheet_pc": {
+        "_usage": "PC(702px 이상)에서 하단 고정 시트 컴포넌트의 너비·위치 기준. BottomSheet 등 하단 부착 레이어에 적용.",
+        "width": "min(600px, 100%)",
+        "position": "fixed / bottom 0 / 수평 중앙 정렬",
+        "alignment": "left: 50% / transform: translateX(-50%)",
+        "note": "container_max_width(600px)를 초과하지 않으며, 뷰포트가 좁으면 100% 너비로 fallback"
+      }
+    },
+    "motion": {
+      "_rule": "의미 있는 전환에만 사용. 장식용 애니메이션 금지.",
+      "fast": {
+        "value": "150ms cubic-bezier(0.4,0,0.2,1)",
+        "usage": "버튼 hover, 색상 전환 등 즉각 피드백"
+      },
+      "normal": {
+        "value": "250ms cubic-bezier(0.4,0,0.2,1)",
+        "usage": "카드 hover, 패널 전환"
+      },
+      "spring": {
+        "value": "250ms cubic-bezier(0.34,1.56,0.64,1)",
+        "usage": "바텀시트 진입, 모달 등장"
+      }
+    },
+    "_primitive": {
+      "_note": "변하지 않는 원시값. 절대로 직접 컴포넌트에 사용하지 마세요. Semantic 토큰이 참조합니다.",
+      "Gray": {
+        "0": {
+          "$value": "#FFFFFF",
+          "$type": "color"
+        },
+        "100": {
+          "$value": "#F9F9F9",
+          "$type": "color"
+        },
+        "200": {
+          "$value": "#F2F4F7",
+          "$type": "color"
+        },
+        "300": {
+          "$value": "#E1E1E1",
+          "$type": "color"
+        },
+        "400": {
+          "$value": "#D1D1D1",
+          "$type": "color"
+        },
+        "500": {
+          "$value": "#A0A0A0",
+          "$type": "color"
+        },
+        "600": {
+          "$value": "#8A8A8A",
+          "$type": "color"
+        },
+        "700": {
+          "$value": "#3A3A3A",
+          "$type": "color"
+        },
+        "800": {
+          "$value": "#1A1A1A",
+          "$type": "color"
+        },
+        "900": {
+          "$value": "#000000",
+          "$type": "color"
+        }
+      },
+      "Orange": {
+        "100": {
+          "$value": "#FFF3EC",
+          "$type": "color"
+        },
+        "200": {
+          "$value": "#FFD4B8",
+          "$type": "color"
+        },
+        "300": {
+          "$value": "#FFB585",
+          "$type": "color"
+        },
+        "400": {
+          "$value": "#FF9652",
+          "$type": "color"
+        },
+        "500": {
+          "$value": "#FF730D",
+          "$type": "color"
+        },
+        "600": {
+          "$value": "#FF5811",
+          "$type": "color"
+        },
+        "700": {
+          "$value": "#CC4200",
+          "$type": "color"
+        },
+        "800": {
+          "$value": "#992E00",
+          "$type": "color"
+        },
+        "900": {
+          "$value": "#661F00",
+          "$type": "color"
+        }
+      },
+      "Green": {
+        "100": {
+          "$value": "#E8FFF3",
+          "$type": "color"
+        },
+        "200": {
+          "$value": "#C0F0C0",
+          "$type": "color"
+        },
+        "300": {
+          "$value": "#80DC80",
+          "$type": "color"
+        },
+        "400": {
+          "$value": "#40C840",
+          "$type": "color"
+        },
+        "500": {
+          "$value": "#19B800",
+          "$type": "color"
+        },
+        "600": {
+          "$value": "#148F00",
+          "$type": "color"
+        },
+        "700": {
+          "$value": "#0F6800",
+          "$type": "color"
+        },
+        "800": {
+          "$value": "#0A4400",
+          "$type": "color"
+        },
+        "900": {
+          "$value": "#052200",
+          "$type": "color"
+        }
+      },
+      "Red": {
+        "100": {
+          "$value": "#FFF0F0",
+          "$type": "color"
+        },
+        "200": {
+          "$value": "#FFD0D0",
+          "$type": "color"
+        },
+        "300": {
+          "$value": "#FFB0B0",
+          "$type": "color"
+        },
+        "400": {
+          "$value": "#FF8090",
+          "$type": "color"
+        },
+        "500": {
+          "$value": "#FA3E4D",
+          "$type": "color"
+        },
+        "600": {
+          "$value": "#D42030",
+          "$type": "color"
+        },
+        "700": {
+          "$value": "#A01020",
+          "$type": "color"
+        },
+        "800": {
+          "$value": "#6C0818",
+          "$type": "color"
+        },
+        "900": {
+          "$value": "#380010",
+          "$type": "color"
+        }
+      },
+      "Base": {
+        "4": {
+          "$value": "0.25rem",
+          "$type": "dimension"
+        },
+        "8": {
+          "$value": "0.5rem",
+          "$type": "dimension"
+        },
+        "12": {
+          "$value": "0.75rem",
+          "$type": "dimension"
+        },
+        "16": {
+          "$value": "1.0rem",
+          "$type": "dimension"
+        },
+        "18": {
+          "$value": "1.125rem",
+          "$type": "dimension"
+        },
+        "20": {
+          "$value": "1.25rem",
+          "$type": "dimension"
+        },
+        "24": {
+          "$value": "1.5rem",
+          "$type": "dimension"
+        },
+        "32": {
+          "$value": "2.0rem",
+          "$type": "dimension"
+        },
+        "40": {
+          "$value": "2.5rem",
+          "$type": "dimension"
+        },
+        "44": {
+          "$value": "2.75rem",
+          "$type": "dimension"
+        },
+        "48": {
+          "$value": "3.0rem",
+          "$type": "dimension"
+        },
+        "52": {
+          "$value": "3.25rem",
+          "$type": "dimension"
+        },
+        "56": {
+          "$value": "3.5rem",
+          "$type": "dimension"
+        },
+        "60": {
+          "$value": "3.75rem",
+          "$type": "dimension"
+        },
+        "64": {
+          "$value": "4.0rem",
+          "$type": "dimension"
+        },
+        "72": {
+          "$value": "4.5rem",
+          "$type": "dimension"
+        },
+        "80": {
+          "$value": "5.0rem",
+          "$type": "dimension"
+        },
+        "320": {
+          "$value": "20.0rem",
+          "$type": "dimension"
+        },
+        "600": {
+          "$value": "37.5rem",
+          "$type": "dimension"
+        }
+      },
+      "Font-size": {
+        "11": {
+          "$value": "0.6875rem",
+          "$type": "dimension"
+        },
+        "12": {
+          "$value": "0.75rem",
+          "$type": "dimension"
+        },
+        "13": {
+          "$value": "0.8125rem",
+          "$type": "dimension"
+        },
+        "14": {
+          "$value": "0.875rem",
+          "$type": "dimension"
+        },
+        "15": {
+          "$value": "0.9375rem",
+          "$type": "dimension"
+        },
+        "16": {
+          "$value": "1.0rem",
+          "$type": "dimension"
+        },
+        "18": {
+          "$value": "1.125rem",
+          "$type": "dimension"
+        },
+        "20": {
+          "$value": "1.25rem",
+          "$type": "dimension"
+        },
+        "24": {
+          "$value": "1.5rem",
+          "$type": "dimension"
+        },
+        "28": {
+          "$value": "1.75rem",
+          "$type": "dimension"
+        },
+        "34": {
+          "$value": "2.125rem",
+          "$type": "dimension"
+        }
+      },
+      "Weight": {
+        "regular": {
+          "$value": 400,
+          "$type": "number"
+        },
+        "medium": {
+          "$value": 500,
+          "$type": "number"
+        },
+        "semibold": {
+          "$value": 600,
+          "$type": "number"
+        },
+        "bold": {
+          "$value": 700,
+          "$type": "number"
+        }
+      },
+      "Line-height": {
+        "125": {
+          "$value": 1.25,
+          "$type": "number"
+        },
+        "130": {
+          "$value": 1.3,
+          "$type": "number"
+        },
+        "140": {
+          "$value": 1.4,
+          "$type": "number"
+        },
+        "145": {
+          "$value": 1.45,
+          "$type": "number"
+        },
+        "150": {
+          "$value": 1.5,
+          "$type": "number"
+        },
+        "155": {
+          "$value": 1.55,
+          "$type": "number"
+        },
+        "160": {
+          "$value": 1.6,
+          "$type": "number"
+        }
+      },
+      "Opacity": {
+        "20": {
+          "$value": 0.2,
+          "$type": "number"
+        },
+        "40": {
+          "$value": 0.4,
+          "$type": "number"
+        },
+        "50": {
+          "$value": 0.5,
+          "$type": "number"
+        },
+        "60": {
+          "$value": 0.6,
+          "$type": "number"
+        },
+        "80": {
+          "$value": 0.8,
+          "$type": "number"
+        }
+      },
+      "Radius": {
+        "sm": {
+          "$value": "8px",
+          "$type": "dimension"
+        },
+        "md": {
+          "$value": "12px",
+          "$type": "dimension"
+        },
+        "lg": {
+          "$value": "16px",
+          "$type": "dimension"
+        },
+        "xl": {
+          "$value": "20px",
+          "$type": "dimension"
+        },
+        "full": {
+          "$value": "9999px",
+          "$type": "dimension"
+        }
+      }
+    }
+  },
+  "components": {
+    "_rule": "아래 정의된 컴포넌트와 variant만 사용. 새 컴포넌트를 임의로 만들지 마세요.",
+    "Button": {
+      "_usage_guide": "같은 화면에 filled는 1개만. 타입은 반드시 의미에 맞게 선택.",
+      "radius": "radius/md (12px)",
+      "sizes": {
+        "sm": {
+          "height": "34px",
+          "padding": "상하 10px 좌우 15px",
+          "font": "body-sm"
+        },
+        "md": {
+          "height": "44px",
+          "padding": "상하 10px 좌우 30px",
+          "font": "body"
+        },
+        "lg": {
+          "height": "50px",
+          "padding": "상하 15px 좌우 30px",
+          "font": "body-lg"
+        },
+        "xl": {
+          "height": "68px",
+          "padding": "상하 15px 좌우 30px",
+          "font": "body-lg",
+          "note": "2줄 텍스트 지원"
+        }
+      },
+      "variants": {
+        "filled": {
+          "usage": "가장 중요한 CTA. 화면당 1개만.",
+          "enabled": {
+            "bg": "color/primary/default",
+            "text": "color/text/inverse"
+          },
+          "disabled": {
+            "bg": "color/border/default",
+            "text": "color/text/inverse"
+          },
+          "pressed": {
+            "bg": "color/primary/hover",
+            "text": "color/text/inverse"
+          }
+        },
+        "outlined": {
+          "usage": "보조 액션, 취소, 돌아가기.",
+          "enabled": {
+            "bg": "color/background/page",
+            "border": "color/border/strong",
+            "text": "color/text/strong"
+          },
+          "disabled": {
+            "bg": "color/background/page",
+            "border": "color/border/default",
+            "text": "color/text/disabled"
+          },
+          "pressed": {
+            "bg": "color/background/muted",
+            "border": "color/border/strong",
+            "text": "color/text/strong"
+          }
+        },
+        "linepoint": {
+          "usage": "브랜드 강조 보조 버튼.",
+          "enabled": {
+            "bg": "color/background/page",
+            "border": "color/primary/default",
+            "text": "color/primary/default"
+          },
+          "disabled": {
+            "bg": "color/background/page",
+            "border": "color/border/default",
+            "text": "color/text/disabled"
+          },
+          "pressed": {
+            "bg": "color/primary/light",
+            "border": "color/primary/default",
+            "text": "color/primary/default"
+          }
+        },
+        "text": {
+          "usage": "낮은 우선순위 액션. 텍스트 + 밑줄만.",
+          "enabled": {
+            "text": "color/primary/default",
+            "underline": true
+          },
+          "disabled": {
+            "text": "color/text/disabled"
+          },
+          "pressed": {
+            "text": "color/primary/hover",
+            "underline": true
+          }
+        },
+        "ghost": {
+          "usage": "Player 화면 전용 액션 버튼 (댓글·스크립트·위치보기). 어두운 배경 위 반투명 pill.",
+          "never": "Player 화면 외 사용 금지",
+          "radius": "radius/full (9999px)",
+          "enabled": {
+            "bg": "rgba(255,255,255,0.15)",
+            "text": "color/player/text/strong (#FFFFFF)"
+          },
+          "pressed": {
+            "bg": "rgba(255,255,255,0.25)",
+            "text": "color/player/text/strong (#FFFFFF)"
+          },
+          "disabled": {
+            "bg": "rgba(255,255,255,0.08)",
+            "text": "color/player/text/subtle (#8A8A8A)"
+          }
+        }
+      }
+    },
+    "Tab": {
+      "_usage_guide": "underline은 가로 스크롤 탭, fill은 pill chip 형태의 가로 스크롤 필터.",
+      "underline": {
+        "usage": "카테고리 필터, 국가/지역 탭. 가로 스크롤 허용.",
+        "item_padding": "하단 10px, 좌우 15px",
+        "active": {
+          "color": "color/text/strong",
+          "borderBottom": "2px solid color/text/strong"
+        },
+        "inactive": {
+          "color": "color/text/disabled"
+        },
+        "scroll": "horizontal, scrollbar hidden"
+      },
+      "fill": {
+        "usage": "필터 칩. 개별 pill chip이 독립적으로 나열. 가로 스크롤 허용.",
+        "layout": "개별 chip 나열 — 전체를 감싸는 컨테이너 트랙 없음",
+        "scroll": "horizontal, scrollbar hidden",
+        "gap": "spacing/10 (8px, chip 간격)",
+        "chip": {
+          "height": "38px",
+          "padding": "좌우 16px",
+          "radius": "radius/full (9999px)",
+          "font": "typography/body (15px, weight 400)"
+        },
+        "active": {
+          "bg": "color/primary/default (#FF730D)",
+          "border": "1.5px solid color/primary/default (#FF730D)",
+          "text": "color/text/inverse (#FFFFFF)",
+          "font_weight": 700
+        },
+        "inactive": {
+          "bg": "color/background/page (#FFFFFF)",
+          "border": "1.5px solid color/border/default (#E1E1E1)",
+          "text": "color/text/strong (#1A1A1A)",
+          "font_weight": 400
+        },
+        "disabled": {
+          "opacity": "opacity/40",
+          "pointer_events": "none"
+        },
+        "_never": [
+          "전체를 감싸는 회색 컨테이너 트랙(bg: muted) 사용 금지",
+          "chip에 border 없이 배경색만 사용 금지",
+          "inactive chip에 transparent 배경 사용 금지 — 반드시 #FFFFFF",
+          "균등 분할(flex) 레이아웃 사용 금지 — 각 chip은 내용에 맞게 자동 너비"
+        ]
+      }
+    },
+    "SegmentedControl": {
+      "_usage_guide": "Player 화면 하단 뷰 전환 전용. 선택지 1~n개 균등 분할. Player 화면 외 사용 금지.",
+      "never": "Player 화면 외 사용 금지",
+      "layout": "균등 분할 (flex). 선택지 개수에 따라 자동 조정 — 1개 100% / 2개 50%50% / 3개 33%33%33%",
+      "height": "52px",
+      "padding": "4px",
+      "radius": "radius/lg (16px)",
+      "container": {
+        "bg": "color/player/segment/container (#E1E1E1)"
+      },
+      "item": {
+        "radius": "radius/md (12px)",
+        "font": "typography/body (15px)",
+        "min_touch_target": "44px",
+        "icon_size": "18px",
+        "icon_gap": "6px (아이콘-텍스트 간격)",
+        "icon_position": "텍스트 왼쪽",
+        "active": {
+          "bg": "color/player/segment/active_bg (#FFFFFF)",
+          "text": "color/player/segment/text (#000000)",
+          "font_weight": 700
+        },
+        "inactive": {
+          "bg": "transparent",
+          "text": "color/player/segment/text (#000000)",
+          "font_weight": 400
+        }
+      },
+      "position": "fixed bottom 0 / Player 화면 전용 하단 고정",
+      "outer_padding": "spacing/md (12px) 상하 / spacing/xl (20px) 좌우",
+      "safe_area": "padding-bottom: env(safe-area-inset-bottom)",
+      "_never": [
+        "Player 화면 외 사용 금지",
+        "가로 스크롤 방식 사용 금지 — 반드시 균등 분할",
+        "선택지 1개일 때 숨김 처리 금지 — 100% 너비로 그대로 표시",
+        "컨테이너 배경 없이 아이템만 나열 금지",
+        "safe-area 생략 금지"
+      ]
+    },
+    "Modal": {
+      "_usage_guide": "중요한 확인·알림에만 사용. 단순 안내는 Toast 사용.",
+      "bg": "color/background/page (#FFFFFF)",
+      "radius": "radius/xl (20px)",
+      "padding": "없음 — 모달 컨테이너 자체에 padding 부여 금지",
+      "backdrop": "color/overlay (rgba(0,0,0,0.50))",
+      "width": "335px (375px 화면 기준 좌우 20px 여백)",
+      "overflow": "hidden (버튼 radius 처리를 위해 필수)",
+      "structure": {
+        "content_area": {
+          "padding": "28px 24px 24px",
+          "text_align": "center",
+          "title_font": "typography/h3 (20px, weight 600, color #1A1A1A)",
+          "body_font": "typography/body (15px, weight 400, color #3A3A3A)",
+          "body_note": "생략 가능. 있을 경우 title 아래에 배치"
+        },
+        "button_area": {
+          "layout": "버튼 2개 — 좌우 flex, 구분선(border) 없음",
+          "height": "56px",
+          "border": "없음 — 수평/수직 구분선 모두 사용 금지",
+          "left_button": {
+            "bg": "color/background/muted (#F2F4F7)",
+            "text_color": "color/text/strong (#1A1A1A)",
+            "font_weight": 400,
+            "border": "없음",
+            "border_radius": "0 0 0 20px"
+          },
+          "right_button": {
+            "bg": "color/primary/default (#FF730D)",
+            "text_color": "color/text/inverse (#FFFFFF)",
+            "font_weight": 700,
+            "border": "없음",
+            "border_radius": "0 0 20px 0"
+          },
+          "button_1_only": {
+            "bg": "color/primary/default (#FF730D)",
+            "text_color": "color/text/inverse (#FFFFFF)",
+            "border_radius": "0 0 20px 20px",
+            "width": "100%"
+          }
+        }
+      },
+      "animation": "scale(0.95→1) + opacity(0→1), 250ms spring",
+      "_never": [
+        "모달에 padding 부여 금지 (overflow:hidden + 버튼 radius로 처리)",
+        "버튼에 border/outline 사용 금지",
+        "버튼 사이 수직 구분선 금지",
+        "버튼 영역 위 수평선 금지",
+        "버튼에 pill radius(9999px) 사용 금지",
+        "radius/lg(16px) 사용 금지 — 반드시 radius/xl(20px)"
+      ]
+    },
+    "Dropdown": {
+      "_usage_guide": "선택지 3개 이상일 때 사용. 2개 이하는 RadioButton 사용.",
+      "bg": "color/background/page",
+      "border": "color/border/default",
+      "radius": "radius/sm (8px)",
+      "shadow": "shadow/hover",
+      "item": {
+        "default": {
+          "bg": "transparent",
+          "text": "color/text/default"
+        },
+        "hover": {
+          "bg": "color/background/subtle",
+          "text": "color/text/strong"
+        },
+        "selected": {
+          "bg": "color/background/subtle",
+          "text": "color/primary/default"
+        },
+        "disabled": {
+          "bg": "color/background/muted",
+          "text": "color/text/disabled"
+        }
+      }
+    },
+    "SearchBar": {
+      "_usage_guide": "검색 전용 입력창. 일반 입력은 Input 사용.",
+      "height": "48px",
+      "bg": "color/background/subtle",
+      "radius": "radius/full (9999px)",
+      "border": "none",
+      "structure": {
+        "left": "검색 아이콘, color/text/subtle",
+        "input": "placeholder color/text/disabled",
+        "right": "삭제(x) 아이콘, 텍스트 입력시 표시"
+      },
+      "state": {
+        "default": {
+          "bg": "color/background/subtle"
+        },
+        "focus": {
+          "bg": "color/background/subtle",
+          "shadow": "shadow/search"
+        },
+        "filled": {
+          "bg": "color/background/subtle",
+          "delete_icon": "visible"
+        }
+      }
+    },
+    "Input": {
+      "_usage_guide": "일반 텍스트 입력. 검색은 SearchBar 사용.",
+      "height": "48px",
+      "radius": "radius/sm (8px)",
+      "padding": "0 15px",
+      "state": {
+        "default": {
+          "border": "1px color/border/default",
+          "placeholder": "color/text/disabled"
+        },
+        "typing": {
+          "border": "1.5px color/primary/default",
+          "text": "color/text/strong",
+          "label": "color/primary/default",
+          "icon": "삭제(x)"
+        },
+        "filled": {
+          "border": "1px color/border/default",
+          "text": "color/text/strong",
+          "icon": "삭제(x)"
+        },
+        "error": {
+          "border": "1.5px color/feedback/error",
+          "text": "color/text/strong",
+          "label": "color/feedback/error"
+        },
+        "disabled": {
+          "border": "1px color/border/default",
+          "bg": "color/background/muted",
+          "text": "color/text/disabled"
+        }
+      },
+      "label": {
+        "default": "color/text/subtle",
+        "typing": "color/primary/default",
+        "error": "color/feedback/error"
+      }
+    },
+    "RadioButton": {
+      "size": {
+        "sm": "18px",
+        "lg": "24px"
+      },
+      "state": {
+        "default": {
+          "border": "2px color/border/default",
+          "bg": "transparent"
+        },
+        "selected": {
+          "border": "2px color/primary/default",
+          "dot": "color/primary/default"
+        },
+        "disabled": {
+          "border": "2px color/border/default",
+          "bg": "color/background/muted"
+        }
+      }
+    },
+    "Checkbox": {
+      "radius": "radius/sm (4px)",
+      "size": {
+        "sm": "18px",
+        "lg": "24px"
+      },
+      "icon": {
+        "sm": "10px",
+        "lg": "14px"
+      },
+      "state": {
+        "default": {
+          "border": "2px color/border/default",
+          "bg": "transparent"
+        },
+        "selected": {
+          "border": "2px color/primary/default",
+          "bg": "color/primary/default",
+          "icon": "color/text/inverse"
+        },
+        "disabled": {
+          "border": "2px color/border/default",
+          "bg": "color/background/muted"
+        }
+      }
+    },
+    "Toggle": {
+      "track": {
+        "width": "44px",
+        "height": "24px",
+        "radius": "radius/full"
+      },
+      "handle": {
+        "size": "20px",
+        "radius": "radius/full"
+      },
+      "state": {
+        "on": {
+          "track": "color/primary/default",
+          "handle": "color/text/inverse"
+        },
+        "off": {
+          "track": "color/border/default",
+          "handle": "color/text/inverse"
+        },
+        "disabled": {
+          "track": "color/background/muted",
+          "handle": "color/text/inverse",
+          "opacity": "opacity/40"
+        }
+      }
+    },
+    "Message": {
+      "radius": "radius/md (12px)",
+      "padding": "16px 10px",
+      "icon_size": "20px",
+      "types": {
+        "icon": "아이콘 + 텍스트 한 줄",
+        "tag": "태그(배지) + 본문 텍스트 여러 줄"
+      },
+      "variants": {
+        "default": {
+          "bg": "color/background/subtle",
+          "border": "1px color/border/default",
+          "icon": "color/text/subtle",
+          "tag_bg": "color/background/muted",
+          "tag_text": "color/text/strong"
+        },
+        "caution": {
+          "bg": "color/feedback/error/light",
+          "border": "1px color/feedback/error",
+          "icon": "color/feedback/error",
+          "tag_bg": "color/feedback/error",
+          "tag_text": "color/text/inverse"
+        },
+        "point": {
+          "bg": "color/primary/light",
+          "border": "1px color/primary/default",
+          "icon": "color/primary/default",
+          "tag_bg": "color/primary/default",
+          "tag_text": "color/text/inverse"
+        }
+      }
+    },
+    "Tooltip": {
+      "bg": "color/text/default (#3A3A3A)",
+      "text": "color/text/inverse",
+      "radius": "radius/full (9999px)",
+      "padding": "8px 12px",
+      "tail": {
+        "direction": "상단(좌/센터/우) / 하단(좌/센터/우)",
+        "close_button": "있음 / 없음"
+      }
+    },
+    "DotNavigation": {
+      "dot_size": "8px",
+      "gap": "8px",
+      "radius": "radius/full",
+      "active": {
+        "bg": "color/primary/default"
+      },
+      "inactive": {
+        "bg": "color/border/default"
+      }
+    },
+    "CountNavigation": {
+      "bg": "color/text/default + opacity/50",
+      "text": "color/text/inverse",
+      "radius": "radius/full",
+      "padding": "6px 12px",
+      "font": "caption",
+      "format": "현재숫자 / 전체숫자"
+    },
+    "Badge": {
+      "_usage_guide": "상태·속성 표시용 라벨. 버튼 대체 불가. 클릭 불가 요소.",
+      "font": "typography/label (11px, weight 600, letterSpacing 0.04em)",
+      "radius": "radius/full (9999px)",
+      "icon": {
+        "_usage": "hasIcon: true일 때만 렌더. false면 아이콘 영역 없음.",
+        "size": "12px",
+        "gap": "4px",
+        "position": "텍스트 왼쪽"
+      },
+      "variants": {
+        "text": {
+          "_usage": "카드 내 무료트랙 수, 업데이트 여부 등 인라인 표기. padding·border 없음.",
+          "padding": "없음",
+          "border": "없음",
+          "bg": "transparent",
+          "colors": {
+            "orange": {
+              "text": "color/primary/default (#FF730D)"
+            },
+            "green": {
+              "text": "color/feedback/success (#19B800)"
+            }
+          }
+        },
+        "outlined": {
+          "_usage": "필터 칩, 선택 상태 표시 등.",
+          "padding": "3px 8px",
+          "border": "1px solid",
+          "bg": "color/background/page (#FFFFFF)",
+          "colors": {
+            "default": {
+              "border": "color/border/default (#D1D1D1)",
+              "text": "color/text/strong (#1A1A1A)"
+            },
+            "orange": {
+              "border": "color/primary/default (#FF730D)",
+              "text": "color/primary/default (#FF730D)"
+            },
+            "red": {
+              "border": "color/feedback/error (#FA3E4D)",
+              "text": "color/feedback/error (#FA3E4D)"
+            },
+            "green": {
+              "border": "color/feedback/success (#19B800)",
+              "text": "color/feedback/success (#19B800)"
+            }
+          }
+        },
+        "filled": {
+          "_usage": "강조 라벨, 상태 태그 등.",
+          "height": "size/18 (18px)",
+          "padding": "3px 8px",
+          "border": "없음",
+          "colors": {
+            "default": {
+              "bg": "color/background/muted (#F2F4F7)",
+              "text": "color/text/strong (#1A1A1A)"
+            },
+            "orange": {
+              "bg": "color/primary/light (#FFF3EC)",
+              "text": "color/primary/default (#FF730D)"
+            },
+            "red": {
+              "bg": "color/feedback/error-light (#FFF0F0)",
+              "text": "color/feedback/error (#FA3E4D)"
+            },
+            "green": {
+              "bg": "color/feedback/success-light (#E8FFF3)",
+              "text": "color/feedback/success (#19B800)"
+            }
+          }
+        }
+      },
+      "_never": [
+        "버튼 대신 Badge 사용 금지",
+        "임의 색상 추가 금지 — 4가지 color만 허용",
+        "filled에 border 추가 금지",
+        "text variant에 padding/border 추가 금지",
+        "text variant에 default/red color 사용 금지",
+        "hasIcon 없이 아이콘 렌더 금지"
+      ]
+    },
+    "TopBar": {
+      "_usage_guide": "모든 페이지 상단 고정 네비게이션. 높이는 layout/nav_height(56px) 고정.",
+      "height": "layout/nav_height (56px)",
+      "bg": "color/background/page (#FFFFFF)",
+      "padding": "0 20px",
+      "title": {
+        "font": "typography/h4 (18px, weight 600)",
+        "color": "color/text/strong (#1A1A1A)",
+        "align": "center"
+      },
+      "icon": {
+        "size": "24px",
+        "color": "color/text/strong (#1A1A1A)",
+        "touch_target": "44x44px",
+        "gap": "32px (아이콘 간 간격)"
+      },
+      "border_bottom": {
+        "_usage": "페이지 성격에 따라 선택 적용",
+        "with": "1px solid color/border/default (#E1E1E1)",
+        "without": "없음"
+      },
+      "slots": {
+        "left": "최대 2개 아이콘 (뒤로가기·홈 등)",
+        "center": "Title 텍스트 (생략 가능)",
+        "right": "최대 2개 아이콘 (검색·닫기 등)"
+      },
+      "_never": [
+        "배경색 변경 금지 — 항상 color/background/page",
+        "아이콘 좌우 슬롯 각각 3개 이상 금지",
+        "title 좌측/우측 정렬 금지 — 항상 center",
+        "높이 56px 변경 금지"
+      ]
+    },
+    "BottomTab": {
+      "_usage_guide": "앱 최하단 고정 네비게이션. 5개 탭 고정. 모바일 전용(max-width: 701px).",
+      "height": "layout/bottom_tab_height (60px)",
+      "bg": "color/background/page (#FFFFFF)",
+      "border_top": "1px solid color/border/default (#E1E1E1)",
+      "safe_area": "padding-bottom: env(safe-area-inset-bottom)",
+      "tabs": {
+        "count": 5,
+        "items": [
+          "홈",
+          "검색",
+          "여행지도",
+          "나의 콘텐츠",
+          "프로필"
+        ]
+      },
+      "item": {
+        "layout": "아이콘 + 텍스트 수직 정렬, center",
+        "icon_size": "24px",
+        "gap": "4px (아이콘-텍스트 간격)",
+        "font": "typography/caption_sm (12px, weight 400)",
+        "touch_target": "44x44px",
+        "active": {
+          "icon": "color/primary/default (#FF730D)",
+          "text": "color/primary/default (#FF730D)"
+        },
+        "inactive": {
+          "icon": "color/text/subtle (#8A8A8A)",
+          "text": "color/text/subtle (#8A8A8A)"
+        }
+      },
+      "_never": [
+        "탭 개수 변경 금지 — 5개 고정",
+        "702px 이상 화면에 사용 금지",
+        "height 60px 변경 금지",
+        "safe-area 생략 금지 (iOS 홈바 영역)"
+      ]
+    },
+    "BottomSheet": {
+      "_usage_guide": "모바일 전용(max-width: 701px). 중요 액션·선택지 제공 시 사용. 단순 안내는 Toast 사용.",
+      "bg": "color/background/page (#FFFFFF)",
+      "radius": "16px 16px 0 0 (radius/lg, 상단만)",
+      "backdrop": "color/overlay (rgba(0,0,0,0.50))",
+      "animation": "motion/spring (250ms cubic-bezier(0.34,1.56,0.64,1))",
+      "dismiss": "backdrop 클릭 또는 close_button",
+      "close_button": {
+        "_usage": "우상단 고정. 항상 표시.",
+        "icon": "× (24px)",
+        "color": "color/text/default (#3A3A3A)",
+        "position": "content_area 우상단",
+        "touch_target": "44x44px"
+      },
+      "content_area": {
+        "padding": "20px 24px 0",
+        "title": {
+          "font": "typography/h3 (20px, weight 600)",
+          "color": "color/text/strong (#1A1A1A)"
+        },
+        "sub_title": {
+          "font": "typography/h4 (18px, weight 600)",
+          "color": "color/text/strong (#1A1A1A)",
+          "margin_top": "spacing/15 (15px)"
+        },
+        "body": {
+          "font": "typography/body_lg (16px, weight 400)",
+          "color": "color/text/default (#3A3A3A)",
+          "margin_top": "spacing/15 (15px)"
+        },
+        "sub_text": {
+          "font": "typography/body_lg (16px, weight 400)",
+          "color": "color/text/subtle (#8A8A8A)",
+          "margin_top": "spacing/15 (15px)"
+        }
+      },
+      "button_area": {
+        "padding": "20px 24px",
+        "safe_area": "padding-bottom: env(safe-area-inset-bottom)",
+        "layouts": {
+          "single": {
+            "button": "Button.filled / full width"
+          },
+          "double": {
+            "left": "Button.outlined / flex 1",
+            "right": "Button.filled / flex 2",
+            "gap": "spacing/10 (10px)"
+          }
+        }
+      },
+      "_never": [
+        "702px 이상 화면에 사용 금지",
+        "하단 radius 부여 금지 — 상단만 16px",
+        "button_area safe-area 생략 금지",
+        "버튼 3개 이상 금지",
+        "handle(드래그바) 사용 금지"
+      ]
+    },
+    "Toast": {
+      "_usage_guide": "단순 피드백·알림 전용. 중요 정보 금지. 자동 사라짐. 동작 필요 시 actionable variant 사용.",
+      "bg": "color/background/toast (#3A3A3A, opacity 0.8)",
+      "radius": "radius/md (12px)",
+      "padding": "14px 16px",
+      "max_width": "335px",
+      "position": "하단 고정, BottomTab 위 spacing/20 (20px)",
+      "duration": "3000ms (자동 소멸)",
+      "animation": "motion/normal (250ms) — 등장/소멸 fade",
+      "text": {
+        "font": "typography/body (15px, weight 400)",
+        "color": "color/text/inverse (#FFFFFF)",
+        "max_lines": 2,
+        "overflow": "말줄임 (...)"
+      },
+      "variants": {
+        "default": {
+          "_usage": "텍스트만. 1줄 또는 2줄.",
+          "close_button": "없음",
+          "action_button": "없음"
+        },
+        "closable": {
+          "_usage": "사용자가 직접 닫아야 할 때. 자동 소멸 없음.",
+          "close_button": {
+            "icon": "× (20px)",
+            "color": "color/text/inverse (#FFFFFF)"
+          },
+          "action_button": "없음"
+        },
+        "actionable": {
+          "_usage": "동작이 필요한 안내 (예: 실행취소, 더보기).",
+          "close_button": "없음",
+          "action_button": {
+            "font": "typography/body_bold (15px, weight 700)",
+            "color": "color/primary/default (#FF730D)"
+          }
+        }
+      },
+      "_never": [
+        "중요 정보·필수 확인 내용 Toast에 담기 금지 — Modal 사용",
+        "closable 외 자동 소멸 제거 금지",
+        "버튼 2개 이상 금지",
+        "close_button과 action_button 동시 사용 금지"
+      ]
+    },
+    "Divider": {
+      "_usage_guide": "섹션 구분선. 색상·두께 외 임의 스타일 추가 금지.",
+      "variants": {
+        "default": {
+          "_usage": "일반 콘텐츠 사이 구분",
+          "height": "1px",
+          "color": "color/border/default (#D1D1D1)"
+        },
+        "thick": {
+          "_usage": "페이지 내 큰 섹션 구분 (투어 상세, 마이페이지 등)",
+          "height": "8px",
+          "color": "color/background/muted (#F2F4F7)"
+        }
+      },
+      "_never": [
+        "임의 두께 사용 금지 — default(1px) / thick(8px)만 허용",
+        "색상 임의 변경 금지",
+        "margin 컴포넌트 내부에 포함 금지 — 외부에서 spacing으로 제어"
+      ]
+    },
+    "StickyBottomCTA": {
+      "_usage_guide": "페이지 하단 고정 CTA 영역. 투어 상세 등 핵심 액션이 필요한 페이지에 사용. BottomTab과 함께 쓰지 않음.",
+      "bg": "color/background/page (#FFFFFF)",
+      "border_top": "없음",
+      "padding": "spacing/20 (20px) 상하, spacing/24 (24px) 좌우",
+      "safe_area": "padding-bottom: env(safe-area-inset-bottom)",
+      "position": "fixed bottom 0 / z-index 상위",
+      "layouts": {
+        "single": {
+          "_usage": "단일 핵심 CTA",
+          "button": "Button.filled / full width"
+        },
+        "double": {
+          "_usage": "보조 액션 + 핵심 CTA",
+          "left": "flex 1 — 버튼 variant는 상황에 따라 결정",
+          "right": "flex 2 — Button.filled 고정",
+          "gap": "spacing/5 (5px)"
+        }
+      },
+      "_never": [
+        "BottomTab과 동시 사용 금지",
+        "버튼 3개 이상 금지",
+        "상단 border/shadow 추가 금지",
+        "safe-area 생략 금지",
+        "right 버튼을 filled 외 다른 variant로 변경 금지"
+      ]
+    },
+    "List": {
+      "_usage_guide": "투어 목록 표시용 컴포넌트. 세로형은 커스텀 사용으로 스펙 미정의.",
+      "divider": "Divider.default (아이템 사이)",
+      "thumbnail": {
+        "radius": "radius/sm (8px)",
+        "aspect_ratio": "1:1 (정사각형)"
+      },
+      "variants": {
+        "default": {
+          "_usage": "검색 결과, 투어 목록 표준 리스트",
+          "thumbnail_size": "108px",
+          "layout": "썸네일 왼쪽 고정, 텍스트 오른쪽",
+          "padding": "spacing/15 (15px) 상하, spacing/20 (20px) 좌우",
+          "gap": "spacing/15 (15px, 썸네일-텍스트 간격)",
+          "content": {
+            "badges": "Badge.text (업데이트, 무료n개) — 최상단",
+            "title": {
+              "font": "typography/body-lg (16px, weight 400)",
+              "color": "color/text/strong (#1A1A1A)",
+              "max_lines": 2,
+              "overflow": "말줄임 (...)"
+            },
+            "price": {
+              "sale": {
+                "original": {
+                  "font": "typography/body-sm (14px, weight 400)",
+                  "color": "color/text/subtle",
+                  "decoration": "line-through"
+                },
+                "discounted": {
+                  "font": "typography/body-lg-bold (16px, weight 700)",
+                  "color": "color/text/strong",
+                  "prefix": "할인가"
+                }
+              },
+              "single": {
+                "font": "typography/body-lg-bold (16px, weight 700)",
+                "color": "color/text/strong"
+              },
+              "purchased": {
+                "font": "typography/body-sm (14px, weight 400)",
+                "color": "color/text/subtle",
+                "text": "구매완료"
+              }
+            },
+            "meta": {
+              "font": "typography/caption (13px, weight 400)",
+              "color": "color/text/subtle (#8A8A8A)",
+              "items": "별점 · 미디어타입 · 재생시간",
+              "separator": "· (color/border/default)"
+            }
+          }
+        },
+        "purchased": {
+          "_usage": "구매한 투어 목록. 다운로드 상태 관리.",
+          "thumbnail_size": "96px",
+          "layout": "텍스트 왼쪽, 썸네일 오른쪽 고정",
+          "padding": "spacing/15 (15px) 상하, spacing/20 (20px) 좌우",
+          "gap": "spacing/15 (15px, 썸네일-텍스트 간격)",
+          "content": {
+            "title": {
+              "font": "typography/body-lg (16px, weight 400)",
+              "color": "color/text/strong (#1A1A1A)",
+              "max_lines": 2,
+              "overflow": "말줄임 (...)"
+            },
+            "meta": {
+              "font": "typography/caption (13px, weight 400)",
+              "color": "color/text/subtle (#8A8A8A)",
+              "items": "만료일 · 용량"
+            }
+          },
+          "action_button": {
+            "_usage": "썸네일 위 오버레이. done/timeout/expired/exceeded 상태 제외.",
+            "position": "썸네일 위 전체 오버레이",
+            "bg": "rgba(0,0,0,0.45)",
+            "icon_size": "20px",
+            "icon_color": "color/text/inverse (#FFFFFF)",
+            "label_font": "typography/caption (13px, weight 400)",
+            "label_color": "color/text/inverse (#FFFFFF)"
+          },
+          "states": {
+            "ready": {
+              "_usage": "다운로드 전",
+              "action": "다운로드 아이콘 + '다운로드' 레이블",
+              "meta_color": "color/text/subtle"
+            },
+            "downloading": {
+              "_usage": "다운로드 중",
+              "action": "중지 아이콘 + '중지' 레이블",
+              "meta_color": "color/text/subtle"
+            },
+            "done": {
+              "_usage": "다운로드 완료, 재생 가능",
+              "action": "썸네일 위 재생 버튼 (play-circle, color/primary/default)",
+              "meta_color": "color/text/subtle"
+            },
+            "failed": {
+              "_usage": "다운로드 실패",
+              "action": "다운로드 아이콘 + '다운로드' 레이블",
+              "meta_color": "color/feedback/error (#FA3E4D)"
+            },
+            "expired": {
+              "_usage": "기간만료. 썸네일·텍스트 dimmed (opacity/40).",
+              "action": "없음",
+              "title_color": "color/text/subtle",
+              "meta_color": "color/feedback/error (#FA3E4D)"
+            },
+            "exceeded": {
+              "_usage": "다운로드 횟수 초과. 썸네일·텍스트 dimmed (opacity/40).",
+              "action": "없음",
+              "title_color": "color/text/subtle",
+              "meta_color": "color/feedback/error (#FA3E4D)"
+            },
+            "timeout": {
+              "_usage": "재생 시간 초과 임박. 재생은 가능.",
+              "action": "썸네일 위 재생 버튼 (play-circle, color/primary/default)",
+              "meta_color": "color/feedback/error (#FA3E4D)"
+            }
+          }
+        }
+      },
+      "_never": [
+        "세로형 List 임의 구현 금지 — 커스텀 사용",
+        "썸네일 radius 임의 변경 금지 — radius/sm(8px) 고정",
+        "아이템 사이 Divider.default 생략 금지",
+        "purchased 레이아웃에서 썸네일 왼쪽 배치 금지 — 반드시 오른쪽"
+      ]
+    },
+    "Skeleton": {
+      "_usage_guide": "List 로딩 상태 전용. 실제 컴포넌트 레이아웃과 동일한 구조로 구현.",
+      "animation": {
+        "type": "shimmer",
+        "direction": "좌→우",
+        "duration": "1500ms",
+        "easing": "linear",
+        "repeat": "infinite"
+      },
+      "colors": {
+        "base": "color/background/muted (#F2F4F7)",
+        "shimmer": "color/background/page (#FFFFFF, opacity/40)"
+      },
+      "radius": {
+        "block": "radius/sm (8px)",
+        "text_line": "radius/sm (8px)"
+      },
+      "variants": {
+        "list_default": {
+          "_usage": "List.default 로딩 상태",
+          "thumbnail": "108x108px / radius/sm",
+          "content": {
+            "badge_line": "60px x 11px",
+            "title_line_1": "100% x 16px",
+            "title_line_2": "70% x 16px",
+            "price_line": "80px x 16px",
+            "meta_line": "120px x 13px"
+          },
+          "gap": "spacing/15 (15px, 썸네일-콘텐츠)"
+        },
+        "list_purchased": {
+          "_usage": "List.purchased 로딩 상태",
+          "layout": "콘텐츠 왼쪽, 썸네일 오른쪽",
+          "thumbnail": "96x96px / radius/sm",
+          "content": {
+            "title_line_1": "100% x 16px",
+            "title_line_2": "60% x 16px",
+            "meta_line": "80px x 13px"
+          },
+          "gap": "spacing/15 (15px, 콘텐츠-썸네일)"
+        }
+      },
+      "_never": [
+        "List 외 컴포넌트에 Skeleton 적용 금지",
+        "실제 컴포넌트와 다른 레이아웃 구조 사용 금지",
+        "shimmer 외 애니메이션 방식 사용 금지",
+        "임의 색상 사용 금지 — base/shimmer 토큰만 사용"
+      ]
+    }
+  },
+  "page_patterns": {
+    "_rule": "새 페이지는 반드시 아래 패턴 중 하나를 기반으로 구성. 새 레이아웃은 디자이너 확인 필요.",
+    "home": [
+      "topbar",
+      "hero_search",
+      "city_tab_grid",
+      "top_tours",
+      "sample_video",
+      "bottom_tab"
+    ],
+    "list": [
+      "topbar",
+      "filter_tabbar",
+      "card_grid_or_list",
+      "load_more",
+      "bottom_tab"
+    ],
+    "detail": [
+      "media_carousel",
+      "breadcrumb",
+      "title_block",
+      "price_block",
+      "divider_thick",
+      "tab_content",
+      "sticky_bottom_cta"
+    ],
+    "mypage": [
+      "topbar",
+      "profile_summary",
+      "divider_thick",
+      "purchased_list",
+      "settings",
+      "bottom_tab"
+    ],
+    "player": [
+      "topbar_player",
+      "media_carousel",
+      "content_block",
+      "action_buttons_ghost",
+      "audio_player",
+      "segmented_control"
+    ]
+  },
+  "rules": {
+    "must": [
+      "color 섹션 정의된 값만 사용",
+      "폰트는 Pretendard Variable만",
+      "typography.scale 정의된 크기·굵기만",
+      "spacing 5px 그리드 값만",
+      "모든 터치 요소 최소 44px",
+      "로딩 상태: Skeleton 컴포넌트",
+      "빈 상태 UI 반드시 구현",
+      "hover·focus 상태 반드시 구현"
+    ],
+    "never": [
+      "정의되지 않은 hex 색상 추가",
+      "Pretendard 외 폰트 사용",
+      "임의 크기(예: 17px, 19px) 사용",
+      "spacing 외 수치(예: 7px, 11px) 사용",
+      "같은 화면에 Button.primary 2개 이상",
+      "BottomSheet를 702px 이상 화면에 사용",
+      "Toast에만 중요 정보 담기"
+    ]
+  }
+}

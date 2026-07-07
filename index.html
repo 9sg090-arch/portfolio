@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UX Designer Portfolio</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface-hover: #1a1a1a;
+  --border: #222;
+  --text: #e8e8e8;
+  --text-secondary: #888;
+  --accent: #22c55e;
+  --accent-dim: rgba(34, 197, 94, 0.10);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* --- NAV --- */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 20px 40px;
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(10,10,10,0.8);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.3s;
+}
+nav.scrolled { border-bottom-color: var(--border); }
+nav .logo { font-size: 18px; font-weight: 700; letter-spacing: -0.5px; }
+nav .nav-links { display: flex; gap: 32px; }
+nav .nav-links a {
+  color: var(--text-secondary); text-decoration: none; font-size: 14px;
+  transition: color 0.2s; font-weight: 500;
+}
+nav .nav-links a:hover { color: var(--text); }
+
+/* --- HERO --- */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 100%;
+  margin: 0; padding: 0;
+}
+
+/* Left: visual */
+.hero-visual {
+  position: sticky; top: 0;
+  height: 100vh;
+  background: #0d0d0d;
+  border-right: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.hero-visual-bg {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle at 60% 40%, rgba(34,197,94,0.06) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-phones {
+  position: relative;
+  display: flex; align-items: flex-end;
+  padding: 60px;
+}
+.hero-phone {
+  position: relative;
+  transition: transform 0.6s cubic-bezier(0.16,1,0.3,1);
+}
+.hero-phone img {
+  display: block;
+  border-radius: 32px;
+  box-shadow: 0 48px 100px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.07);
+}
+.hero-phone.main {
+  width: 190px;
+  z-index: 2;
+}
+.hero-phone.sub {
+  width: 148px;
+  position: absolute;
+  right: -60px;
+  bottom: 40px;
+  z-index: 1;
+  opacity: 0.45;
+  filter: blur(2px);
+}
+.hero-visual:hover .hero-phone.main { transform: translateY(-10px) rotate(-1deg); }
+.hero-visual:hover .hero-phone.sub  { transform: translateY(-5px); }
+
+/* Right: content */
+.hero-right {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 120px 72px 80px;
+  min-height: 100vh;
+}
+.hero-meta {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 56px;
+}
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px;
+  background: var(--accent-dim);
+  color: var(--accent);
+  border-radius: 100px;
+  font-size: 13px; font-weight: 600;
+}
+.hero-tag .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.hero-company { font-size: 13px; color: var(--text-secondary); }
+
+/* 슬로건 타이포 */
+.hero-statement {
+  font-size: clamp(22px, 2.4vw, 36px);
+  font-weight: 700;
+  line-height: 1.65;
+  letter-spacing: -0.3px;
+  max-width: 600px;
+}
+.hero-statement .dim { color: rgba(255,255,255,0.28); font-weight: 400; }
+
+/* 클릭 가능한 키워드 */
+.hero-keyword {
+  display: inline;
+  color: var(--text);
+  font-weight: 800;
+  cursor: pointer;
+  border-bottom: none;
+  padding-bottom: 0;
+  transition: color 0.2s, border-color 0.2s;
+  position: relative;
+}
+.hero-keyword:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.hero-keyword .kw-chip {
+  display: inline-flex; align-items: center;
+  font-size: 12px; font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border-radius: 100px;
+  padding: 1px 9px;
+  margin-left: 5px;
+  vertical-align: middle;
+  position: relative; top: -1px;
+}
+
+.kw-preview {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%; transform: translateX(-50%) translateY(6px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-size: 12px; font-weight: 500; color: var(--text-secondary);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 10;
+}
+.hero-keyword:hover .kw-preview { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.hero-scroll {
+  margin-top: 72px;
+  display: flex; align-items: center; gap: 12px;
+  font-size: 12px; color: var(--text-secondary);
+  letter-spacing: 2px; text-transform: uppercase;
+}
+.hero-more-btn {
+  margin-top: 56px;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  color: var(--text-secondary);
+  font-size: 14px; font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  width: fit-content;
+}
+.hero-more-btn:hover {
+  background: var(--surface-hover);
+  border-color: #333;
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; min-height: auto; }
+  .hero-visual {
+    position: relative; height: auto; overflow: visible; padding: 40px 0;
+    border-right: none; border-bottom: 1px solid var(--border);
+  }
+  .hero-phone.main { width: 140px; }
+  .hero-phone.sub { width: 110px; right: -60px; }
+  .hero-right { padding: 48px 24px 64px; min-height: auto; }
+  .hero-statement { font-size: 22px; }
+}
+
+/* --- MOTION GRAPHIC PLAYER --- */
+.mg-phone {
+  width: 280px;
+  background: #111;
+  border-radius: 44px;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 48px 100px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05), inset 0 0 0 1px rgba(255,255,255,0.03);
+  overflow: hidden;
+  padding: 16px 0 0;
+  position: relative;
+  z-index: 2;
+}
+.mg-statusbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 24px 12px;
+  font-size: 12px; font-weight: 600; color: white;
+}
+.mg-statusbar-icons { display: flex; align-items: center; gap: 6px; }
+
+/* artwork */
+.mg-artwork-wrap {
+  position: relative;
+  margin: 0 20px 14px;
+}
+.mg-artwork {
+  height: 170px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+  position: relative;
+}
+.mg-artwork-inner {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 40%, rgba(34,197,94,0.25) 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 65%, rgba(99,102,241,0.2) 0%, transparent 50%);
+  animation: artworkShimmer 6s ease-in-out infinite alternate;
+}
+@keyframes artworkShimmer {
+  0%   { opacity: 0.7; transform: scale(1); }
+  100% { opacity: 1;   transform: scale(1.05); }
+}
+.mg-img-counter {
+  position: absolute; top: 10px; right: 10px;
+  font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.8);
+  background: rgba(0,0,0,0.45);
+  border-radius: 100px; padding: 2px 8px;
+  backdrop-filter: blur(4px);
+}
+
+/* track info */
+.mg-track-info { padding: 0 20px 10px; }
+.mg-location {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; color: rgba(255,255,255,0.4);
+  margin-bottom: 6px;
+}
+.mg-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.mg-title {
+  font-size: 13px; font-weight: 700; color: white;
+  line-height: 1.4; flex: 1;
+}
+.mg-like { flex-shrink: 0; padding-top: 2px; cursor: pointer; }
+.mg-like svg { display: block; }
+.mg-like.active #heartPath { fill: #f87171; stroke: #f87171; }
+
+/* quick actions */
+.mg-actions {
+  display: flex; justify-content: space-between;
+  padding: 8px 20px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.mg-action-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 9px; color: rgba(255,255,255,0.45); font-weight: 600;
+}
+.mg-action-active { color: var(--accent) !important; }
+.mg-action-active span { color: var(--accent); }
+
+/* progress */
+.mg-progress-area { padding: 14px 20px 4px; }
+.mg-progress-bar {
+  height: 3px; background: rgba(255,255,255,0.12);
+  border-radius: 2px; position: relative; cursor: pointer;
+}
+.mg-progress-fill {
+  height: 100%; background: white; border-radius: 2px;
+  width: 0%; transition: width 0.5s linear;
+}
+.mg-progress-thumb {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 12px; height: 12px; border-radius: 50%;
+  background: white;
+  left: 0%; transition: left 0.5s linear;
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.15);
+}
+.mg-time {
+  display: flex; justify-content: space-between;
+  font-size: 10px; color: rgba(255,255,255,0.35);
+  font-weight: 500; margin-top: 6px;
+}
+
+/* controls */
+.mg-controls {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 20px 14px;
+}
+.mg-ctrl-btn {
+  background: none; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0;
+}
+.mg-ctrl-play {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: white;
+  box-shadow: 0 4px 20px rgba(255,255,255,0.2);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.mg-ctrl-play:hover { transform: scale(1.06); box-shadow: 0 6px 28px rgba(255,255,255,0.3); }
+.mg-ctrl-play svg { margin: auto; }
+
+/* bottom tabs */
+.mg-bottom-tabs {
+  display: grid; grid-template-columns: 1fr 1fr;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  margin-top: 4px;
+}
+.mg-tab {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 14px 0;
+  background: none; border: none; cursor: pointer;
+  font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.35);
+}
+.mg-tab-active { color: white; background: rgba(255,255,255,0.05); }
+
+/* waveform bars (floating) */
+.mg-waveform {
+  position: absolute; bottom: 12px; left: 12px;
+  display: flex; align-items: center; gap: 3px;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.mg-waveform.visible { opacity: 1; }
+.mg-waveform .bar {
+  width: 3px; border-radius: 2px;
+  background: var(--accent);
+  animation: wave 0.9s ease-in-out infinite alternate;
+}
+.mg-waveform .bar:nth-child(1)  { height: 8px;  animation-delay: 0s;    }
+.mg-waveform .bar:nth-child(2)  { height: 18px; animation-delay: 0.1s;  }
+.mg-waveform .bar:nth-child(3)  { height: 28px; animation-delay: 0.05s; }
+.mg-waveform .bar:nth-child(4)  { height: 22px; animation-delay: 0.15s; }
+.mg-waveform .bar:nth-child(5)  { height: 32px; animation-delay: 0s;    }
+.mg-waveform .bar:nth-child(6)  { height: 24px; animation-delay: 0.2s;  }
+.mg-waveform .bar:nth-child(7)  { height: 30px; animation-delay: 0.08s; }
+.mg-waveform .bar:nth-child(8)  { height: 18px; animation-delay: 0.12s; }
+.mg-waveform .bar:nth-child(9)  { height: 12px; animation-delay: 0.18s; }
+.mg-waveform .bar:nth-child(10) { height: 8px;  animation-delay: 0.06s; }
+@keyframes wave {
+  from { transform: scaleY(0.35); }
+  to   { transform: scaleY(1); }
+}
+
+@media (max-width: 900px) {
+  .mg-phone { width: 220px; border-radius: 34px; }
+  .mg-artwork { height: 120px; }
+  .mg-ctrl-play { width: 42px; height: 42px; }
+}
+
+/* --- KEYWORD HOVER OVERLAYS --- */
+.kw-overlay {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.4s cubic-bezier(0.16,1,0.3,1);
+  z-index: 3;
+  background: #0d0d0d;
+}
+.kw-overlay.active { opacity: 1; }
+
+.kw-overlay-phone img {
+  width: 200px;
+  border-radius: 28px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.07);
+  transform: translateY(0);
+  transition: transform 0.5s cubic-bezier(0.16,1,0.3,1);
+}
+.kw-overlay.active .kw-overlay-phone img { transform: translateY(-6px); }
+
+.kw-overlay-docs {
+  display: flex; flex-direction: column; gap: 12px; width: 240px;
+}
+.kw-doc-card {
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  padding: 18px;
+  transform: translateY(10px);
+  transition: transform 0.5s cubic-bezier(0.16,1,0.3,1);
+}
+.kw-overlay.active .kw-doc-card { transform: translateY(0); }
+.kw-overlay.active .kw-doc-card:nth-child(2) { transition-delay: 0.06s; }
+
+/* --- SECTION COMMON --- */
+section { padding: 120px 40px; max-width: 1200px; margin: 0 auto; }
+.section-label {
+  font-size: 12px; text-transform: uppercase; letter-spacing: 3px;
+  color: var(--accent); font-weight: 700; margin-bottom: 16px;
+}
+.section-title {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 800; letter-spacing: -1px; margin-bottom: 60px;
+  line-height: 1.3;
+}
+
+/* --- PROJECT CARDS --- */
+.project-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 40px;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), border-color 0.3s;
+}
+.project-card:hover {
+  transform: translateY(-4px);
+  border-color: #333;
+}
+.project-card-inner {
+  padding: 48px;
+  position: relative;
+  min-height: 224px;
+}
+.project-card .number {
+  font-size: 13px; color: var(--accent); font-weight: 700;
+  margin-bottom: 12px; letter-spacing: 1px;
+}
+.project-card h3 {
+  font-size: 28px; font-weight: 700; letter-spacing: -0.5px;
+  margin-bottom: 16px; line-height: 1.4;
+  max-width: calc(100% - 190px);
+}
+.project-keywords {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  margin-bottom: 24px;
+}
+.project-keywords .metric {
+  font-size: 16px; font-weight: 800; color: var(--accent);
+  letter-spacing: -0.2px;
+}
+.project-keywords .tags {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.project-keywords .tags span {
+  font-size: 13px; color: var(--text-secondary); font-weight: 600;
+}
+.project-keywords .tags span:not(:first-child)::before {
+  content: '·';
+  margin-right: 8px;
+  color: var(--border);
+}
+.project-keywords .metric + .tags span:first-child::before {
+  content: '·';
+  margin-right: 8px;
+  color: var(--border);
+}
+.project-card .desc {
+  font-size: 15px; color: var(--text-secondary); line-height: 1.7;
+  margin-bottom: 28px;
+  max-width: calc(100% - 220px);
+}
+.project-sticker {
+  position: absolute;
+  right: 52px;
+  top: 50%;
+  transform: translateY(-50%) rotate(8deg);
+  width: 116px;
+  height: 116px;
+  display: grid;
+  place-items: center;
+  border-radius: 28px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 22px 44px rgba(0,0,0,0.28);
+  font-size: 58px;
+  line-height: 1;
+  user-select: none;
+  transition: transform 0.35s cubic-bezier(0.16,1,0.3,1), background 0.25s, border-color 0.25s;
+}
+.project-sticker.download { transform: translateY(-50%) rotate(-7deg); }
+.project-sticker.player { transform: translateY(-50%) rotate(6deg); }
+.project-sticker.ai { transform: translateY(-50%) rotate(-4deg); }
+.project-card:hover .project-sticker {
+  transform: translateY(-54%) rotate(0deg) scale(1.03);
+  background: rgba(34,197,94,0.08);
+  border-color: rgba(34,197,94,0.20);
+}
+.key-points {
+  display: flex; flex-direction: column; gap: 16px;
+  margin-bottom: 32px;
+}
+.key-point {
+  display: flex; gap: 16px; align-items: baseline;
+}
+.key-label {
+  flex-shrink: 0;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+  color: var(--accent);
+  padding: 4px 10px;
+  background: var(--accent-dim);
+  border-radius: 6px;
+  min-width: 72px; text-align: center;
+}
+.key-value {
+  font-size: 15px; color: var(--text-secondary); line-height: 1.7;
+}
+.project-card .arrow-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin-top: 16px;
+  padding: 10px 20px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(34,197,94,0.35);
+  border-radius: 100px;
+  font-size: 13px; font-weight: 700; color: var(--accent);
+  transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
+}
+.project-card:hover .arrow-hint {
+  background: var(--accent);
+  color: #06210f;
+  transform: translateX(4px);
+  box-shadow: 0 8px 20px rgba(34,197,94,0.35);
+}
+
+.experience-more {
+  margin-top: 72px;
+  padding-top: 48px;
+  border-top: 1px solid var(--border);
+}
+.experience-more-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.experience-more h3 {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  line-height: 1.3;
+}
+.experience-more p {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+  max-width: 520px;
+}
+.experience-carousel {
+  position: relative;
+}
+.experience-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px 14px;
+}
+.experience-item {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.3s cubic-bezier(0.16,1,0.3,1), border-color 0.3s, box-shadow 0.3s;
+}
+.experience-item:hover {
+  transform: translateY(-4px);
+  border-color: #333;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+}
+.experience-item .experience-thumb {
+  position: absolute; inset: 0;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 56px;
+  background:
+    radial-gradient(circle at 30% 22%, rgba(34,197,94,0.28), transparent 55%),
+    linear-gradient(160deg, #1b201c 0%, #101010 65%);
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+.experience-item:hover .experience-thumb.has-photo { transform: scale(1.06); }
+.experience-item .experience-icon {
+  width: 72px; height: 72px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(34,197,94,0.3);
+  border-radius: 20px;
+  transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+}
+.experience-item:hover .experience-icon { transform: scale(1.08); }
+.experience-item .experience-overlay {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  padding: 170px 20px 20px;
+  background: linear-gradient(to top, rgba(8,8,8,1) 0%, rgba(8,8,8,0.94) 30%, rgba(8,8,8,0.75) 55%, rgba(8,8,8,0) 100%);
+}
+.experience-item h4 {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #fff;
+  margin-bottom: 6px;
+}
+.experience-item .eyebrow {
+  display: block;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.experience-item .summary {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.6;
+  margin-bottom: 16px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.experience-item .external {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 20px;
+  background: #fff;
+  color: #0a0a0a;
+  font-size: 13px;
+  font-weight: 800;
+  border-radius: 100px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+  transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), background 0.25s, color 0.25s, box-shadow 0.25s;
+}
+.experience-item:hover .external {
+  background: var(--accent);
+  color: #06210f;
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(34,197,94,0.45);
+}
+/* --- MODAL (Case Study) --- */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px);
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.4s, visibility 0.4s;
+}
+.modal-overlay.active { opacity: 1; visibility: visible; }
+
+.modal {
+  position: fixed; z-index: 201;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0.95);
+  width: min(800px, calc(100vw - 48px));
+  height: min(90vh, 100vh - 48px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-y: auto;
+  opacity: 0;
+  transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.4s;
+  pointer-events: none;
+}
+.modal.active {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-close {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 20px 40px;
+  background: rgba(20,20,20,0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.modal-close button {
+  background: rgba(255,255,255,0.08);
+  border: none; color: var(--text);
+  width: 36px; height: 36px;
+  border-radius: 50%; cursor: pointer;
+  font-size: 18px; display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+.modal-close button:hover { background: rgba(255,255,255,0.15); }
+.modal-close .project-num { font-size: 13px; color: var(--text-secondary); font-weight: 600; }
+
+.modal-content { padding: 48px 40px 80px; }
+.modal-content h2 {
+  font-size: 32px; font-weight: 800; letter-spacing: -1px;
+  margin-bottom: 8px; line-height: 1.3;
+}
+.modal-content .subtitle {
+  font-size: 15px; color: var(--text-secondary); margin-bottom: 40px;
+}
+.modal-content .meta-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px; margin-bottom: 48px;
+}
+.modal-content .meta-item {
+  padding: 16px;
+  background: rgba(255,255,255,0.03);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+.modal-content .meta-item .label {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 2px;
+  color: var(--text-secondary); margin-bottom: 6px; font-weight: 600;
+}
+.modal-content .meta-item .value { font-size: 14px; font-weight: 600; }
+
+.modal-section { margin-bottom: 48px; }
+.modal-section h3 {
+  font-size: 18px; font-weight: 700; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.modal-section h3 .icon {
+  width: 28px; height: 28px;
+  background: var(--accent-dim);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.modal-section p {
+  font-size: 15px; color: var(--text-secondary); line-height: 1.8;
+}
+.modal-section ul {
+  list-style: none; padding: 0;
+}
+.modal-section ul li {
+  font-size: 15px; color: var(--text-secondary); line-height: 1.8;
+  padding-left: 20px; position: relative;
+}
+.modal-section ul li::before {
+  content: ''; position: absolute; left: 0; top: 12px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Before/After comparison */
+.compare-block {
+  margin: 24px 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+.compare-block .compare-item { text-align: center; }
+.compare-block .compare-label {
+  font-size: 12px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  border-radius: 100px;
+  display: inline-block;
+}
+.compare-block .compare-label.before { background: rgba(255,255,255,0.06); color: var(--text-secondary); }
+.compare-block .compare-label.after { background: var(--accent-dim); color: var(--accent); }
+.compare-block img {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+.modal-section .single-img {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  margin-top: 16px;
+}
+
+/* Annotated screenshot with problem pins */
+.annotated-shot {
+  position: relative;
+  max-width: 320px;
+  margin: 0 auto 24px;
+}
+.annotated-shot .single-img {
+  margin-top: 0;
+  display: block;
+}
+.shot-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #06210f;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid #06210f;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+  z-index: 2;
+}
+.shot-pin::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(34,197,94,0.55);
+  animation: shotPinPulse 2s ease-out infinite;
+}
+@keyframes shotPinPulse {
+  0%   { transform: scale(0.75); opacity: 0.9; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+.shot-pin-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #06210f;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Screenshot + detail 2-column analysis layout */
+.analysis-2col {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+}
+.analysis-2col .annotated-shot {
+  flex-shrink: 0;
+  width: 280px;
+  margin: 0;
+}
+.analysis-detail {
+  flex: 1;
+  min-width: 0;
+}
+.analysis-detail h4:first-child {
+  margin-top: 0 !important;
+}
+
+/* External tool link button */
+.tool-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 10px 18px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(34,197,94,0.3);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+.tool-link-btn:hover {
+  background: rgba(34,197,94,0.22);
+}
+@media (max-width: 768px) {
+  .analysis-2col {
+    flex-direction: column;
+  }
+  .analysis-2col .annotated-shot {
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+}
+
+/* Document structure diagram */
+.doc-diagram {
+  margin: 20px 0;
+}
+.doc-diagram-root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 8px 18px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(34,197,94,0.3);
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent);
+}
+.doc-diagram-connector {
+  width: 1px;
+  height: 20px;
+  margin: 0 auto;
+  background: var(--border);
+}
+.doc-file-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.doc-file-card {
+  padding: 14px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.025);
+  text-align: center;
+}
+.doc-file-card.accent {
+  background: var(--accent-dim);
+  border-color: rgba(34,197,94,0.3);
+}
+.doc-file-type {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  background: rgba(255,255,255,0.06);
+  border-radius: 100px;
+  padding: 2px 8px;
+  margin-bottom: 8px;
+}
+.doc-file-card.accent .doc-file-type {
+  color: var(--accent);
+  background: rgba(34,197,94,0.14);
+}
+.doc-file-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text);
+  word-break: break-all;
+  margin-bottom: 6px;
+}
+.doc-file-desc {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.doc-group-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.doc-group {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.02);
+}
+.doc-group-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+.doc-group-files {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  font-family: monospace;
+}
+@media (max-width: 900px) {
+  .doc-file-grid { grid-template-columns: repeat(2, 1fr); }
+  .doc-group-grid { grid-template-columns: 1fr; }
+}
+.shot-pin-tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 1;
+  z-index: 5;
+}
+.shot-pin-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border: 6px solid transparent;
+  border-top-color: var(--surface);
+}
+
+/* Player visual case board */
+.player-visual-board {
+  margin: 24px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.player-visual-card {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.025);
+}
+.player-visual-card.after {
+  background: var(--accent-dim);
+  border-color: rgba(34,197,94,0.24);
+}
+.player-visual-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.player-visual-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.player-visual-label.before {
+  background: rgba(255,255,255,0.06);
+  color: var(--text-secondary);
+}
+.player-visual-label.after {
+  background: var(--accent);
+  color: #06130a;
+}
+.player-visual-title {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 800;
+}
+.player-visual-img {
+  display: block;
+  width: min(100%, 300px);
+  margin: 0 auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+.player-screen-gallery {
+  margin: 24px 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+.player-screen-card {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.025);
+}
+.player-screen-card.after {
+  background: var(--accent-dim);
+  border-color: rgba(34,197,94,0.24);
+}
+.player-screen-card img {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.08);
+  display: block;
+}
+.player-screen-caption {
+  margin-top: 10px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.player-screen-card.after .player-screen-caption {
+  color: rgba(232,232,232,0.82);
+}
+.player-visual-points {
+  margin-top: 16px;
+  display: grid;
+  gap: 8px;
+}
+.player-visual-point {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.05);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.player-visual-card.after .player-visual-point {
+  background: rgba(10,10,10,0.32);
+  color: rgba(232,232,232,0.78);
+}
+
+/* Download case flow comparison */
+.download-flow-compare {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 24px 0;
+}
+.download-flow-card {
+  padding: 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.025);
+}
+.download-flow-card.before {
+  background: rgba(255,255,255,0.018);
+}
+.download-flow-card.after {
+  background: var(--accent-dim);
+  border-color: rgba(34,197,94,0.24);
+}
+.download-flow-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text);
+}
+.download-flow-title span {
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+.download-flow-card.after .download-flow-title span {
+  color: var(--accent);
+}
+.download-flow-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.download-flow-step {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.055);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  flex: 1 1 120px;
+}
+.download-flow-card.after .download-flow-step {
+  background: rgba(10,10,10,0.36);
+}
+.download-flow-arrow {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 700;
+}
+.download-flow-card.after .download-flow-arrow {
+  color: var(--accent);
+}
+.download-flow-note {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+.download-flow-card.after .download-flow-note {
+  color: rgba(232,232,232,0.72);
+}
+
+/* Download case mini mockups */
+.download-state-grid {
+  margin: 24px 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.download-state-card {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+}
+.download-state-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  margin-bottom: 12px;
+  border-radius: 100px;
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+.download-mini-note {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.download-state-shot {
+  width: 100%;
+  display: block;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+/* --- CS CHART --- */
+.cs-chart-wrap {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 24px;
+  margin-bottom: 8px;
+}
+.cs-chart-title {
+  font-size: 13px; font-weight: 700; color: var(--text-secondary);
+  text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 24px;
+}
+.cs-chart-bars {
+  display: flex; flex-direction: column; gap: 14px;
+}
+.cs-bar-group {
+  display: flex; align-items: center; gap: 14px;
+}
+.cs-bar-label {
+  font-size: 12px; color: var(--text-secondary);
+  min-width: 80px; font-weight: 500;
+}
+.cs-bar-track {
+  flex: 1; height: 10px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 6px; overflow: hidden;
+}
+.cs-bar {
+  height: 100%; border-radius: 6px; width: 0%;
+  transition: width 0.9s cubic-bezier(0.16,1,0.3,1);
+}
+.cs-bar-before { background: rgba(255,255,255,0.2); }
+.cs-bar-mid    { background: rgba(255,255,255,0.12); }
+.cs-bar-after  { background: var(--accent); }
+.cs-bar-val {
+  font-size: 13px; font-weight: 700; color: var(--text-secondary);
+  min-width: 44px; text-align: right;
+}
+.cs-bar-val-accent { color: var(--accent); }
+.cs-chart-legend {
+  display: flex; align-items: center; gap: 16px;
+  margin-top: 20px;
+  font-size: 12px; color: var(--text-secondary);
+}
+.cs-legend-dot {
+  width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+}
+.cs-before { background: rgba(255,255,255,0.2); }
+.cs-after  { background: var(--accent); }
+.cs-chart-note {
+  font-size: 12px; color: var(--text-secondary);
+  margin-top: 16px; padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+/* --- SUMMARY CARD --- */
+.summary-card {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+  background: var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-bottom: 48px;
+}
+.summary-card .summary-item {
+  padding: 24px;
+  background: var(--surface);
+}
+.summary-card .summary-label {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 2px;
+  font-weight: 700; margin-bottom: 10px;
+}
+.summary-card .summary-label.problem { color: #f87171; }
+.summary-card .summary-label.cause { color: #fbbf24; }
+.summary-card .summary-label.goal { color: var(--accent); }
+.summary-card .summary-value {
+  font-size: 15px; line-height: 1.7; color: var(--text);
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .summary-card { grid-template-columns: 1fr; }
+}
+
+.result-highlight {
+  padding: 24px;
+  background: var(--accent-dim);
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--accent);
+  margin-top: 16px;
+}
+.result-highlight .big-number {
+  font-size: 36px; font-weight: 800; color: var(--accent);
+  margin-bottom: 4px;
+}
+.result-highlight p { font-size: 14px; color: var(--text-secondary); }
+
+/* --- ABOUT --- */
+.about-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+}
+.about-card {
+  padding: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.3s;
+}
+.about-card:hover { border-color: #333; }
+.about-card .icon-wrap {
+  width: 44px; height: 44px;
+  background: var(--accent-dim);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; margin-bottom: 16px;
+}
+.about-card h4 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.about-card p { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
+
+/* --- CONTACT --- */
+.contact-section { text-align: center; padding-bottom: 160px; }
+.contact-section .email-link {
+  display: inline-block;
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  padding: 16px 0;
+  border-bottom: 3px solid var(--accent);
+  transition: color 0.2s;
+}
+.contact-section .email-link:hover { color: var(--accent); }
+
+/* --- FOOTER --- */
+footer {
+  padding: 32px 40px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 13px; color: var(--text-secondary);
+}
+
+/* --- ANIMATIONS --- */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1),
+              transform 0.8s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* --- RESPONSIVE --- */
+@media (max-width: 768px) {
+  nav { padding: 16px 20px; }
+  nav .nav-links { gap: 20px; }
+  nav .nav-links a { font-size: 13px; }
+  .hero, section { padding-left: 20px; padding-right: 20px; }
+  .project-card-inner { padding: 28px 24px; }
+  .project-card h3 {
+    font-size: 22px;
+    max-width: calc(100% - 68px);
+  }
+  .project-card .desc { max-width: none; }
+  .project-sticker {
+    right: 22px;
+    top: 28px;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    font-size: 28px;
+    opacity: 0.5;
+  }
+  .key-point { flex-direction: column; gap: 6px; }
+  .key-label { width: fit-content; }
+  .experience-more-head { display: block; }
+  .experience-more p { margin-top: 8px; }
+  .experience-list { grid-template-columns: 1fr; }
+  .modal { width: 100vw; }
+  .modal-content { padding: 32px 20px 60px; }
+  .modal-content h2 { font-size: 24px; }
+  .modal-content .meta-grid { grid-template-columns: 1fr 1fr; }
+  .compare-block { grid-template-columns: 1fr; }
+  .player-visual-board { grid-template-columns: 1fr; }
+  .player-screen-gallery { grid-template-columns: repeat(2, 1fr); }
+  .download-state-grid { grid-template-columns: 1fr; }
+  .about-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Portfolio</div>
+  <div class="nav-links">
+    <a href="#projects">Projects</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+
+  <!-- Left: Visual (animated player) -->
+  <div class="hero-visual">
+    <div class="hero-visual-bg"></div>
+
+    <!-- keyword hover overlays -->
+    <div class="kw-overlay" id="kw-download">
+      <div class="kw-overlay-phone">
+        <img src="img/나의콘텐츠_to-be_나의 콘텐츠.png" alt="다운로드 개선">
+      </div>
+    </div>
+    <div class="kw-overlay" id="kw-player">
+      <div class="kw-overlay-phone">
+        <img src="assets/player_to_be.png" alt="플레이어 개선">
+      </div>
+    </div>
+    <div class="kw-overlay" id="kw-ai">
+      <div class="kw-overlay-docs">
+        <div class="kw-doc-card">
+          <div style="font-size:11px;color:var(--accent);margin-bottom:10px;font-weight:700;font-family:monospace;">tourlive_dg_guide.md</div>
+          <div style="font-size:12px;color:#666;line-height:1.9;font-family:monospace;">
+            <span style="color:#444"># </span><span style="color:#bbb">Brand Context</span><br>
+            <span style="color:#444"># </span><span style="color:#bbb">Component Rules</span><br>
+            <span style="color:#444"># </span><span style="color:#bbb">Design Tokens</span><br>
+            <span style="color:#444"># </span><span style="color:#bbb">UX Writing</span>
+          </div>
+        </div>
+        <div class="kw-doc-card">
+          <div style="font-size:11px;color:#fbbf24;margin-bottom:8px;font-weight:700;font-family:monospace;">button.md</div>
+          <div style="font-size:11px;color:#666;line-height:1.8;font-family:monospace;">
+            variant: CTA | Secondary<br>
+            <span style="color:#f87171">✕ </span><span style="color:#555">절대 하지 말 것</span><br>
+            <span style="color:var(--accent)">✓ </span><span style="color:#555">셀프 체크</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mg-phone">
+      <!-- status bar -->
+      <div class="mg-statusbar">
+        <span>9:41</span>
+        <div class="mg-statusbar-icons">
+          <svg width="16" height="10" viewBox="0 0 16 10" fill="none"><rect x="0" y="4" width="3" height="6" rx="1" fill="rgba(255,255,255,0.9)"/><rect x="4.5" y="2.5" width="3" height="7.5" rx="1" fill="rgba(255,255,255,0.9)"/><rect x="9" y="0.5" width="3" height="9.5" rx="1" fill="rgba(255,255,255,0.9)"/><rect x="13.5" y="0" width="2.5" height="10" rx="1" fill="rgba(255,255,255,0.35)"/></svg>
+          <svg width="15" height="11" viewBox="0 0 15 11" fill="none"><path d="M7.5 2.5C9.8 2.5 11.9 3.5 13.3 5.1L14.5 3.8C12.7 1.8 10.2 0.5 7.5 0.5C4.8 0.5 2.3 1.8 0.5 3.8L1.7 5.1C3.1 3.5 5.2 2.5 7.5 2.5Z" fill="rgba(255,255,255,0.9)"/><path d="M7.5 5.5C9 5.5 10.4 6.1 11.4 7.2L12.6 5.9C11.2 4.5 9.4 3.5 7.5 3.5C5.6 3.5 3.8 4.5 2.4 5.9L3.6 7.2C4.6 6.1 6 5.5 7.5 5.5Z" fill="rgba(255,255,255,0.9)"/><circle cx="7.5" cy="9.5" r="1.5" fill="rgba(255,255,255,0.9)"/></svg>
+          <div style="width:24px;height:11px;border:1.5px solid rgba(255,255,255,0.5);border-radius:3px;position:relative;"><div style="position:absolute;left:2px;top:2px;bottom:2px;width:16px;background:white;border-radius:1.5px;"></div><div style="position:absolute;right:-4px;top:3px;width:2px;height:5px;background:rgba(255,255,255,0.4);border-radius:1px;"></div></div>
+        </div>
+      </div>
+
+      <!-- album / track area -->
+      <div class="mg-artwork-wrap">
+        <div class="mg-artwork" id="mgArtwork">
+          <div class="mg-artwork-inner"></div>
+        </div>
+        <div class="mg-img-counter">1 / 5</div>
+        <!-- waveform -->
+        <div class="mg-waveform" id="mgWaveform">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+      </div>
+
+      <!-- track info -->
+      <div class="mg-track-info">
+        <div class="mg-location">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="5" r="2" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/><path d="M6 1C3.8 1 2 2.8 2 5C2 7.5 6 11 6 11C6 11 10 7.5 10 5C10 2.8 8.2 1 6 1Z" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/></svg>
+          <span>Room 51 · 레오나르도 다빈치</span>
+        </div>
+        <div class="mg-title-row">
+          <div class="mg-title" id="mgTitle">성 안나와 성녀 요한과 함께하는 성모자</div>
+          <div class="mg-like" id="mgLike">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path id="heartPath" d="M12 21C12 21 3 14 3 8.5C3 5.4 5.4 3 8.5 3C10.1 3 11.5 3.7 12 4.5C12.5 3.7 13.9 3 15.5 3C18.6 3 21 5.4 21 8.5C21 14 12 21 12 21Z" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- quick actions -->
+      <div class="mg-actions">
+        <div class="mg-action-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/></svg><span>댓글 0</span></div>
+        <div class="mg-action-btn mg-action-active"><span>1.0x</span></div>
+        <div class="mg-action-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h12" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-linecap="round"/></svg><span>스크립트</span></div>
+        <div class="mg-action-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" stroke-linecap="round"/></svg><span>위치보기</span></div>
+      </div>
+
+      <!-- progress -->
+      <div class="mg-progress-area">
+        <div class="mg-progress-bar">
+          <div class="mg-progress-fill" id="mgProgress"></div>
+          <div class="mg-progress-thumb" id="mgThumb"></div>
+        </div>
+        <div class="mg-time"><span id="mgCurrent">2:00</span><span id="mgTotal">3:12</span></div>
+      </div>
+
+      <!-- controls -->
+      <div class="mg-controls">
+        <button class="mg-ctrl-btn mg-ctrl-sm">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 8V4l-5 5 5 5V10c3.3 0 5.5 2.1 5.5 5.5A5.5 5.5 0 0 1 12 21" stroke="rgba(255,255,255,0.7)" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+        <button class="mg-ctrl-btn mg-ctrl-sm">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><polygon points="19,20 9,12 19,4" fill="rgba(255,255,255,0.7)"/><rect x="5" y="4" width="3" height="16" rx="1.5" fill="rgba(255,255,255,0.7)"/></svg>
+        </button>
+        <button class="mg-ctrl-btn mg-ctrl-play" id="mgPlayBtn">
+          <svg id="mgPlayIcon" width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="6" y="4" width="4" height="16" rx="2" fill="#0a0a0a"/><rect x="14" y="4" width="4" height="16" rx="2" fill="#0a0a0a"/></svg>
+        </button>
+        <button class="mg-ctrl-btn mg-ctrl-sm">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><polygon points="5,4 15,12 5,20" fill="rgba(255,255,255,0.7)"/><rect x="16" y="4" width="3" height="16" rx="1.5" fill="rgba(255,255,255,0.7)"/></svg>
+        </button>
+        <button class="mg-ctrl-btn mg-ctrl-sm">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 16V20l5-5-5-5v4c-3.3 0-5.5-2.1-5.5-5.5A5.5 5.5 0 0 1 12 3" stroke="rgba(255,255,255,0.7)" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <!-- bottom nav tabs -->
+      <div class="mg-bottom-tabs">
+        <button class="mg-tab mg-tab-active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 10h16M4 14h10" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>목차보기</span>
+        </button>
+        <button class="mg-tab">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="rgba(255,255,255,0.5)" stroke-width="1.5"/><path d="M3 12h2M19 12h2M12 3v2M12 19v2" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>지도보기</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Content -->
+  <div class="hero-right">
+    <div class="hero-meta">
+      <div class="hero-tag"><span class="dot"></span> UX Designer</div>
+      <span class="hero-company">투어라이브</span>
+    </div>
+
+    <p class="hero-statement">
+      <span class="dim">투어라이브에서<br>다음 행동이 끊어지는 지점을 발견하여<br></span><span class="hero-keyword" onclick="openModal('download')" onmouseenter="showOverlay('download')" onmouseleave="hideOverlay()">문의를 줄이고<span class="kw-chip">약 45% 감소</span><span class="kw-preview">다운로드 경험 개선 →</span></span><span class="dim">,<br>다양한 콘텐츠 타입을 </span><span class="hero-keyword" onclick="openModal('player')" onmouseenter="showOverlay('player')" onmouseleave="hideOverlay()">일관된 경험<span class="kw-chip">구조 재정의</span><span class="kw-preview">플레이어 UI 개선 →</span></span><span class="dim">으로 제공하기 위해 플레이어를 개선했으며,<br></span><span class="dim">1인 디자이너 환경에서도 </span><span class="hero-keyword" onclick="openModal('ai')" onmouseenter="showOverlay('ai')" onmouseleave="hideOverlay()">누구나 시안을 만들 수 있는 시스템<span class="kw-chip">AI 활용 문서화</span><span class="kw-preview">AI 디자인 문서화 →</span></span><span class="dim">을 구축했습니다.</span>
+    </p>
+
+    <button class="hero-more-btn" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">
+      프로젝트 더보기
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12l7 7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+</div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label reveal">Selected Work</div>
+  <h2 class="section-title reveal">프로젝트</h2>
+
+  <!-- Project 1: Download -->
+  <div class="project-card reveal" onclick="openModal('download')">
+    <div class="project-card-inner">
+      <div class="number">01</div>
+      <h3>다운로드 문의를 45% 줄인 구매 후 사용 흐름 개선</h3>
+      <p class="desc">구매 후 다운로드가 필요한 구조를 사용자가 놓치지 않도록 안내 흐름과 상태 표현을 정리했습니다.</p>
+      <div class="arrow-hint">자세히 보기 &rarr;</div>
+      <div class="project-sticker download" aria-hidden="true">⬇️</div>
+    </div>
+  </div>
+
+  <!-- Project 2: Player -->
+  <div class="project-card reveal" onclick="openModal('player')">
+    <div class="project-card-inner">
+      <div class="number">02</div>
+      <h3>비디오 중심 플레이어를 트랙 중심 구조로 재정의</h3>
+      <p class="desc">오디오와 비디오를 같은 기준으로 탐색할 수 있도록 현재 재생 중인 트랙 중심으로 화면을 재구성했습니다.</p>
+      <div class="arrow-hint">자세히 보기 &rarr;</div>
+      <div class="project-sticker player" aria-hidden="true">▶️</div>
+    </div>
+  </div>
+
+  <!-- Project 3: AI Design Docs -->
+  <div class="project-card reveal" onclick="openModal('ai')">
+    <div class="project-card-inner">
+      <div class="number">03</div>
+      <h3>AI가 일관된 시안을 만들도록 디자인 규칙 문서화</h3>
+      <p class="desc">컴포넌트 규칙과 UX Writing 기준을 AI와 개발자가 함께 읽을 수 있는 문서 구조로 정리했습니다.</p>
+      <div class="arrow-hint">자세히 보기 &rarr;</div>
+      <div class="project-sticker ai" aria-hidden="true">✨</div>
+    </div>
+  </div>
+
+  <div class="experience-more reveal">
+    <div class="experience-more-head">
+      <div>
+        <div class="section-label">Experience so far</div>
+        <h3>이전 프로젝트 기록</h3>
+      </div>
+      <p>기존 포트폴리오 사이트에 정리해둔 프로젝트 리스트를 함께 배치했습니다. 주요 케이스 외에도 개선 과정과 작업 경험을 이어서 확인할 수 있습니다.</p>
+    </div>
+    <div class="experience-carousel">
+      <div class="experience-list" id="experienceList">
+      <a class="experience-item" href="https://bess09.cafe24.com/wp-content/uploads/2025/02/%EA%B2%80%EC%83%89%EC%96%B4%EB%A5%BC-%ED%86%B5%ED%95%9C-%EA%B2%80%EC%83%89%EA%B0%9C%EC%84%A0-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8.pdf" target="_blank" rel="noopener noreferrer">
+        <div class="experience-thumb has-photo" style="background-image:url('https://bess09.cafe24.com/wp-content/uploads/2024/03/search-some1.jpg')"></div>
+        <div class="experience-overlay">
+          <span class="eyebrow">Search UX</span>
+          <h4>검색 결과 정확도 높이기</h4>
+          <div class="summary">검색어와 무관한 상품이 결과에 노출되는 문제를 바탕으로, 검색 결과의 정확도와 사용 흐름을 개선한 프로젝트입니다.</div>
+          <span class="external">자세히 보기 &rarr;</span>
+        </div>
+      </a>
+      <a class="experience-item" href="https://bess09.cafe24.com/wp-content/uploads/2025/02/UI-%EB%A6%AC%EC%8A%A4%ED%8A%B8-%EC%9D%BC%EA%B4%80%EC%84%B1-%EC%B0%BE%EA%B8%B0.pdf" target="_blank" rel="noopener noreferrer">
+        <div class="experience-thumb has-photo" style="background-image:url('https://bess09.cafe24.com/wp-content/uploads/2024/02/SYSTEM.jpg')"></div>
+        <div class="experience-overlay">
+          <span class="eyebrow">List UI</span>
+          <h4>상품 리스트 일관성 찾기</h4>
+          <div class="summary">페이지마다 달라지던 정보 우선순위와 리스트 표현을 점검하고, 같은 정보가 일관되게 읽히도록 정리한 프로젝트입니다.</div>
+          <span class="external">자세히 보기 &rarr;</span>
+        </div>
+      </a>
+      <a class="experience-item" href="https://bess09.cafe24.com/main-re2024/" target="_blank" rel="noopener noreferrer">
+        <div class="experience-thumb has-photo" style="background-image:url('https://bess09.cafe24.com/wp-content/uploads/2024/05/main-redesign-some.jpg')"></div>
+        <div class="experience-overlay">
+          <span class="eyebrow">UX Improvement</span>
+          <h4>UT를 통한 메인 개선하기</h4>
+          <div class="summary">혼란스러운 메인 화면에서 사용자가 무엇을 보고 있는지 확인하고, 첫 화면의 정보 구조를 개선한 프로젝트입니다.</div>
+          <span class="external">자세히 보기 &rarr;</span>
+        </div>
+      </a>
+      <a class="experience-item" href="https://bess09.cafe24.com/sistem/" target="_blank" rel="noopener noreferrer">
+        <div class="experience-thumb has-photo" style="background-image:url('https://bess09.cafe24.com/wp-content/uploads/2024/02/design-visual.jpg')"></div>
+        <div class="experience-overlay">
+          <span class="eyebrow">Design System</span>
+          <h4>디자인시스템 제작기</h4>
+          <div class="summary">문서화되지 않은 피그마 환경에서 기준을 만들고, 팀이 함께 사용할 수 있는 디자인 시스템의 출발점을 정리한 프로젝트입니다.</div>
+          <span class="external">자세히 보기 &rarr;</span>
+        </div>
+      </a>
+      <a class="experience-item" href="https://bess09.cafe24.com/portfolio/colosseum/" target="_blank" rel="noopener noreferrer">
+        <div class="experience-thumb has-photo" style="background-image:url('https://bess09.cafe24.com/wp-content/uploads/2024/03/colosseum-visual2.jpg')"></div>
+        <div class="experience-overlay">
+          <span class="eyebrow">Website Design</span>
+          <h4>물류센터 웹사이트, 콜로세움</h4>
+          <div class="summary">물류센터 서비스의 신뢰성과 전문성을 영상과 풀페이지 구성으로 전달하고, 예상 견적 계산기로 문의 부담을 낮춘 반응형 웹사이트 프로젝트입니다.</div>
+          <span class="external">자세히 보기 &rarr;</span>
+        </div>
+      </a>
+      <a class="experience-item" href="https://bess09.cafe24.com/portfolio/%EA%B1%B4%ED%99%94/" target="_blank" rel="noopener noreferrer">
+        <div class="experience-thumb has-photo" style="background-image:url('https://bess09.cafe24.com/wp-content/uploads/2024/03/giphy.gif')"></div>
+        <div class="experience-overlay">
+          <span class="eyebrow">Corporate Site</span>
+          <h4>건화 기업 포트폴리오 사이트</h4>
+          <div class="summary">16개 엔지니어링 전문분야와 성과 프로젝트를 시각적으로 연결하고, 채용 공고와 관리자 기능까지 관리 가능한 구조로 설계한 기업 사이트입니다.</div>
+          <span class="external">자세히 보기 &rarr;</span>
+        </div>
+      </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label reveal">About</div>
+  <h2 class="section-title reveal">이런 방식으로 일합니다</h2>
+  <div class="about-grid">
+    <div class="about-card reveal">
+      <div class="icon-wrap">&#128269;</div>
+      <h4>문제를 먼저 정의합니다</h4>
+      <p>CS 데이터, 사용 흐름, 기존 화면 구조를 분석해 사용자가 실제로 혼란을 겪는 지점을 찾습니다.</p>
+    </div>
+    <div class="about-card reveal">
+      <div class="icon-wrap">&#9997;&#65039;</div>
+      <h4>구조로 해결합니다</h4>
+      <p>단순한 UI 변경이 아니라, 플로우와 상태 구조를 재설계해 사용자가 다음 행동을 자연스럽게 이해할 수 있도록 만듭니다.</p>
+    </div>
+    <div class="about-card reveal">
+      <div class="icon-wrap">&#128200;</div>
+      <h4>결과를 확인합니다</h4>
+      <p>CS 데이터, 내부 피드백 등 가능한 근거를 통해 개선이 실제로 효과가 있었는지 확인합니다.</p>
+    </div>
+    <div class="about-card reveal">
+      <div class="icon-wrap">&#129302;</div>
+      <h4>AI와 협업합니다</h4>
+      <p>디자인 기준을 AI가 읽을 수 있는 형태로 구조화해, 사람과 AI가 같은 기준으로 화면을 만들 수 있는 환경을 구축합니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact-section">
+  <div class="section-label reveal">Contact</div>
+  <h2 class="section-title reveal">함께 일하고 싶으시다면</h2>
+  <a href="mailto:beth@tourlive.co.kr" class="email-link reveal">beth@tourlive.co.kr</a>
+</section>
+
+<footer>&copy; 2025 Portfolio. All rights reserved.</footer>
+
+<!-- MODAL: Download -->
+<div class="modal-overlay" id="overlay" onclick="closeModal()"></div>
+<div class="modal" id="modal">
+  <div class="modal-close">
+    <span class="project-num" id="modal-num"></span>
+    <button onclick="closeModal()">&times;</button>
+  </div>
+  <div class="modal-content" id="modal-body"></div>
+</div>
+
+<script>
+// --- Player motion graphic ---
+(function() {
+  const totalSec = 192; // 3:12
+  let currentSec = 120; // 2:00
+  let playing = true;
+  let raf;
+
+  const progressFill  = document.getElementById('mgProgress');
+  const progressThumb = document.getElementById('mgThumb');
+  const currentEl     = document.getElementById('mgCurrent');
+  const playBtn       = document.getElementById('mgPlayBtn');
+  const playIcon      = document.getElementById('mgPlayIcon');
+  const waveform      = document.getElementById('mgWaveform');
+  const likeBtn       = document.getElementById('mgLike');
+
+  const pauseIcon = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="6" y="4" width="4" height="16" rx="2" fill="#0a0a0a"/><rect x="14" y="4" width="4" height="16" rx="2" fill="#0a0a0a"/></svg>`;
+  const playIconSVG = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><polygon points="6,3 20,12 6,21" fill="#0a0a0a"/></svg>`;
+
+  function fmt(s) {
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return m + ':' + String(sec).padStart(2, '0');
+  }
+
+  function updateProgress() {
+    const pct = (currentSec / totalSec) * 100;
+    progressFill.style.width  = pct + '%';
+    progressThumb.style.left  = pct + '%';
+    currentEl.textContent     = fmt(currentSec);
+  }
+
+  function tick(last) {
+    return function(now) {
+      if (!playing) return;
+      const delta = (now - last) / 1000;
+      currentSec = Math.min(currentSec + delta, totalSec);
+      if (currentSec >= totalSec) { currentSec = 0; }
+      updateProgress();
+      raf = requestAnimationFrame(tick(now));
+    };
+  }
+
+  function startPlay() {
+    playing = true;
+    playIcon.innerHTML = pauseIcon;
+    waveform.classList.add('visible');
+    raf = requestAnimationFrame(tick(performance.now()));
+  }
+
+  function pausePlay() {
+    playing = false;
+    playIcon.innerHTML = playIconSVG;
+    waveform.classList.remove('visible');
+    cancelAnimationFrame(raf);
+  }
+
+  playBtn.addEventListener('click', () => playing ? pausePlay() : startPlay());
+
+  likeBtn.addEventListener('click', () => likeBtn.classList.toggle('active'));
+
+  // auto-start
+  updateProgress();
+  startPlay();
+})();
+
+// --- Keyword hover overlay ---
+let overlayTimer = null;
+function showOverlay(key) {
+  if (overlayTimer) { clearTimeout(overlayTimer); overlayTimer = null; }
+  document.querySelectorAll('.kw-overlay').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById('kw-' + key);
+  if (el) el.classList.add('active');
+}
+function hideOverlay() {
+  overlayTimer = setTimeout(() => {
+    document.querySelectorAll('.kw-overlay').forEach(el => el.classList.remove('active'));
+  }, 150);
+}
+
+// --- Scroll reveal ---
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(el => observer.observe(el));
+
+// --- Nav scroll ---
+const nav = document.querySelector('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// --- Modal ---
+const modalData = {
+  download: {
+    num: '01',
+    title: '다운로드 경험 개선으로 사용법 문의 줄이기',
+    subtitle: '구매 후 다운로드가 필요한 서비스 구조를 사용자가 놓치지 않도록 안내 흐름과 상태 표현을 정리해 관련 CS를 줄인 프로젝트',
+    meta: [
+      { label: '기간', value: '3개월' },
+      { label: '역할', value: 'UX 설계 · 화면 디자인' },
+      { label: '협업', value: 'Flutter 개발자' },
+    ],
+    summary: {
+      problem: '사용자는 구매 후 무엇을 해야 하는지 알기 어려웠다.',
+      cause: '구매 완료와 나의 콘텐츠 화면이 "이미 이용 가능"한 상태처럼 보였다.',
+      goal: '필수 다운로드 단계를 사용 흐름 안에서 자연스럽게 인지시킨다.'
+    },
+    sections: [
+      {
+        icon: '&#x26A0;',
+        title: '문제 정의',
+        html: `<p>서비스 특성상 콘텐츠 이용 전 다운로드가 필수였지만, 사용자는 상품 구매를 완료하면 바로 콘텐츠를 들을 수 있을 것이라고 기대했습니다. 이 차이 때문에 구매 이후 다음 행동을 이해하지 못했고, 다운로드 위치와 방법을 묻는 CS가 반복적으로 발생했습니다.</p>
+        <p style="margin-top:16px;">문제는 기능의 부재보다 <strong>다음 행동을 알려주는 경험의 부재</strong>에 가까웠습니다. 구매 완료 직후에는 앱에서 무엇을 해야 하는지, 나의 콘텐츠 화면에서는 어떤 콘텐츠가 다운로드 전인지, 사용자는 스스로 추론해야 했습니다.</p>
+        <ul style="margin-top:16px;">
+          <li>다운로드는 어디서 하나요?</li>
+          <li>다운로드를 해야 하나요?</li>
+          <li>다운로드는 어떻게 하나요?</li>
+        </ul>`
+      },
+      {
+        icon: '&#x1F50D;',
+        title: '기존 화면 분석',
+        html: `<div class="result-highlight" style="margin-bottom:24px;">
+          <p style="font-size:14px;color:var(--text);font-weight:600;margin-bottom:4px;">핵심 문제</p>
+          <p>화면이 구매내역 확인에 가까운 구조였기 때문에, 사용자는 "구매 완료 = 이용 가능"으로 인식했고 다운로드라는 필수 단계가 존재한다는 사실 자체를 놓치고 있었습니다.</p>
+        </div>
+
+        <p>기존 <strong>나의 콘텐츠</strong>는 사용자가 콘텐츠를 바로 실행하는 곳처럼 보였지만, 실제로는 다운로드를 위해 상세 화면까지 한 번 더 이동해야 하는 구조였습니다.</p>
+
+        <p>이 화면은 다음 구조적 문제와 연결되어 있었습니다.</p>
+
+        <div class="analysis-2col" style="margin-top:16px;">
+          <div class="annotated-shot">
+            <img src="img/나의콘텐츠_as-is_구매 콘텐츠2.png" class="single-img" alt="나의 콘텐츠 As-is">
+            <div class="shot-pin" style="top:6%;left:74%;">1<span class="shot-pin-tooltip">탭 구조의 인지 부족</span></div>
+            <div class="shot-pin" style="top:15%;left:50%;">2<span class="shot-pin-tooltip">사용 절차 인지 누락</span></div>
+            <div class="shot-pin" style="top:52%;left:22%;">3<span class="shot-pin-tooltip">상태별 액션 구분 부족</span></div>
+          </div>
+          <div class="analysis-detail">
+            <h4 style="font-size:15px;font-weight:700;margin:24px 0 8px;color:var(--text);display:flex;align-items:center;gap:8px;"><span class="shot-pin-badge">1</span>탭 구조의 인지 부족</h4>
+            <p>상단에 <strong>구매한콘텐츠</strong>와 <strong>다운로드</strong> 탭이 분리되어 있었지만, 사용자는 구매한콘텐츠 탭에 먼저 도달합니다. 이 화면에서 보이는 것은 구매 완료된 콘텐츠 리스트뿐이었고, 옆에 다운로드 탭이 있다는 사실을 인지하지 못하거나 굳이 이동해야 할 이유를 느끼지 못했습니다.</p>
+
+            <h4 style="font-size:15px;font-weight:700;margin:24px 0 8px;color:var(--text);display:flex;align-items:center;gap:8px;"><span class="shot-pin-badge">2</span>사용 절차 인지 누락</h4>
+            <p>구매가 완료된 콘텐츠가 리스트에 보이기 때문에, 사용자는 이미 이용 가능한 상태라고 판단했습니다. 상단에 "콘텐츠를 클릭하시면 저장이 가능합니다"라는 안내가 있었지만, <strong>다운로드가 콘텐츠 이용을 위한 필수 절차</strong>라는 점이 충분히 전달되지 않았습니다.</p>
+
+            <h4 style="font-size:15px;font-weight:700;margin:24px 0 8px;color:var(--text);display:flex;align-items:center;gap:8px;"><span class="shot-pin-badge">3</span>상태별 액션 구분 부족</h4>
+            <p>다운로드 전, 다운로드 중, 다운로드 완료 상태가 화면에서 명확히 구분되지 않아 사용자는 지금 눌러야 할 버튼이 무엇인지 알기 어려웠습니다. 결과적으로 구매 → 다운로드 → 재생이라는 서비스의 핵심 사용 흐름을 자연스럽게 인지하지 못했습니다.</p>
+          </div>
+        </div>`
+      },
+      {
+        icon: '&#x2728;',
+        title: '나의 콘텐츠 — Before & After',
+        html: `<p>사용 흐름은 상세 화면으로 들어가야 다운로드할 수 있는 구조에서, 나의 콘텐츠 안에서 바로 다운로드를 실행하는 구조로 줄였습니다.</p>
+        <div class="download-flow-compare">
+          <div class="download-flow-card before">
+            <div class="download-flow-title">As-is 사용 플로우 <span>우회 필요</span></div>
+            <div class="download-flow-steps">
+              <div class="download-flow-step">나의 콘텐츠에서 구매 콘텐츠 확인</div>
+              <span class="download-flow-arrow">&rarr;</span>
+              <div class="download-flow-step">콘텐츠를 선택해 투어 상세로 이동</div>
+              <span class="download-flow-arrow">&rarr;</span>
+              <div class="download-flow-step">상세 화면에서 다운로드 실행</div>
+              <span class="download-flow-arrow">&rarr;</span>
+              <div class="download-flow-step">다운로드 완료 후 콘텐츠 이용</div>
+            </div>
+            <div class="download-flow-note">나의 콘텐츠 화면만으로는 바로 사용할 수 없고, 상세 화면까지 들어가야 다운로드를 시작할 수 있었습니다.</div>
+          </div>
+          <div class="download-flow-card after">
+            <div class="download-flow-title">To-be 사용 플로우 <span>즉시 실행</span></div>
+            <div class="download-flow-steps">
+              <div class="download-flow-step">나의 콘텐츠에서 다운로드 대기 리스트 확인</div>
+              <span class="download-flow-arrow">&rarr;</span>
+              <div class="download-flow-step">콘텐츠 선택</div>
+              <span class="download-flow-arrow">&rarr;</span>
+              <div class="download-flow-step">다운로드만 바로 실행</div>
+              <span class="download-flow-arrow">&rarr;</span>
+              <div class="download-flow-step">완료 후 재생 또는 목록 진입</div>
+            </div>
+            <div class="download-flow-note">사용자가 찾던 위치에서 바로 다운로드할 수 있도록, 탐색 플로우를 실행 플로우로 바꿨습니다.</div>
+          </div>
+        </div>
+        <div class="compare-block">
+          <div class="compare-item">
+            <div class="compare-label before">As-is</div>
+            <img src="img/나의콘텐츠_as-is_구매 콘텐츠2.png" alt="As-is">
+          </div>
+          <div class="compare-item">
+            <div class="compare-label after">To-be</div>
+            <img src="img/나의콘텐츠_to-be_나의 콘텐츠.png" alt="To-be">
+          </div>
+        </div>
+        <p style="margin-top:16px;">탭 구조를 줄이고 <strong>나의 콘텐츠</strong> 안에서 다운로드 보관함과 콘텐츠 상태를 바로 확인할 수 있도록 정리했습니다. 콘텐츠 목록은 구매내역이 아니라 다운로드 상태를 기준으로 보이도록 바꾸었고, 썸네일 영역에는 다운로드, 재생, 목록 등 현재 가능한 액션을 직접적으로 드러냈습니다.</p>
+        <div class="result-highlight" style="margin-top:24px;">
+          <p style="font-size:14px;color:var(--text);font-weight:600;margin-bottom:4px;">설계 포인트</p>
+          <p>사용자가 문의하기 전에 화면 안에서 답을 찾을 수 있도록, 상태명보다 행동 단서를 우선했습니다. 다운로드가 필요한 콘텐츠에는 다운로드 버튼을, 완료된 콘텐츠에는 재생과 목록 진입을 노출해 다음 단계가 화면에서 바로 이어지도록 했습니다.</p>
+        </div>`
+      },
+      {
+        icon: '&#x1F4F1;',
+        title: '구매 완료 후 다운로드 안내 플로우',
+        html: `<div class="compare-block">
+          <div class="compare-item">
+            <div class="compare-label after">QR 안내</div>
+            <img src="assets/web_purchase_complete_qr.png" alt="QR">
+          </div>
+          <div class="compare-item">
+            <div class="compare-label after">다운로드 유도</div>
+            <img src="assets/web_to_app_download_flow.png" alt="Download flow">
+          </div>
+        </div>
+        <p style="margin-top:16px;">웹에서 구매를 완료한 뒤 앱에서 콘텐츠를 미리 다운로드하도록 유도하는 플로우입니다. 구매 완료 화면에서 바로 앱으로 이동할 수 있는 QR 안내를 제공하고, 앱에서는 여행 전 다운로드를 권장하는 이유를 함께 설명했습니다.</p>
+        <p style="margin-top:16px;">여행지에서는 다운로드가 느리거나 불가능할 수 있다는 맥락을 함께 안내해, 사용자가 <em>왜 지금 다운로드해야 하는지</em> 이해할 수 있도록 했습니다. 단순 안내 문구가 아니라 구매 직후의 기대를 다음 행동으로 전환하는 장치로 설계했습니다.</p>`
+      },
+      {
+        icon: '&#x25A3;',
+        title: '상태별 액션 시안',
+        html: `<p>다운로드 여부를 사용자가 해석하지 않도록, 콘텐츠 카드의 상태와 버튼을 한 쌍으로 설계했습니다. 같은 위치에서 다음 행동이 바뀌도록 구성해 사용자는 화면을 옮겨 다니지 않고도 다운로드 전, 진행 중, 완료 상태를 이해할 수 있습니다.</p>
+        <div class="download-state-grid">
+          <div class="download-state-card">
+            <div class="download-state-label">다운로드 전</div>
+            <img class="download-state-shot" src="img/mycontent list.png" alt="다운로드 전 상태">
+            <div class="download-mini-note">다운로드가 필요한 콘텐츠에는 저장 액션을 직접 노출합니다.</div>
+          </div>
+          <div class="download-state-card">
+            <div class="download-state-label">진행 중</div>
+            <img class="download-state-shot" src="img/mycontent list - newtype-doun.png" alt="진행 중 상태">
+            <div class="download-mini-note">진행 중에는 같은 위치에서 진행 상태와 중지 액션을 제공합니다.</div>
+          </div>
+          <div class="download-state-card">
+            <div class="download-state-label">완료</div>
+            <img class="download-state-shot" src="img/mycontent list - newtype-play.png" alt="완료 상태">
+            <div class="download-mini-note">완료 후에는 저장 상태보다 바로 재생할 수 있음을 우선합니다.</div>
+          </div>
+        </div>`
+      },
+      {
+        icon: '&#x1F3AF;',
+        title: '개선 방향 요약',
+        html: `<ul>
+          <li>구매 완료 직후 앱 이동과 다운로드 필요성을 안내</li>
+          <li>나의 콘텐츠 탭을 구매내역이 아닌 다운로드 상태 중심으로 재정의</li>
+          <li>다운로드 전 / 진행 중 / 완료 상태별로 가능한 액션을 분리</li>
+          <li>여행지 네트워크 상황을 반영한 사전 다운로드 문구 설계</li>
+          <li>사용자가 CS로 묻던 내용을 화면 안에서 먼저 확인할 수 있도록 구조화</li>
+        </ul>`
+      },
+      {
+        icon: '&#x1F4CA;',
+        title: '결과',
+        html: `<p>개선 전 CS 채널에는 "다운로드는 어디서 하나요", "다운로드를 해야 하나요", "다운로드는 어떻게 하나요"처럼 서비스 구조 자체를 묻는 <strong>사용법 문의</strong>가 매주 꾸준히 접수되고 있었습니다. 개선 효과는 이 사용법 문의의 주 평균 추이로 확인했습니다.</p>
+
+        <div class="cs-chart-wrap" style="margin-top:20px;">
+          <div class="cs-chart-title">사용법 문의 주 평균 추이</div>
+          <div class="cs-chart">
+            <div class="cs-chart-bars">
+              <div class="cs-bar-group">
+                <div class="cs-bar-label">1/12–2/6</div>
+                <div class="cs-bar-track"><div class="cs-bar cs-bar-before" data-val="7.25" data-max="9"></div></div>
+                <div class="cs-bar-val">7.25건</div>
+              </div>
+              <div class="cs-bar-group">
+                <div class="cs-bar-label">2/9–3/6</div>
+                <div class="cs-bar-track"><div class="cs-bar cs-bar-mid" data-val="5.5" data-max="9"></div></div>
+                <div class="cs-bar-val">5.5건</div>
+              </div>
+              <div class="cs-bar-group">
+                <div class="cs-bar-label">3/9–4/3</div>
+                <div class="cs-bar-track"><div class="cs-bar cs-bar-after" data-val="4.0" data-max="9"></div></div>
+                <div class="cs-bar-val cs-bar-val-accent">4.0건</div>
+              </div>
+            </div>
+            <div class="cs-chart-legend">
+              <span class="cs-legend-dot cs-before"></span><span>개선 전</span>
+              <span class="cs-legend-dot cs-after"></span><span>개선 후</span>
+            </div>
+          </div>
+          <div class="cs-chart-note">주 평균 약 45% 감소 · 사용법 문의 기준</div>
+        </div>
+
+        <div class="result-highlight" style="margin-top:20px;">
+          <div class="big-number">45%</div>
+          <p>사용법 문의 주 평균 <strong style="color:var(--text);">7.25건 → 4.0건</strong>으로 감소 (1/12–2/6 구간 대비 3/9–4/3 구간 기준)</p>
+        </div>
+
+        <ul style="margin-top:24px;">
+          <li>구매 후 다운로드 위치·필요 여부를 묻는 사용법 문의가 큰 폭으로 감소</li>
+          <li>사용자가 다운로드 필요 여부와 위치를 더 쉽게 인지</li>
+          <li>구매 후 앱 이동, 다운로드, 재생으로 이어지는 다음 행동의 혼란 감소</li>
+          <li>내부 CS 대응 부담 감소 피드백</li>
+        </ul>`
+      }
+    ]
+  },
+  player: {
+    num: '02',
+    title: '플레이어 UI 개선으로 트랙 감상 경험 정리하기',
+    subtitle: '비디오 기준으로 설계된 플레이어를 현재 재생 중인 트랙 중심 구조로 재정의한 프로젝트',
+    meta: [
+      { label: '역할', value: 'UX 설계 · 화면 디자인' },
+      { label: '범위', value: '플레이어 UI · 공통 재생 경험 · 부가 기능 구조' },
+    ],
+    sections: [
+      {
+        icon: '&#x26A0;',
+        title: '문제 정의',
+        html: `<p>기존 플레이어는 영상 콘텐츠 기준의 인터페이스를 중심으로 설계되어 있었습니다. 하지만 실제 서비스에서는 오디오 타입의 트랙도 함께 제공하고 있었고, 오디오 트랙에서는 이미지 자료, 스크립트, 댓글, 지도 등 트랙에 연결된 기능을 함께 탐색해야 했습니다.</p>
+        <ul style="margin-top:16px;">
+          <li>영상 중심 UI가 오디오 콘텐츠에도 그대로 적용</li>
+          <li>오디오 트랙에서 이미지 자료를 찾기 어려움</li>
+          <li>비디오/오디오 사용 경험이 일관되지 않음</li>
+          <li>스크립트, 댓글, 지도가 현재 트랙 소속 기능으로 인식되기 어려움</li>
+          <li>트랙별 기능의 발견성이 낮음</li>
+        </ul>
+        <div class="result-highlight" style="margin-top:24px;">
+          <p style="font-size:14px;color:var(--text);font-weight:600;margin-bottom:4px;">핵심 문제</p>
+          <p>사용자는 플레이어에서 현재 듣는 트랙을 조작하고 있었지만, 이미지·스크립트·댓글·위치 정보는 현재 트랙에 연결된 기능처럼 보이지 않았습니다. 재생 영역과 탐색 기능이 분리되어 있어 감상 맥락이 끊기는 구조였습니다.</p>
+        </div>`
+      },
+      {
+        icon: '&#x1F9ED;',
+        title: '핵심 결정',
+        html: `<p>개선의 기준을 콘텐츠 타입이 아니라 <strong>현재 재생 중인 트랙</strong>으로 잡았습니다. 오디오와 비디오를 각각 다른 화면으로 풀기보다, 사용자가 어떤 콘텐츠를 듣거나 보더라도 같은 방식으로 재생하고 탐색할 수 있는 공통 구조를 우선했습니다.</p>
+        <ul style="margin-top:16px;">
+          <li>오디오/비디오를 별도 경험으로 나누지 않고 공통 플레이어 구조로 통합</li>
+          <li>이미지, 제목, 장소 정보를 현재 트랙의 핵심 감상 영역으로 배치</li>
+          <li>댓글, 재생 속도, 스크립트, 위치 보기를 현재 트랙에 붙은 액션으로 재정의</li>
+          <li>목차보기와 지도보기를 하단의 큰 전환 버튼으로 정리</li>
+        </ul>`
+      },
+      {
+        icon: '&#x2728;',
+        title: '플레이어 시안 모음',
+        html: `<p>정량 수치 대신 화면 구조의 변화를 보여주기 위해 As-is와 To-be 시안을 모아 비교했습니다. 이 섹션에서는 스타일 변화보다 <strong>정보가 어디에 놓였고, 사용자가 어떤 행동을 발견할 수 있는지</strong>를 중심으로 볼 수 있게 정리했습니다.</p>
+        <div class="player-screen-gallery">
+          <div class="player-screen-card">
+            <img src="img/player_asis_기본.png" alt="플레이어 As-is 기본">
+            <div class="player-screen-caption">As-is 기본 화면</div>
+          </div>
+          <div class="player-screen-card">
+            <img src="img/player _ asis_video.png" alt="플레이어 As-is 비디오">
+            <div class="player-screen-caption">영상 기준 재생 구조</div>
+          </div>
+          <div class="player-screen-card">
+            <img src="img/player _ asis_컨트롤.png" alt="플레이어 As-is 컨트롤">
+            <div class="player-screen-caption">분리된 컨트롤</div>
+          </div>
+          <div class="player-screen-card after">
+            <img src="assets/player_to_be.png" alt="플레이어 To-be 메인">
+            <div class="player-screen-caption">To-be 트랙 메인</div>
+          </div>
+          <div class="player-screen-card after">
+            <img src="img/player _ tobe _ list.png" alt="플레이어 To-be 목록">
+            <div class="player-screen-caption">목차 중심 탐색</div>
+          </div>
+        </div>
+        <div class="player-visual-board">
+          <div class="player-visual-card">
+            <div class="player-visual-head">
+              <div class="player-visual-label before">As-is</div>
+              <div class="player-visual-title">영상 기준 구조</div>
+            </div>
+            <img class="player-visual-img" src="assets/player_as_is.png" alt="플레이어 As-is">
+            <div class="player-visual-points">
+              <div class="player-visual-point">트랙 목록과 부가 기능이 하단 메뉴처럼 분리되어 보임</div>
+              <div class="player-visual-point">오디오 트랙의 이미지 자료가 주요 감상 영역으로 드러나지 않음</div>
+              <div class="player-visual-point">스크립트, 댓글, 지도 기능이 현재 트랙과 연결된 행동으로 인식되기 어려움</div>
+            </div>
+          </div>
+          <div class="player-visual-card after">
+            <div class="player-visual-head">
+              <div class="player-visual-label after">To-be</div>
+              <div class="player-visual-title">트랙 중심 구조</div>
+            </div>
+            <img class="player-visual-img" src="assets/player_to_be.png" alt="플레이어 To-be">
+            <div class="player-visual-points">
+              <div class="player-visual-point">현재 트랙의 이미지, 제목, 장소 정보를 상단 감상 영역으로 정리</div>
+              <div class="player-visual-point">댓글, 배속, 스크립트, 위치 보기를 트랙에 붙은 액션으로 배치</div>
+              <div class="player-visual-point">목차보기와 지도보기를 큰 전환 버튼으로 제공해 탐색 흐름을 분리</div>
+            </div>
+          </div>
+        </div>
+        <p style="margin-top:16px;">기존 화면은 영상 콘텐츠 기준 플레이어에 트랙 목록과 부가 메뉴를 덧붙인 구조였습니다. 개선 화면은 현재 듣는 트랙을 중심으로 이미지, 제목, 장소, 좋아요, 댓글, 재생 속도, 스크립트, 위치 보기, 재생 컨트롤, 목차/지도 전환을 한 화면 안에 정리했습니다.</p>`
+      },
+      {
+        icon: '&#x1F50D;',
+        title: '결정의 근거',
+        html: `<p>투어라이브의 플레이어는 단순 재생 도구가 아니라 여행지의 맥락을 따라가며 듣고, 보고, 위치를 확인하는 화면입니다. 그래서 재생 컨트롤만 정리하는 것보다 트랙에 연결된 자료와 액션을 함께 발견할 수 있게 만드는 것이 더 중요했습니다.</p>
+        <ul style="margin-top:16px;">
+          <li>오디오 가이드에서도 사진 자료는 장소 이해를 돕는 핵심 콘텐츠임</li>
+          <li>스크립트, 댓글, 지도는 독립 메뉴보다 현재 트랙의 보조 정보로 인식될 때 더 자연스러움</li>
+          <li>콘텐츠 타입마다 조작 방식이 달라지면 사용자가 매번 화면 구조를 다시 학습해야 함</li>
+          <li>여행 중 사용자는 긴 탐색보다 즉시 재생, 위치 확인, 목차 이동이 필요함</li>
+        </ul>`
+      },
+      {
+        icon: '&#x1F4CA;',
+        title: '결과',
+        html: `<ul>
+          <li>콘텐츠 타입별로 달라지던 재생 경험을 공통 구조로 통일</li>
+          <li>분산되어 있던 댓글, 스크립트, 지도 기능을 현재 트랙 맥락 안으로 재배치</li>
+          <li>오디오 트랙의 이미지를 주요 감상 영역으로 끌어올림</li>
+          <li>현재 트랙에서 할 수 있는 행동을 한 화면 안에서 확인 가능</li>
+          <li>목차와 지도를 오가며 감상 흐름과 여행 동선을 함께 탐색할 수 있게 정리</li>
+        </ul>
+        <p style="margin-top:16px;font-size:14px;color:var(--text-secondary);font-style:italic;">정량 데이터가 별도로 확보된 케이스는 아니기 때문에, 결과는 수치보다 화면 구조상 줄어든 탐색 비용과 기능 발견성의 변화에 초점을 맞췄습니다.</p>`
+      }
+    ]
+  },
+  ai: {
+    num: '03',
+    title: 'AI 협업을 위한 디자인 문서화 시스템 구축',
+    subtitle: '컴포넌트 규칙과 디자인 시스템 기준을 markdown으로 구조화해 AI와 개발자가 일관된 기준으로 화면을 조합할 수 있도록 정리',
+    meta: [
+      { label: '성격', value: '디자인 시스템 문서화' },
+      { label: '역할', value: '디자인 규칙 정리 · 문서 구조 설계' },
+      { label: '범위', value: '전역 가이드 · 컴포넌트 · 토큰 · UX Writing' },
+    ],
+    sections: [
+      {
+        icon: '&#x26A0;',
+        title: '문제 정의',
+        html: `<p>팀 내 디자이너가 1명인 상황에서 간단한 화면 시안도 디자이너의 작업 대기열에 의존해야 했습니다. AI를 활용해 화면 초안을 만들 수는 있었지만, 디자인 규칙이 구조화되어 있지 않으면 AI가 매번 다른 컴포넌트, 다른 스타일, 다른 화면 구성을 제안하는 문제가 있었습니다.</p>
+        <ul style="margin-top:16px;">
+          <li>디자이너 1명 — 간단한 시안도 대기 시간 발생</li>
+          <li>AI 결과물의 컴포넌트와 스타일이 일관되지 않음</li>
+          <li>개발자가 디자인 기준을 하나하나 지정해야 함</li>
+          <li>컴포넌트 규칙, 금지사항, 상태값이 AI가 읽기 좋은 형태가 아님</li>
+        </ul>`
+      },
+      {
+        icon: '&#x1F4C4;',
+        title: '정리한 문서 구조',
+        html: `<p>디자인 문서를 4개 축으로 나눠 정리했습니다. 전역 가이드와 토큰이 기준을 잡고, 그 위에 컴포넌트별 규칙 16개가 실제 화면 조합 단위를 담당합니다.</p>
+
+        <div class="doc-diagram">
+          <div class="doc-diagram-root">&#x1F4C1; TourLive 디자인 문서화 시스템</div>
+          <div class="doc-diagram-connector"></div>
+          <div class="doc-file-grid">
+            <div class="doc-file-card">
+              <div class="doc-file-type">.md</div>
+              <div class="doc-file-name">tourlive_dg_guide.md</div>
+              <div class="doc-file-desc">전역 디자인 시스템 가이드 — 전체 원칙과 사용 기준</div>
+            </div>
+            <div class="doc-file-card">
+              <div class="doc-file-type">.json</div>
+              <div class="doc-file-name">tourlive_dg_tokens.json</div>
+              <div class="doc-file-desc">색상 · 간격 · 타이포 · radius · shadow 토큰</div>
+            </div>
+            <div class="doc-file-card">
+              <div class="doc-file-type">.md</div>
+              <div class="doc-file-name">tourlive_ux_writing.md</div>
+              <div class="doc-file-desc">톤앤매너 · 금지어 · 문장 패턴 라이브러리</div>
+            </div>
+            <div class="doc-file-card accent">
+              <div class="doc-file-type">.md &times; 16</div>
+              <div class="doc-file-name">components/*.md</div>
+              <div class="doc-file-desc">컴포넌트별 variant · 상태값 · 금지사항 · 셀프 체크</div>
+            </div>
+          </div>
+
+          <div class="doc-diagram-connector"></div>
+
+          <div class="doc-group-grid">
+            <div class="doc-group">
+              <div class="doc-group-title">탐색 / 구조</div>
+              <div class="doc-group-files">navigation.md<br>tab.md<br>divider.md</div>
+            </div>
+            <div class="doc-group">
+              <div class="doc-group-title">입력 / 액션</div>
+              <div class="doc-group-files">form.md<br>dropdown.md<br>button.md</div>
+            </div>
+            <div class="doc-group">
+              <div class="doc-group-title">오버레이 / 피드백</div>
+              <div class="doc-group-files">modal.md<br>toast.md<br>bottomsheet.md</div>
+            </div>
+            <div class="doc-group">
+              <div class="doc-group-title">콘텐츠 표시</div>
+              <div class="doc-group-files">list.md<br>carousel.md<br>accordion.md<br>badge.md<br>icon.md</div>
+            </div>
+            <div class="doc-group">
+              <div class="doc-group-title">미디어</div>
+              <div class="doc-group-files">player.md</div>
+            </div>
+            <div class="doc-group">
+              <div class="doc-group-title">상태</div>
+              <div class="doc-group-files">state.md</div>
+            </div>
+          </div>
+        </div>
+
+        <p style="margin-top:16px;">각 컴포넌트 문서에는 variant, 상태값, 금지사항, 셀프 체크를 포함해 AI가 산출물을 만든 뒤 스스로 규칙 위반 여부를 검토할 수 있도록 했습니다.</p>`
+      },
+      {
+        icon: '&#x1F3AF;',
+        title: '개선 방향',
+        html: `<ul>
+          <li>AI가 읽을 수 있는 전역 디자인 가이드 작성</li>
+          <li>디자인 토큰을 읽기 전용 기준으로 설정 (AI 수정 방지)</li>
+          <li>금지사항과 예외 케이스 명시로 임의 UI 생성 방지</li>
+          <li>구현 전 필수 게이트 (색상, 간격, 타이포, 문구 등 확인)</li>
+          <li>UX Writing 기준까지 함께 문서화</li>
+          <li>화면 조합 사이트로 확장 가능한 기반 마련</li>
+        </ul>`
+      },
+      {
+        icon: '&#x1F9E9;',
+        title: '화면 조립기 구현',
+        html: `<p>정리한 디자인 문서(가이드, 토큰, 컴포넌트 규칙, UX Writing 기준)를 실제로 적용해볼 수 있도록, 컴포넌트를 드래그해 화면을 조립하는 <strong>화면 조립기</strong>를 직접 만들었습니다.</p>
+        <a class="tool-link-btn" href="시안%20생성기/화면조립기.html" target="_blank" rel="noopener noreferrer">&#x1F9E9; 화면 조립기 직접 써보기 &rarr;</a>
+        <ul style="margin-top:16px;">
+          <li>홈, 목록/검색, 투어 상세, 마이페이지, 플레이어 등 화면 유형별 기본 템플릿 제공</li>
+          <li>상단 바, 리스트, 프로필, 아코디언 등 카테고리화된 컴포넌트를 드래그해 캔버스에 조립</li>
+          <li>레이어 패널에서 조립한 요소의 순서와 구성을 바로 확인·수정</li>
+          <li>조립한 화면은 이미지 파일로 바로 내보내기(export) 가능</li>
+        </ul>
+        <p style="margin-top:16px;">문서로만 존재하던 규칙을 도구 안에 그대로 반영해, 컴포넌트를 조합하는 것만으로도 디자인 시스템 기준에서 크게 벗어나지 않는 화면을 만들 수 있도록 했습니다.</p>`
+      },
+      {
+        icon: '&#x270F;',
+        title: 'UX Writing 체커',
+        html: `<p>화면 안의 문구도 같은 기준으로 검증할 수 있도록, 조립기 안에 <strong>UX Writing 체커</strong>를 함께 만들었습니다. 버튼, 토스트, 팝업 제목/본문, 빈 상태 등 문맥을 선택하면 그 문맥에 맞는 규칙으로 입력한 문구를 분석합니다.</p>
+        <ul style="margin-top:16px;">
+          <li>금지 용어와 대체 표현을 자동으로 감지 (예: "재다운로드" → "다시 다운로드", "오프라인 저장" → "다운로드")</li>
+          <li>문맥별 톤앤매너(해요체 등) 위반 여부를 오류·경고로 구분해 표시</li>
+          <li>문맥별 문장 구조와 예시를 함께 제공해 새로 쓰는 문구도 기준에 맞게 작성 가능</li>
+        </ul>
+        <p style="margin-top:16px;">디자이너가 매번 문서를 열어 규칙을 확인하지 않아도, 도구 안에서 바로 검증하고 수정할 수 있게 되었습니다.</p>`
+      },
+      {
+        icon: '&#x1F4CA;',
+        title: '결과',
+        html: `<ul>
+          <li>AI 결과물이 이전보다 더 일관되게 생성</li>
+          <li>개발자가 디자인을 하나하나 지정해야 하는 부담 감소</li>
+          <li>디자이너가 모든 간단한 시안을 직접 만들지 않아도 되는 협업 구조 확보</li>
+          <li>디자인 시스템 기준을 사람과 AI 모두 읽을 수 있는 형태로 전환</li>
+          <li>md 문서 기준을 실제 화면 조립기와 UX Writing 체커로 구현해 검증</li>
+        </ul>
+        <p style="margin-top:16px;font-size:14px;color:var(--text-secondary);font-style:italic;">이 프로젝트는 AI를 단순히 화면을 만드는 도구로 사용한 것이 아니라, AI가 일관된 디자인 결과를 만들 수 있도록 디자인 기준과 컴포넌트 규칙을 구조화한 작업입니다.</p>`
+      }
+    ]
+  }
+};
+
+function openModal(key) {
+  const d = modalData[key];
+  document.getElementById('modal-num').textContent = 'Project ' + d.num;
+
+  let html = `<h2>${d.title}</h2><p class="subtitle">${d.subtitle}</p>`;
+  if (d.summary) {
+    html += `<div class="summary-card">
+      <div class="summary-item"><div class="summary-label problem">문제</div><div class="summary-value">${d.summary.problem}</div></div>
+      <div class="summary-item"><div class="summary-label cause">원인</div><div class="summary-value">${d.summary.cause}</div></div>
+      <div class="summary-item"><div class="summary-label goal">목표</div><div class="summary-value">${d.summary.goal}</div></div>
+    </div>`;
+  }
+  html += '<div class="meta-grid">';
+  d.meta.forEach(m => {
+    html += `<div class="meta-item"><div class="label">${m.label}</div><div class="value">${m.value}</div></div>`;
+  });
+  html += '</div>';
+  d.sections.forEach(s => {
+    html += `<div class="modal-section"><h3><span class="icon">${s.icon}</span>${s.title}</h3>${s.html}</div>`;
+  });
+  document.getElementById('modal-body').innerHTML = html;
+
+  document.getElementById('overlay').classList.add('active');
+  document.getElementById('modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+
+  // animate CS bars
+  setTimeout(() => {
+    document.querySelectorAll('.cs-bar').forEach(bar => {
+      const val = parseFloat(bar.dataset.val);
+      const max = parseFloat(bar.dataset.max);
+      bar.style.width = (val / max * 100) + '%';
+    });
+  }, 200);
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('active');
+  document.getElementById('modal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>

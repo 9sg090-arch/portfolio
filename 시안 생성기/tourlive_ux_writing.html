@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TourLive UX Writing Guideline v1.0</title>
+<style>
+  :root {
+    --brand: #FF730D;
+    --brand-light: #FFF3EC;
+    --brand-mid: #FFD4B2;
+    --good: #1A7F4B;
+    --good-bg: #F0FBF4;
+    --good-border: #A3E4BF;
+    --bad: #C0392B;
+    --bad-bg: #FEF0EF;
+    --bad-border: #F5B7B1;
+    --note-bg: #FFFBEC;
+    --note-border: #F5E27A;
+    --gray-50: #F8F8F8;
+    --gray-100: #F2F2F2;
+    --gray-200: #E5E5E5;
+    --gray-400: #A0A0A0;
+    --gray-600: #666666;
+    --gray-800: #222222;
+    --sidebar-w: 240px;
+    --font: 'Pretendard Variable', 'Pretendard', -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    color: var(--gray-800);
+    background: #fff;
+    line-height: 1.7;
+    display: flex;
+  }
+
+  /* ── SIDEBAR ── */
+  nav {
+    width: var(--sidebar-w);
+    height: 100vh;
+    background: var(--gray-50);
+    border-right: 1px solid var(--gray-200);
+    position: fixed;
+    top: 0; left: 0;
+    overflow-y: auto;
+    padding: 24px 0 40px;
+    font-size: 13px;
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 20px 20px;
+    border-bottom: 1px solid var(--gray-200);
+    margin-bottom: 12px;
+  }
+  .nav-logo-mark {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: var(--brand);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 13px;
+  }
+  .nav-logo-text { font-weight: 700; font-size: 13px; line-height: 1.3; }
+  .nav-logo-text span { display: block; color: var(--gray-400); font-weight: 400; font-size: 11px; }
+
+  .nav-section { padding: 6px 20px 2px; font-size: 10px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 10px; }
+
+  nav a {
+    display: block; padding: 7px 20px;
+    color: var(--gray-600); text-decoration: none;
+    border-radius: 0;
+    transition: color 0.15s, background 0.15s;
+    line-height: 1.35;
+  }
+  nav a:hover { color: var(--brand); background: var(--brand-light); }
+  nav a.active { color: var(--brand); font-weight: 600; background: var(--brand-light); border-right: 3px solid var(--brand); }
+
+  /* sub-links (indented, for Components) */
+  nav a.sub {
+    padding-left: 32px;
+    font-size: 12px;
+    color: var(--gray-400);
+  }
+  nav a.sub:hover { color: var(--brand); background: var(--brand-light); }
+  nav a.sub.active { color: var(--brand); font-weight: 600; background: var(--brand-light); border-right: 3px solid var(--brand); }
+
+  /* nav link korean subtitle */
+  nav a .nav-ko {
+    display: block;
+    font-size: 10px;
+    color: var(--gray-400);
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  nav a:hover .nav-ko, nav a.active .nav-ko { color: var(--brand); opacity: 0.7; }
+
+  /* ── MAIN ── */
+  main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    max-width: 860px;
+    padding: 48px 56px 80px;
+  }
+
+  /* ── HEADER ── */
+  .doc-header {
+    border-bottom: 2px solid var(--brand);
+    padding-bottom: 24px;
+    margin-bottom: 40px;
+  }
+  .doc-header h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+  .doc-header .meta { margin-top: 8px; font-size: 13px; color: var(--gray-400); display: flex; gap: 16px; }
+  .doc-header .meta span { display: flex; align-items: center; gap: 4px; }
+
+  /* ── SECTIONS ── */
+  section { margin-bottom: 60px; scroll-margin-top: 32px; }
+  section + section { border-top: 1px solid var(--gray-200); padding-top: 48px; }
+
+  h2 {
+    font-size: 20px; font-weight: 800; letter-spacing: -0.02em;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  h2 .badge {
+    font-size: 11px; font-weight: 700; padding: 2px 8px;
+    border-radius: 4px; background: var(--brand); color: #fff;
+    letter-spacing: 0.03em;
+  }
+
+  h3 {
+    font-size: 15px; font-weight: 700;
+    margin: 28px 0 12px;
+    color: var(--gray-800);
+  }
+
+  p { margin-bottom: 12px; font-size: 14.5px; color: var(--gray-600); }
+
+  /* ── OBJECTIVE / PRIORITY ── */
+  .objective-box {
+    background: var(--brand-light);
+    border-left: 4px solid var(--brand);
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    font-size: 14.5px;
+    margin-bottom: 24px;
+  }
+
+  .priority-list { list-style: none; }
+  .priority-list li {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 14.5px;
+  }
+  .priority-list li:last-child { border-bottom: none; }
+  .priority-num {
+    min-width: 24px; height: 24px;
+    border-radius: 50%; background: var(--brand); color: #fff;
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1px;
+  }
+  .priority-label { font-weight: 700; }
+  .priority-desc { color: var(--gray-600); }
+
+  /* ── GOOD / BAD ── */
+  .example-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+  .example-grid.single { grid-template-columns: 1fr; }
+
+  .ex-box { border-radius: 8px; padding: 14px 16px; font-size: 13.5px; }
+  .ex-box.good { background: var(--good-bg); border: 1px solid var(--good-border); }
+  .ex-box.bad  { background: var(--bad-bg);  border: 1px solid var(--bad-border); }
+
+  .ex-label {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.08em;
+    margin-bottom: 8px; display: block;
+  }
+  .ex-box.good .ex-label { color: var(--good); }
+  .ex-box.bad  .ex-label { color: var(--bad); }
+
+  .ex-box ul { list-style: none; }
+  .ex-box ul li { padding: 2px 0; }
+  .ex-box ul li::before { content: '·'; margin-right: 6px; opacity: 0.5; }
+
+  .ex-box p { font-size: 13.5px; margin: 0; color: inherit; }
+
+  /* ── PATTERN BOX ── */
+  .pattern-box {
+    background: #F5F5FF;
+    border: 1px solid #D0D0FF;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 10px 0 14px;
+    font-size: 13px;
+    color: #3333AA;
+    font-weight: 600;
+  }
+  .pattern-box span { color: var(--gray-400); font-weight: 400; margin-right: 6px; }
+
+  /* ── NOTE ── */
+  .note {
+    background: var(--note-bg);
+    border: 1px solid var(--note-border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #7A6000;
+    margin: 12px 0;
+  }
+  .note strong { color: #5A4500; }
+
+  /* ── EXCEPTION BOX ── */
+  .exception-box {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13px;
+    margin: 12px 0;
+  }
+  .exception-box .ex-title { font-weight: 700; font-size: 11px; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .exception-box ul { list-style: none; }
+  .exception-box ul li { padding: 2px 0; }
+  .exception-box ul li::before { content: '—'; margin-right: 6px; color: var(--gray-400); }
+
+  /* ── TABLE ── */
+  .tbl-wrap { overflow-x: auto; margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    background: var(--gray-100); text-align: left;
+    padding: 9px 14px; font-size: 11px; font-weight: 700;
+    color: var(--gray-600); text-transform: uppercase; letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--gray-200);
+  }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--gray-100); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td.use { color: var(--good); font-weight: 600; }
+  td.ban { color: var(--bad); }
+  td code { background: var(--gray-100); padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+
+  /* ── COMPONENT CARD ── */
+  .component-card {
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .component-header {
+    background: var(--gray-50);
+    padding: 12px 20px;
+    font-weight: 700; font-size: 14px;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .component-header .chip {
+    font-size: 10px; font-weight: 600; padding: 2px 7px;
+    border-radius: 4px; background: var(--brand-mid); color: #7A3500;
+  }
+  .component-body { padding: 16px 20px; }
+  .component-meta { display: flex; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+  .component-meta-item { font-size: 12px; }
+  .component-meta-item span { color: var(--gray-400); margin-right: 4px; }
+
+  /* ── DIALOG EXAMPLE ── */
+  .dialog-mockup {
+    position: relative;
+    background: var(--gray-100);
+    border-radius: 12px;
+    padding: 28px 20px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+    overflow: hidden;
+    margin: 12px 0;
+  }
+  .dialog-mockup::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.50);
+    border-radius: 12px;
+  }
+  .dialog-mockup::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 18px,
+      rgba(255,255,255,0.04) 18px,
+      rgba(255,255,255,0.04) 19px
+    );
+    border-radius: 12px;
+  }
+  .dialog-mockup-label {
+    position: absolute; top: 8px; left: 12px;
+    font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.5);
+    text-transform: uppercase; letter-spacing: 0.08em; z-index: 2;
+  }
+
+  /* modal.md 스펙 준수 */
+  .dialog-preview {
+    position: relative; z-index: 2;
+    background: #fff;
+    border-radius: 20px;       /* modal.md: 20px (radius/xl) */
+    padding: 0;                /* modal.md: container padding 없음 */
+    overflow: hidden;          /* modal.md: overflow hidden 필수 */
+    width: 100%; max-width: 335px; /* modal.md: width 335px */
+    box-shadow: 0 8px 32px rgba(0,0,0,0.22), 0 2px 8px rgba(0,0,0,0.1);
+  }
+  /* modal.md: content_area padding 28px 24px 24px / center / 20px 600 */
+  .dialog-preview .d-content {
+    padding: 28px 24px 24px;
+    text-align: center;
+  }
+  .dialog-preview .d-title {
+    font-size: 20px; font-weight: 600; line-height: 1.45;
+    color: #1A1A1A; margin-bottom: 0;
+  }
+  .dialog-preview .d-body {
+    font-size: 20px; font-weight: 600; line-height: 1.45;
+    color: #1A1A1A; margin: 0;
+  }
+  /* modal.md: 버튼 높이 56px, border 전혀 없음 */
+  .dialog-preview .d-btns { display: flex; height: 56px; }
+  .d-btn-secondary {
+    flex: 1;
+    background: #F2F4F7;       /* modal.md: 왼쪽 버튼 bg #F2F4F7 */
+    color: #1A1A1A;            /* modal.md: 왼쪽 버튼 color #1A1A1A */
+    border: none;              /* modal.md: border 금지 */
+    font-size: 15px; font-weight: 400; /* modal.md: weight 400 */
+    border-radius: 0 0 0 20px; /* modal.md: 왼쪽 버튼 radius */
+    cursor: default;
+  }
+  .d-btn-primary {
+    flex: 1;
+    background: #FF730D;       /* modal.md: 오른쪽 버튼 bg #FF730D */
+    color: #fff;
+    border: none;              /* modal.md: border 금지 */
+    font-size: 15px; font-weight: 700;
+    border-radius: 0 0 20px 0; /* modal.md: 오른쪽 버튼 radius */
+    cursor: default;
+  }
+
+  /* button order rule callout */
+  .btn-order-note {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--brand-light); border: 1px solid var(--brand-mid);
+    border-radius: 8px; padding: 10px 14px;
+    font-size: 12px; color: #7A3500; margin-bottom: 14px;
+  }
+  .btn-order-note .order-visual { display: flex; gap: 4px; flex-shrink: 0; }
+  .order-chip {
+    padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 700;
+  }
+  .order-chip.left { background: #F2F4F7; color: #1A1A1A; }
+  .order-chip.right { background: #FF730D; color: #fff; }
+  .order-arrow { font-size: 11px; color: var(--gray-400); align-self: center; }
+
+  /* ── PATTERN CARD ── */
+  .pattern-card {
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .pattern-card-title { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .pattern-card-struct {
+    font-size: 12px; color: var(--gray-400);
+    background: var(--gray-100); padding: 4px 10px;
+    border-radius: 4px; display: inline-block; margin-bottom: 10px;
+  }
+  .pattern-card ul { list-style: none; font-size: 13.5px; }
+  .pattern-card ul li { padding: 3px 0; color: var(--gray-600); }
+  .pattern-card ul li::before { content: '→'; margin-right: 8px; color: var(--brand); font-weight: 700; }
+
+  /* ── CHECKLIST ── */
+  .checklist { list-style: none; }
+  .checklist li {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 7px 0;
+    font-size: 14px;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .check-box {
+    width: 18px; height: 18px; border: 2px solid var(--gray-200);
+    border-radius: 4px; flex-shrink: 0; margin-top: 2px;
+  }
+
+  /* ── GENERATION ORDER ── */
+  .gen-order { list-style: none; counter-reset: step; }
+  .gen-order li {
+    counter-increment: step;
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 14.5px;
+  }
+  .gen-order li:last-child { border-bottom: none; }
+  .gen-order li::before {
+    content: counter(step);
+    min-width: 28px; height: 28px; border-radius: 50%;
+    background: var(--gray-100); color: var(--gray-600);
+    font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .gen-order li.final::before { background: var(--brand); color: #fff; }
+  .gen-note { font-size: 13px; color: var(--gray-400); margin-top: 3px; }
+
+  /* ── FORBIDDEN WORD TABLE ── */
+  td.forbidden { color: var(--bad); text-decoration: line-through; font-size: 13px; }
+  td.replace { color: var(--good); font-size: 13px; }
+
+  /* ── RULE NUMBER ── */
+  .rule-num {
+    font-size: 11px; font-weight: 700; color: var(--brand);
+    background: var(--brand-light); padding: 2px 8px; border-radius: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── TERM SECTION HEADER ── */
+  .term-section {
+    font-size: 13px; font-weight: 700;
+    color: var(--gray-600); background: var(--gray-100);
+    padding: 6px 14px; border-radius: 6px;
+    margin: 20px 0 8px;
+  }
+
+  /* scroll behavior */
+  html { scroll-behavior: smooth; }
+
+  /* ── MOBILE TOGGLE ── */
+  .nav-toggle {
+    display: none;
+    position: fixed; top: 14px; left: 14px; z-index: 200;
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--brand); color: #fff; border: none;
+    font-size: 18px; cursor: pointer;
+    align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .nav-overlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 150;
+    background: rgba(0,0,0,0.3);
+  }
+  .nav-overlay.open { display: block; }
+
+  @media (max-width: 768px) {
+    .nav-toggle { display: flex; }
+    nav {
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      z-index: 160;
+    }
+    nav.open { transform: translateX(0); }
+    main { margin-left: 0; padding: 24px 20px 60px; }
+    .example-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── MOBILE TOGGLE ── -->
+<button class="nav-toggle" id="navToggle" aria-label="메뉴 열기">☰</button>
+<div class="nav-overlay" id="navOverlay"></div>
+
+<!-- ── SIDEBAR ── -->
+<nav id="sidebar">
+  <div class="nav-logo">
+    <div class="nav-logo-mark">TL</div>
+    <div class="nav-logo-text">UX Writing<span>Guideline v1.0</span></div>
+  </div>
+
+  <div class="nav-section">Overview</div>
+  <a href="#voice-tone">Voice &amp; Tone<span class="nav-ko">보이스톤</span></a>
+  <a href="#priority">Priority<span class="nav-ko">우선순위</span></a>
+
+  <div class="nav-section">Rules</div>
+  <a href="#rule-01">해요체<span class="nav-ko">Tone</span></a>
+  <a href="#rule-02">상태+행동<span class="nav-ko">Active Voice</span></a>
+  <a href="#rule-03">긍정 표현<span class="nav-ko">Positive Writing</span></a>
+  <a href="#rule-04">캐주얼 경어<span class="nav-ko">Casual Honorific</span></a>
+  <a href="#rule-05">길이 제한<span class="nav-ko">Length</span></a>
+  <a href="#rule-06">금지어<span class="nav-ko">Forbidden Words</span></a>
+  <a href="#rule-07">명사 나열 금지<span class="nav-ko">Noun Stacking</span></a>
+  <a href="#rule-08">재사용 우선<span class="nav-ko">Reuse First</span></a>
+
+  <div class="nav-section">전용 원칙</div>
+  <a href="#rule-09">현장 문구<span class="nav-ko">Field Copy</span></a>
+  <a href="#rule-10">구매 후 안내<span class="nav-ko">Post-Purchase</span></a>
+  <a href="#rule-11">유효기간 표기<span class="nav-ko">Expiry Display</span></a>
+  <a href="#rule-12">다운로드 문구<span class="nav-ko">Download Copy</span></a>
+  <a href="#rule-13">웹↔앱 역할<span class="nav-ko">Web/App Role</span></a>
+
+  <div class="nav-section">Components</div>
+  <a href="#comp-toast" class="sub">Toast</a>
+  <a href="#comp-dialog" class="sub">Dialog</a>
+  <a href="#comp-empty" class="sub">Empty State</a>
+  <a href="#comp-button" class="sub">Button</a>
+
+  <div class="nav-section">Patterns</div>
+  <a href="#patterns">Pattern Library<span class="nav-ko">문구 패턴 모음</span></a>
+
+  <div class="nav-section">Reference</div>
+  <a href="#terminology">Terminology<span class="nav-ko">용어 통일표</span></a>
+</nav>
+
+<!-- ── MAIN ── -->
+<main>
+
+  <div class="doc-header">
+    <h1>TourLive UX Writing Guideline</h1>
+    <div class="meta">
+      <span>v1.0</span>
+      <span>2026-06-05</span>
+      <span style="color: var(--brand); font-weight:600;">투어라이브 디자인 시스템</span>
+    </div>
+  </div>
+
+  <!-- VOICE & TONE -->
+  <section id="voice-tone">
+    <h2>Voice &amp; Tone</h2>
+    <div class="objective-box">
+      투어라이브는 <strong>가이드 없이 혼자 즐기는 셀프투어 앱</strong>이다.<br>
+      여행 전 준비, 현장 사용, 구매, 다운로드 상황이 섞여 있어서 딱딱한 안내보다 친절하지만 가벼운 톤이 필요하다.
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>속성</th><th>설명</th></tr></thead>
+        <tbody>
+          <tr><td><strong>친근하다</strong></td><td>부담 없이 여행을 권하는 친구처럼</td></tr>
+          <tr><td><strong>명확하다</strong></td><td>여행지에서 헤매지 않도록 행동을 분명하게 안내</td></tr>
+          <tr><td><strong>설레게 한다</strong></td><td>여행의 기대감을 살리는 표현 선택</td></tr>
+          <tr><td><strong>간결하다</strong></td><td>이동 중에도 한 번에 이해되는 길이</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="example-grid" style="margin-top:12px;">
+      <div class="ex-box good"><span class="ex-label">GOOD</span><p>따뜻하지만 군더더기 없는 말투</p></div>
+      <div class="ex-box bad"><span class="ex-label">BAD</span><p>차갑고 기계적인 말투</p></div>
+    </div>
+  </section>
+
+  <!-- PRIORITY -->
+  <section id="priority">
+    <h2>Priority</h2>
+    <p style="margin-bottom:16px;">원칙이 충돌할 경우 상위 우선순위를 따른다.</p>
+    <ul class="priority-list">
+      <li><div class="priority-num">1</div><div><span class="priority-label">명확성</span> <span class="priority-desc">— 한 번 읽고 바로 이해되어야 한다</span></div></li>
+      <li><div class="priority-num">2</div><div><span class="priority-label">행동 유도</span> <span class="priority-desc">— 상태를 알린 뒤 해결 행동을 함께 안내한다</span></div></li>
+      <li><div class="priority-num">3</div><div><span class="priority-label">간결성</span> <span class="priority-desc">— 이동 중에 읽어도 되는 길이로 쓴다</span></div></li>
+      <li><div class="priority-num">4</div><div><span class="priority-label">긍정 표현</span> <span class="priority-desc">— 불가능보다 가능한 조건을 말한다</span></div></li>
+      <li><div class="priority-num">5</div><div><span class="priority-label">브랜드 톤</span> <span class="priority-desc">— 친근하고 캐주얼하게, 과한 경어 없이</span></div></li>
+    </ul>
+  </section>
+
+  <!-- RULES -->
+  <section id="rule-01">
+    <h2><span class="rule-num">Rule-01</span> Tone</h2>
+    <p>모든 문구는 해요체를 사용한다. 상황·맥락을 불문하고 예외 없이 적용한다.</p>
+    <div class="example-grid">
+      <div class="ex-box good">
+        <span class="ex-label">GOOD</span>
+        <ul>
+          <li>구매했어요</li>
+          <li>다운로드하고 있어요</li>
+          <li>다시 시도해 주세요</li>
+          <li>투어를 시작해요</li>
+          <li>지금은 이용할 수 없어요</li>
+        </ul>
+      </div>
+      <div class="ex-box bad">
+        <span class="ex-label">BAD</span>
+        <ul>
+          <li>구매 완료되었습니다</li>
+          <li>다운로드 중입니다</li>
+          <li>다시 시도 바랍니다</li>
+          <li>투어를 시작합니다</li>
+          <li>콘텐츠 이용이 불가합니다</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="rule-02">
+    <h2><span class="rule-num">Rule-02</span> Active Voice</h2>
+    <p>상태를 먼저 알려주고, 가능한 경우 해결 행동을 함께 안내한다.</p>
+    <div class="pattern-box"><span>Pattern</span>[상태] + [행동]</div>
+    <div class="example-grid">
+      <div class="ex-box good">
+        <span class="ex-label">GOOD</span>
+        <ul>
+          <li>다운로드가 멈췄어요. 다시 시도해 주세요.</li>
+          <li>인터넷 연결이 끊겼어요. 연결 후 다시 시도해 주세요.</li>
+          <li>사용 기간이 끝났어요. 다시 구매하면 이용할 수 있어요.</li>
+        </ul>
+      </div>
+      <div class="ex-box bad">
+        <span class="ex-label">BAD</span>
+        <ul>
+          <li>다시 다운로드해 주세요 <small>(상태 없이 행동만)</small></li>
+          <li>다운로드에 실패했습니다 <small>(상태만, 행동 없음)</small></li>
+          <li>네트워크 오류로 콘텐츠를 불러올 수 없습니다</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="rule-03">
+    <h2><span class="rule-num">Rule-03</span> Positive Writing</h2>
+    <p>사용자가 해결 가능한 상황에서는 긍정형을 사용한다. 불가능한 이유보다 가능해지는 조건을 말한다.</p>
+    <div class="example-grid">
+      <div class="ex-box good">
+        <span class="ex-label">GOOD</span>
+        <ul>
+          <li>인터넷에 연결하면 다시 이용할 수 있어요</li>
+          <li>저장 공간을 확보한 뒤 다시 다운로드해 주세요</li>
+          <li>웹에서 결제할 때 사용할 수 있어요</li>
+        </ul>
+      </div>
+      <div class="ex-box bad">
+        <span class="ex-label">BAD</span>
+        <ul>
+          <li>인터넷이 연결되지 않아 이용할 수 없어요</li>
+          <li>저장 공간이 부족해서 다운로드할 수 없습니다</li>
+          <li>쿠폰을 사용할 수 없습니다</li>
+        </ul>
+      </div>
+    </div>
+    <div class="exception-box">
+      <div class="ex-title">Exception — 명확성을 우선하는 경우</div>
+      <ul>
+        <li>결제 실패</li>
+        <li>환불 불가</li>
+        <li>사용 기한 만료</li>
+        <li>구매 제한</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="rule-04">
+    <h2><span class="rule-num">Rule-04</span> Casual Honorific</h2>
+    <p>과도한 경어를 쓰지 않는다. 투어라이브는 여행 친구처럼 도와주는 톤을 유지한다.</p>
+    <div class="example-grid">
+      <div class="ex-box good">
+        <span class="ex-label">GOOD</span>
+        <ul>
+          <li>삭제할까요?</li>
+          <li>구매할까요?</li>
+          <li>다시 다운로드할까요?</li>
+        </ul>
+      </div>
+      <div class="ex-box bad">
+        <span class="ex-label">BAD</span>
+        <ul>
+          <li>삭제하시겠어요?</li>
+          <li>구매하시겠습니까?</li>
+          <li>다시 다운로드하시겠어요?</li>
+        </ul>
+      </div>
+    </div>
+    <div class="exception-box">
+      <div class="ex-title">Exception — 정보 입력 질문</div>
+      <p style="font-size:13px; color:var(--gray-600); margin-bottom:10px;">'시'를 제거하면 어색할 경우, 정보를 주어로 바꿔 문장을 다시 쓴다.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>BAD</th><th>GOOD</th></tr></thead>
+          <tbody>
+            <tr><td>생년월일이 어떻게 되세요?</td><td class="use">생년월일을 입력해요</td></tr>
+            <tr><td>성함이 어떻게 되시나요?</td><td class="use">이름을 입력해요</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="rule-05">
+    <h2><span class="rule-num">Rule-05</span> Length</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>영역</th><th>길이 기준</th></tr></thead>
+        <tbody>
+          <tr><td>제목</td><td>20자 이하</td></tr>
+          <tr><td>본문</td><td>2문장 이하</td></tr>
+          <tr><td>버튼</td><td>권장 8자 이하 · 최대 12자 이하</td></tr>
+          <tr><td>토스트</td><td>30자 이하</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="rule-06">
+    <h2><span class="rule-num">Rule-06</span> Forbidden Words</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>금지어</th><th>대체어</th></tr></thead>
+        <tbody>
+          <tr><td class="forbidden">완료되었습니다</td><td class="replace">완료했어요 / ~했어요</td></tr>
+          <tr><td class="forbidden">처리되었습니다</td><td class="replace">처리했어요</td></tr>
+          <tr><td class="forbidden">등록되었습니다</td><td class="replace">등록했어요</td></tr>
+          <tr><td class="forbidden">실패하였습니다</td><td class="replace">실패했어요. [해결 행동]</td></tr>
+          <tr><td class="forbidden">이용 불가</td><td class="replace">지금은 이용할 수 없어요</td></tr>
+          <tr><td class="forbidden">취소 (다이얼로그 닫기)</td><td class="replace">닫기</td></tr>
+          <tr><td class="forbidden">~하시겠어요</td><td class="replace">~할까요</td></tr>
+          <tr><td class="forbidden">~하십시오</td><td class="replace">~해 주세요</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="rule-07">
+    <h2><span class="rule-num">Rule-07</span> Noun Stacking · 명사 나열 금지</h2>
+    <p>명사를 두 개 이상 이어 붙이지 않는다. 동사형으로 풀어 쓴다.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>BAD</th><th>GOOD</th></tr></thead>
+        <tbody>
+          <tr><td class="forbidden">다운로드 재시도</td><td class="replace">다시 다운로드</td></tr>
+          <tr><td class="forbidden">콘텐츠 삭제</td><td class="replace">삭제하기</td></tr>
+          <tr><td class="forbidden">쿠폰 등록 완료</td><td class="replace">쿠폰을 등록했어요</td></tr>
+          <tr><td class="forbidden">구매 내역 확인</td><td class="replace">구매 내역 보기</td></tr>
+          <tr><td class="forbidden">투어 구매 완료</td><td class="replace">투어를 구매했어요</td></tr>
+          <tr><td class="forbidden">위치 확인 요청</td><td class="replace">위치를 확인해요</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="exception-box">
+      <div class="ex-title">Exception — 리스트 아이템 상태 레이블</div>
+      <p style="font-size:13px; color:var(--gray-600); margin-bottom:10px;">상품 리스트, 다운로드 내역 리스트 등 공간이 제한된 상태 레이블은 명사형을 허용한다. 문장이 아닌 <strong>레이블 단위</strong>에만 적용.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>컨텍스트</th><th>허용 예시</th></tr></thead>
+          <tbody>
+            <tr><td>다운로드 내역 리스트</td><td class="use">다운로드 완료 · 다운로드 중 · 다운로드 실패</td></tr>
+            <tr><td>상품 리스트 상태</td><td class="use">판매 중 · 품절 · 구매 완료</td></tr>
+            <tr><td>이용권 목록</td><td class="use">사용 기간 만료 · 이용 중</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="rule-08">
+    <h2><span class="rule-num">Rule-08</span> Reuse First</h2>
+    <p>Pattern Library 또는 Terminology에 존재하는 표현이 있으면 반드시 재사용한다. 새로운 표현 생성은 최후의 수단이다.</p>
+    <div class="example-grid">
+      <div class="ex-box good">
+        <span class="ex-label">GOOD</span>
+        <ul><li>사용 기간이 끝났어요</li></ul>
+      </div>
+      <div class="ex-box bad">
+        <span class="ex-label">BAD — 새 표현 생성</span>
+        <ul>
+          <li>콘텐츠 이용 권한이 만료되었어요</li>
+          <li>서비스 이용 기간이 종료되었어요</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOURLIVE 전용 원칙 -->
+  <section id="rule-09">
+    <h2><span class="rule-num">Rule-09</span> Field Copy · 현장 문구</h2>
+    <p>여행 현장 사용자는 이동 중이거나 인터넷이 불안정할 수 있다. 문구는 한 번에 한 가지 정보만 전달한다.</p>
+    <div class="example-grid">
+      <div class="ex-box good">
+        <span class="ex-label">GOOD</span>
+        <ul>
+          <li>200m 앞이에요</li>
+          <li>오디오를 들으며 감상해요</li>
+          <li>인터넷 없이 재생하려면 먼저 다운로드해 주세요</li>
+        </ul>
+      </div>
+      <div class="ex-box bad">
+        <span class="ex-label">BAD</span>
+        <ul>
+          <li>다음 장소로 이동하시기 위해 약 200m 걸어가시면 됩니다</li>
+          <li>오디오를 들으면서 천천히 감상해보세요</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="rule-10">
+    <h2><span class="rule-num">Rule-10</span> Post-Purchase · 구매 후 안내</h2>
+    <p>구매 완료는 끝이 아니라 사용 시작점이다. 구매 후 사용자가 바로 행동할 수 있도록 안내한다.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>상황</th><th>문구</th></tr></thead>
+        <tbody>
+          <tr><td>단품 구매 완료</td><td class="use">구매했어요. 앱에서 바로 재생해 보세요</td></tr>
+          <tr><td>앱 사용 유도</td><td class="use">앱에서 다운로드하면 현장에서도 끊김 없이 재생할 수 있어요</td></tr>
+          <tr><td>다운로드 완료</td><td class="use">다운로드했어요. 오프라인에서도 즐길 수 있어요</td></tr>
+          <tr><td>투어 완주</td><td class="use">투어를 완주했어요!</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="rule-11">
+    <h2><span class="rule-num">Rule-11</span> Expiry Display · 유효기간 표기</h2>
+    <p>남은 시간에 따라 표기 형식을 전환한다. 촉박할수록 더 직관적인 단위로 바꾼다.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>조건</th><th>표기</th><th>강조</th></tr></thead>
+        <tbody>
+          <tr><td>만료까지 2일 초과</td><td class="use">yyyy.mm.dd까지</td><td>없음</td></tr>
+          <tr><td>만료까지 2일 이하</td><td class="use">nn시간 남음</td><td style="color:var(--bad);">레드 계열</td></tr>
+          <tr><td>만료까지 1시간 이하</td><td class="use">nn분 남음</td><td style="color:var(--bad);">레드 계열</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note" style="margin-top:12px;">
+      날짜 구분자는 <code>.</code> / 단위는 <code>시간</code>, <code>분</code> — <strong>H · hr · 시 금지</strong> / 강조는 색상만, 굵기 변경 없음
+    </div>
+  </section>
+
+  <section id="rule-12">
+    <h2><span class="rule-num">Rule-12</span> Download Copy · 다운로드 문구</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>상태</th><th>문구</th></tr></thead>
+        <tbody>
+          <tr><td>진행 중</td><td class="use">다운로드하고 있어요</td></tr>
+          <tr><td>완료</td><td class="use">다운로드했어요</td></tr>
+          <tr><td>실패</td><td class="use">다운로드가 멈췄어요. 다시 시도해 주세요</td></tr>
+          <tr><td>저장 공간 부족</td><td class="use">저장 공간을 확보한 뒤 다시 다운로드해 주세요</td></tr>
+          <tr><td>만료</td><td class="use">사용 기간이 끝났어요. 다시 구매하면 이용할 수 있어요</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="rule-13">
+    <h2><span class="rule-num">Rule-13</span> Web/App Role · 웹↔앱 역할</h2>
+    <p>투어라이브는 웹과 앱의 역할이 나뉘어 있어서 어디서 무엇을 할 수 있는지 명확하게 안내한다.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>상황</th><th>문구</th></tr></thead>
+        <tbody>
+          <tr><td>웹에서 쿠폰 등록</td><td class="use">쿠폰을 등록했어요. 쿠폰함에서 확인해 주세요</td></tr>
+          <tr><td>앱에서 쿠폰 안내</td><td class="use">쿠폰을 등록했어요. 웹 결제에서 사용할 수 있어요</td></tr>
+          <tr><td>이용권 등록</td><td class="use">이용권을 등록했어요. 앱에서 콘텐츠를 재생해 보세요</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- COMPONENT RULES -->
+  <section id="comp-toast">
+    <h2><span class="badge">Component</span> Toast</h2>
+    <div class="component-card">
+      <div class="component-header">Toast <span class="chip">결과 전달</span></div>
+      <div class="component-body">
+        <div class="component-meta">
+          <div class="component-meta-item"><span>형식</span>1문장</div>
+          <div class="component-meta-item"><span>원인 설명</span>금지</div>
+          <div class="component-meta-item"><span>최대 길이</span>30자</div>
+        </div>
+        <div class="example-grid">
+          <div class="ex-box good">
+            <span class="ex-label">GOOD</span>
+            <ul>
+              <li>쿠폰을 등록했어요</li>
+              <li>다운로드를 시작했어요</li>
+              <li>저장했어요</li>
+            </ul>
+          </div>
+          <div class="ex-box bad">
+            <span class="ex-label">BAD</span>
+            <ul>
+              <li>쿠폰 등록이 정상적으로 완료되었습니다</li>
+              <li>네트워크 오류로 다운로드에 실패하였습니다</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="comp-dialog">
+    <h2><span class="badge">Component</span> Dialog</h2>
+    <div class="component-card">
+      <div class="component-header">Dialog / Modal <span class="chip">확인·경고</span></div>
+      <div class="component-body">
+        <div class="tbl-wrap" style="margin-bottom:16px;">
+          <table>
+            <thead><tr><th>영역</th><th>내용</th><th>제약</th></tr></thead>
+            <tbody>
+              <tr><td>Title</td><td>현재 상황</td><td>20자 이하</td></tr>
+              <tr><td>Body</td><td>이유 + 해결 방법</td><td>2문장 이하</td></tr>
+              <tr><td>Primary Button</td><td>행동</td><td>권장 8자 / 최대 12자</td></tr>
+              <tr><td>Secondary Button</td><td><strong>닫기 고정</strong> — 취소 금지</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="btn-order-note">
+          <div class="order-visual">
+            <span class="order-chip left">닫기</span>
+            <span class="order-arrow">←→</span>
+            <span class="order-chip right">주요 액션</span>
+          </div>
+          왼쪽 버튼은 항상 <strong>닫기</strong> 고정. '취소' 금지.
+        </div>
+
+        <h3>Example</h3>
+        <div style="display:flex; gap:16px; flex-wrap:wrap;">
+          <div class="dialog-mockup" style="flex:1; min-width:260px;">
+            <span class="dialog-mockup-label">Preview</span>
+            <div class="dialog-preview">
+              <div class="d-content">
+                <div class="d-title">사용 기간이 끝났어요</div>
+              </div>
+              <div class="d-btns">
+                <button class="d-btn-secondary">닫기</button>
+                <button class="d-btn-primary">다시 구매하기</button>
+              </div>
+            </div>
+          </div>
+          <div class="dialog-mockup" style="flex:1; min-width:260px;">
+            <span class="dialog-mockup-label">Preview</span>
+            <div class="dialog-preview">
+              <div class="d-content">
+                <div class="d-title">결제에 실패했어요</div>
+              </div>
+              <div class="d-btns">
+                <button class="d-btn-secondary">닫기</button>
+                <button class="d-btn-primary">다시 시도</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="comp-empty">
+    <h2><span class="badge">Component</span> Empty State</h2>
+    <div class="component-card">
+      <div class="component-header">Empty State <span class="chip">빈 화면</span></div>
+      <div class="component-body">
+        <div class="pattern-box"><span>Pattern</span>[현재 상태] + [행동 유도]</div>
+        <div class="example-grid">
+          <div class="ex-box good">
+            <span class="ex-label">GOOD</span>
+            <ul>
+              <li>아직 다운로드한 투어가 없어요<br><small style="color:var(--good);">→ 콘텐츠를 다운로드해 보세요</small></li>
+              <li>구매한 투어가 없어요<br><small style="color:var(--good);">→ 첫 여행지를 골라볼까요?</small></li>
+              <li>검색 결과가 없어요<br><small style="color:var(--good);">→ 다른 키워드로 찾아볼게요</small></li>
+            </ul>
+          </div>
+          <div class="ex-box bad">
+            <span class="ex-label">BAD</span>
+            <ul>
+              <li>목록이 비어 있습니다</li>
+              <li>데이터가 없습니다</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="comp-button">
+    <h2><span class="badge">Component</span> Button</h2>
+    <div class="component-card">
+      <div class="component-header">Button <span class="chip">행동 유도</span></div>
+      <div class="component-body">
+        <div class="component-meta">
+          <div class="component-meta-item"><span>원칙</span>동사로 시작 / 한 가지 행동만</div>
+          <div class="component-meta-item"><span>길이</span>권장 8자 이하 · 최대 12자</div>
+        </div>
+        <div class="note"><strong>Exception:</strong> 시스템 닫기 행동은 <code>닫기</code>를 사용한다.</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>목적</th><th>버튼 문구</th></tr></thead>
+            <tbody>
+              <tr><td>닫기</td><td class="use">닫기</td></tr>
+              <tr><td>다시 시도</td><td class="use">다시 시도</td></tr>
+              <tr><td>다운로드</td><td class="use">다운로드</td></tr>
+              <tr><td>재다운로드</td><td class="use">다시 다운로드</td></tr>
+              <tr><td>구매</td><td class="use">구매하기</td></tr>
+              <tr><td>재구매</td><td class="use">다시 구매하기</td></tr>
+              <tr><td>쿠폰함 이동</td><td class="use">쿠폰함 보기</td></tr>
+              <tr><td>내 콘텐츠 이동</td><td class="use">내 콘텐츠 보기</td></tr>
+              <tr><td>앱 이동</td><td class="use">앱에서 재생</td></tr>
+              <tr><td>저장</td><td class="use">저장하기</td></tr>
+              <tr><td>삭제 확인</td><td class="use">삭제하기</td></tr>
+              <tr><td>투어 시작</td><td class="use">투어 시작하기</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PATTERN LIBRARY -->
+  <section id="patterns">
+    <h2>Pattern Library</h2>
+    <p style="margin-bottom:20px;">AI가 문구를 생성할 때 아래 패턴을 참고한다. 패턴에서 벗어날 경우 Priority 순서를 기준으로 판단한다.</p>
+
+    <div class="pattern-card">
+      <div class="pattern-card-title">구매 완료</div>
+      <div class="pattern-card-struct">[완료] + [다음 행동]</div>
+      <ul>
+        <li>구매했어요. 앱에서 바로 재생해 보세요.</li>
+        <li>이용권을 등록했어요. 앱에서 콘텐츠를 재생해 보세요.</li>
+        <li>패키지를 구매했어요. 앱에서 다운로드하면 바로 재생할 수 있어요.</li>
+      </ul>
+    </div>
+
+    <div class="pattern-card">
+      <div class="pattern-card-title">다운로드 실패</div>
+      <div class="pattern-card-struct">[상태] + [해결 방법]</div>
+      <ul>
+        <li>다운로드가 멈췄어요. 다시 시도해 주세요.</li>
+        <li>저장 공간을 확보한 뒤 다시 다운로드해 주세요.</li>
+        <li>인터넷을 연결한 뒤 다시 다운로드해 주세요.</li>
+      </ul>
+    </div>
+
+    <div class="pattern-card">
+      <div class="pattern-card-title">콘텐츠 만료</div>
+      <div class="pattern-card-struct">[현재 상태] + [다음 행동]</div>
+      <ul>
+        <li>사용 기간이 끝났어요. 다시 구매하면 이용할 수 있어요.</li>
+        <li>콘텐츠를 삭제한 뒤 다시 구매해 주세요.</li>
+      </ul>
+    </div>
+
+    <div class="pattern-card">
+      <div class="pattern-card-title">위치 권한</div>
+      <div class="pattern-card-struct">[가치 설명] + [행동]</div>
+      <ul>
+        <li>주변 투어를 추천하려면 위치 권한이 필요해요.</li>
+        <li>위치 권한을 허용해 주세요.</li>
+      </ul>
+    </div>
+
+    <div class="pattern-card">
+      <div class="pattern-card-title">오프라인 사용</div>
+      <div class="pattern-card-struct">[가능 여부] + [준비 행동]</div>
+      <ul>
+        <li>다운로드하면 인터넷 없이 재생할 수 있어요.</li>
+        <li>먼저 다운로드한 뒤 이용해 주세요.</li>
+      </ul>
+    </div>
+
+    <div class="pattern-card">
+      <div class="pattern-card-title">웹 ↔ 앱 역할 안내</div>
+      <div class="pattern-card-struct">[완료] + [어디서 무엇을 할 수 있는지]</div>
+      <ul>
+        <li>쿠폰을 등록했어요. 웹 결제에서 사용할 수 있어요.</li>
+        <li>이용권을 등록했어요. 앱에서 콘텐츠를 재생해 보세요.</li>
+        <li>구매했어요. 앱에서 다운로드하면 오프라인에서도 재생할 수 있어요.</li>
+      </ul>
+    </div>
+
+    <div class="pattern-card">
+      <div class="pattern-card-title">다운로드 상태</div>
+      <div class="pattern-card-struct">상태별 고정 문구</div>
+      <div class="tbl-wrap" style="margin-top:8px;">
+        <table>
+          <thead><tr><th>상태</th><th>문구</th></tr></thead>
+          <tbody>
+            <tr><td>진행 중</td><td class="use">다운로드하고 있어요</td></tr>
+            <tr><td>완료</td><td class="use">다운로드했어요</td></tr>
+            <tr><td>실패</td><td class="use">다운로드가 멈췄어요. 다시 시도해 주세요</td></tr>
+            <tr><td>저장 공간 부족</td><td class="use">저장 공간을 확보한 뒤 다시 다운로드해 주세요</td></tr>
+            <tr><td>만료</td><td class="use">사용 기간이 끝났어요. 다시 구매하면 이용할 수 있어요</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TERMINOLOGY -->
+  <section id="terminology">
+    <h2>Terminology</h2>
+    <p style="margin-bottom:4px;">동일한 개념은 반드시 동일한 단어를 사용한다. Terminology에 정의된 단어가 존재하면 새로운 표현을 생성하지 않는다.</p>
+
+    <div class="term-section">콘텐츠 이용</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>개념</th><th>사용</th><th>금지</th></tr></thead>
+        <tbody>
+          <tr><td>오디오 콘텐츠 이용</td><td class="use">재생하기</td><td class="ban">듣기, 플레이하기</td></tr>
+          <tr><td>비디오 콘텐츠 이용</td><td class="use">재생하기</td><td class="ban">보기, 시청하기, 플레이하기</td></tr>
+          <tr><td>전자책 이용</td><td class="use">읽기</td><td class="ban">바로보기, 열람하기</td></tr>
+          <tr><td>콘텐츠 이어서 이용</td><td class="use">이어서 재생</td><td class="ban">계속 듣기, 이어듣기</td></tr>
+          <tr><td>콘텐츠 시작</td><td class="use">재생하기</td><td class="ban">시작하기, 듣기</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="term-section">샘플 체험</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>개념</th><th>사용</th><th>금지</th></tr></thead>
+        <tbody>
+          <tr><td>샘플 체험</td><td class="use">무료듣기</td><td class="ban">샘플듣기, 미리듣기, 무료 재생, 체험하기</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">무료듣기는 샘플 체험 기능에서만 사용한다. 오디오·비디오 콘텐츠에 제공하며, 전자책에는 사용하지 않는다.</div>
+
+    <div class="term-section">구매 및 보관</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>개념</th><th>사용</th><th>금지</th></tr></thead>
+        <tbody>
+          <tr><td>콘텐츠 구매</td><td class="use">구매하기</td><td class="ban">결제하기, 구입하기</td></tr>
+          <tr><td>재구매</td><td class="use">다시 구매하기</td><td class="ban">재결제하기</td></tr>
+          <tr><td>콘텐츠 저장</td><td class="use">저장하기</td><td class="ban">찜하기, 위시리스트</td></tr>
+          <tr><td>다운로드</td><td class="use">다운로드</td><td class="ban">저장하기, 오프라인 저장</td></tr>
+          <tr><td>재다운로드</td><td class="use">다시 다운로드</td><td class="ban">재다운로드, 재저장</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="term-section">위치 및 여행</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>개념</th><th>사용</th><th>금지</th></tr></thead>
+        <tbody>
+          <tr><td>현재 위치</td><td class="use">현재 위치</td><td class="ban">내 위치, GPS 위치</td></tr>
+          <tr><td>주변 투어</td><td class="use">주변 투어</td><td class="ban">근처 투어, 인근 투어</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="term-section">이용 상태</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>개념</th><th>사용</th><th>금지</th></tr></thead>
+        <tbody>
+          <tr><td>사용 기간 만료</td><td class="use">사용 기간이 끝났어요</td><td class="ban">유효기간 초과, 기간 만료, 이용권 만료</td></tr>
+          <tr><td>다운로드 완료</td><td class="use">다운로드했어요</td><td class="ban">다운로드 완료됨</td></tr>
+          <tr><td>다운로드 진행 중</td><td class="use">다운로드하고 있어요</td><td class="ban">다운 중, 로딩 중</td></tr>
+          <tr><td>다운로드 실패</td><td class="use">다운로드가 멈췄어요</td><td class="ban">다운 실패</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="exception-box">
+      <div class="ex-title">Exception — 리스트 아이템 상태 레이블</div>
+      <p style="font-size:13px; color:var(--gray-600); margin-bottom:10px;">리스트에 표시되는 짧은 상태 레이블은 해요체 생략과 명사형을 모두 허용한다.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>컨텍스트</th><th>일반 문구·토스트</th><th>리스트 레이블 (허용)</th></tr></thead>
+          <tbody>
+            <tr><td>완료</td><td class="use">다운로드했어요</td><td style="color:var(--gray-600);">다운로드 완료</td></tr>
+            <tr><td>진행 중</td><td class="use">다운로드하고 있어요</td><td style="color:var(--gray-600);">다운로드 중</td></tr>
+            <tr><td>실패</td><td class="use">다운로드가 멈췄어요</td><td style="color:var(--gray-600);">다운로드 실패</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="term-section">웹 ↔ 앱 역할</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>개념</th><th>사용</th></tr></thead>
+        <tbody>
+          <tr><td>웹 결제</td><td class="use">웹에서 결제</td></tr>
+          <tr><td>앱 이용</td><td class="use">앱에서 재생</td></tr>
+          <tr><td>콘텐츠 확인</td><td class="use">내 콘텐츠 보기</td></tr>
+          <tr><td>쿠폰 확인</td><td class="use">쿠폰함 보기</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+
+</main>
+
+<script>
+  // Active nav highlight on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav a');
+  const sidebar = document.getElementById('sidebar');
+
+  function setActiveLink(link) {
+    navLinks.forEach(l => l.classList.remove('active'));
+    if (!link) return;
+    link.classList.add('active');
+
+    // 사이드바 자동 스크롤: 활성 항목이 보이지 않으면 스크롤
+    const linkTop = link.offsetTop;
+    const linkBottom = linkTop + link.offsetHeight;
+    const sidebarScrollTop = sidebar.scrollTop;
+    const sidebarHeight = sidebar.clientHeight;
+
+    if (linkTop < sidebarScrollTop + 40) {
+      sidebar.scrollTo({ top: linkTop - 40, behavior: 'smooth' });
+    } else if (linkBottom > sidebarScrollTop + sidebarHeight - 40) {
+      sidebar.scrollTo({ top: linkBottom - sidebarHeight + 40, behavior: 'smooth' });
+    }
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const active = document.querySelector(`nav a[href="#${entry.target.id}"]`);
+        setActiveLink(active);
+      }
+    });
+  }, { rootMargin: '-10% 0px -75% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+
+  // 페이지 하단 도달 시 마지막 섹션 활성화
+  window.addEventListener('scroll', () => {
+    const scrollBottom = window.scrollY + window.innerHeight;
+    const pageHeight = document.documentElement.scrollHeight;
+    if (scrollBottom >= pageHeight - 40) {
+      const lastLink = [...navLinks].filter(l => l.getAttribute('href')?.startsWith('#')).pop();
+      setActiveLink(lastLink);
+    }
+  }, { passive: true });
+
+  // Mobile sidebar toggle
+  const toggle = document.getElementById('navToggle');
+  const overlay = document.getElementById('navOverlay');
+
+  function openNav() {
+    sidebar.classList.add('open');
+    overlay.classList.add('open');
+    toggle.textContent = '✕';
+    toggle.setAttribute('aria-label', '메뉴 닫기');
+  }
+  function closeNav() {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('open');
+    toggle.textContent = '☰';
+    toggle.setAttribute('aria-label', '메뉴 열기');
+  }
+
+  toggle.addEventListener('click', () => {
+    sidebar.classList.contains('open') ? closeNav() : openNav();
+  });
+  overlay.addEventListener('click', closeNav);
+
+  // Close on link click (mobile)
+  navLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      if (window.innerWidth <= 768) closeNav();
+    });
+  });
+</script>
+
+<!-- ═══════════════════════════════════════════════
+     UX CHECKER BOTTOM SHEET
+════════════════════════════════════════════════ -->
+<style>
+  /* FAB */
+  .ck-fab {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    z-index: 300;
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    border-radius: 28px;
+    padding: 0 22px;
+    height: 48px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: var(--font, sans-serif);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 4px 16px rgba(255,115,13,0.35);
+    transition: background 0.15s, transform 0.15s;
+  }
+  .ck-fab:hover { background: #E5620A; transform: translateY(-2px); }
+
+  /* Backdrop */
+  #ck-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 310;
+  }
+  #ck-backdrop.open { display: block; }
+
+  /* Sheet */
+  #ck-sheet {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%) translateY(100%);
+    width: 60%;
+    min-width: 600px;
+    height: 86vh;
+    background: #F5F5F5;
+    border-radius: 20px 20px 0 0;
+    z-index: 320;
+    transition: transform 0.32s cubic-bezier(0.32,0.72,0,1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #ck-sheet.open { transform: translateX(-50%) translateY(0); }
+
+  /* Sheet header */
+  .ck-header {
+    background: #fff;
+    border-bottom: 1px solid #E5E5E5;
+    padding: 0 20px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .ck-header-title {
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ck-handle {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: #D0D0D0;
+  }
+  .ck-close {
+    background: #F2F2F2;
+    border: none;
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+  }
+  .ck-close:hover { background: #E5E5E5; }
+
+  /* Sheet body */
+  .ck-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 768px) {
+    .ck-body { grid-template-columns: 1fr; }
+    .ck-fab { bottom: 16px; right: 16px; }
+  }
+
+  /* Checker panel */
+  .ck-panel {
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid #E5E5E5;
+    overflow: hidden;
+  }
+  .ck-panel-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid #F2F2F2;
+    font-size: 13px;
+    font-weight: 700;
+    background: #F9F9F9;
+  }
+  .ck-panel-body { padding: 16px; }
+
+  /* Context chips */
+  .ck-ctx-label { font-size: 11px; font-weight: 700; color: #A0A0A0; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 7px; }
+  .ck-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .ck-chip {
+    padding: 5px 11px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    border: 1.5px solid #E5E5E5; background: #fff; color: #666;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .ck-chip:hover { border-color: var(--brand); color: var(--brand); }
+  .ck-chip.active { border-color: var(--brand); background: #FFF3EC; color: var(--brand); }
+
+  /* Textarea */
+  .ck-textarea {
+    width: 100%; min-height: 120px;
+    padding: 12px; font-family: inherit;
+    font-size: 14px; line-height: 1.7;
+    border: 1.5px solid #E5E5E5; border-radius: 8px;
+    resize: vertical; outline: none;
+    transition: border-color 0.15s;
+    color: #1A1A1A;
+  }
+  .ck-textarea:focus { border-color: var(--brand); }
+  .ck-textarea::placeholder { color: #A0A0A0; font-size: 13px; }
+  .ck-textarea-footer {
+    display: flex; justify-content: space-between;
+    margin-top: 6px; font-size: 12px; color: #A0A0A0;
+  }
+  .ck-char.warn { color: #B45309; }
+  .ck-char.error { color: #C0392B; }
+
+  /* Buttons */
+  .ck-btn-row { display: flex; gap: 8px; margin-top: 12px; }
+  .ck-btn {
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .ck-btn-primary { background: var(--brand); color: #fff; flex: 1; }
+  .ck-btn-primary:hover { background: #E5620A; }
+  .ck-btn-secondary { background: #F2F2F2; color: #666; }
+  .ck-btn-secondary:hover { background: #E5E5E5; }
+
+  /* Score */
+  .ck-score {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px; border-bottom: 1px solid #F2F2F2;
+  }
+  .ck-score-icon {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .ck-score-icon.pass { background: #F0FBF4; }
+  .ck-score-icon.warn { background: #FFFBEB; }
+  .ck-score-icon.fail { background: #FEF0EF; }
+  .ck-score-icon.empty { background: #F2F2F2; }
+  .ck-score-label { font-size: 14px; font-weight: 700; }
+  .ck-score-label.pass { color: #1A7F4B; }
+  .ck-score-label.warn { color: #B45309; }
+  .ck-score-label.fail { color: #C0392B; }
+  .ck-score-label.empty { color: #A0A0A0; }
+  .ck-score-sub { font-size: 12px; color: #A0A0A0; margin-top: 1px; }
+
+  /* Issues */
+  .ck-issues { list-style: none; }
+  .ck-issue {
+    display: flex; gap: 8px; align-items: flex-start;
+    padding: 9px 0; border-bottom: 1px solid #F2F2F2; font-size: 13px;
+  }
+  .ck-issue:last-child { border-bottom: none; }
+  .ck-badge {
+    flex-shrink: 0; padding: 2px 6px; border-radius: 4px;
+    font-size: 10px; font-weight: 700; margin-top: 1px;
+  }
+  .ck-badge.error { background: #FEF0EF; color: #C0392B; border: 1px solid #F5B7B1; }
+  .ck-badge.warning { background: #FFFBEB; color: #B45309; border: 1px solid #FCD34D; }
+  .ck-issue-desc { color: #1A1A1A; line-height: 1.5; }
+  .ck-issue-rule { font-size: 11px; color: #A0A0A0; margin-top: 2px; }
+  .ck-issue-fix { font-size: 12px; color: #1A7F4B; margin-top: 3px; font-weight: 600; }
+  .ck-issue-fix::before { content: '→ '; }
+
+  /* Suggestion */
+  .ck-suggestion {
+    background: #F0FBF4; border: 1px solid #A3E4BF;
+    border-radius: 8px; padding: 12px; margin-top: 12px;
+  }
+  .ck-suggestion-label {
+    font-size: 10px; font-weight: 800; color: #1A7F4B;
+    text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;
+  }
+  .ck-suggestion-text { font-size: 14px; line-height: 1.7; color: #1A1A1A; }
+  .ck-copy-btn {
+    margin-top: 8px; padding: 5px 11px;
+    background: #1A7F4B; color: #fff; border: none;
+    border-radius: 6px; font-size: 12px; font-weight: 600;
+    cursor: pointer;
+  }
+  .ck-copy-btn:hover { background: #166638; }
+  .ck-copy-btn.copied { background: #A0A0A0; }
+
+  /* Pattern */
+  .ck-pattern-item {
+    background: #F5F5FF; border: 1px solid #D0D0FF;
+    border-radius: 8px; padding: 10px 12px; margin-bottom: 8px;
+  }
+  .ck-pattern-title { font-size: 12px; font-weight: 700; color: #3333AA; margin-bottom: 4px; }
+  .ck-pattern-ex { font-size: 12px; color: #666; }
+  .ck-pattern-ex div::before { content: '→ '; color: var(--brand); font-weight: 700; }
+
+  /* Section title */
+  .ck-section-title {
+    font-size: 11px; font-weight: 700; color: #A0A0A0;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin: 14px 0 7px; padding-top: 12px;
+    border-top: 1px solid #F2F2F2;
+  }
+  .ck-section-title:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+
+  /* Empty / Pass */
+  .ck-empty { text-align: center; padding: 40px 16px; color: #A0A0A0; }
+  .ck-empty-icon { font-size: 32px; margin-bottom: 10px; }
+  .ck-empty-text { font-size: 13px; }
+  .ck-pass { text-align: center; padding: 28px 16px; color: #1A7F4B; }
+  .ck-pass-icon { font-size: 32px; margin-bottom: 10px; }
+  .ck-pass-text { font-size: 14px; font-weight: 600; }
+  .ck-pass-sub { font-size: 12px; color: #A0A0A0; margin-top: 4px; }
+
+  /* Component preview */
+  .ck-comp-preview {
+    background: #F9F9F9; border: 1px solid #E5E5E5;
+    border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; display: none;
+  }
+  .ck-comp-preview.visible { display: block; }
+  .ck-comp-preview-label { font-size: 10px; font-weight: 700; color: #A0A0A0; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .ck-prev-btn {
+    display: inline-flex; align-items: center;
+    background: var(--brand); color: #fff;
+    padding: 10px 20px; border-radius: 8px;
+    font-size: 14px; font-weight: 700;
+  }
+  .ck-prev-toast {
+    background: #1A1A1A; color: #fff;
+    border-radius: 8px; padding: 11px 14px;
+    font-size: 13.5px; font-weight: 500;
+  }
+  .ck-prev-empty {
+    text-align: center; padding: 16px;
+    background: #fff; border: 1px solid #E5E5E5; border-radius: 10px;
+  }
+  .ck-prev-empty-icon { font-size: 24px; margin-bottom: 6px; }
+  .ck-prev-empty-text { font-size: 13px; color: #666; line-height: 1.6; }
+</style>
+
+<!-- FAB Button -->
+<button class="ck-fab" onclick="ckOpenSheet()">
+  <span>✍️</span> UX 체커
+</button>
+
+<!-- Backdrop -->
+<div id="ck-backdrop" onclick="ckCloseSheet()"></div>
+
+<!-- Bottom Sheet -->
+<div id="ck-sheet">
+  <div class="ck-handle"></div>
+  <div class="ck-header">
+    <div class="ck-header-title">✍️ UX Writing Checker</div>
+    <button class="ck-close" onclick="ckCloseSheet()">✕</button>
+  </div>
+  <div class="ck-body">
+
+    <!-- INPUT PANEL -->
+    <div class="ck-panel">
+      <div class="ck-panel-header">문구 입력</div>
+      <div class="ck-panel-body">
+        <div class="ck-ctx-label">컨텍스트 선택</div>
+        <div class="ck-chips">
+          <div class="ck-chip active" data-ck-ctx="general">일반 문구</div>
+          <div class="ck-chip" data-ck-ctx="button">버튼</div>
+          <div class="ck-chip" data-ck-ctx="toast">토스트</div>
+          <div class="ck-chip" data-ck-ctx="dialog-title">팝업 제목</div>
+          <div class="ck-chip" data-ck-ctx="dialog-body">팝업 본문</div>
+          <div class="ck-chip" data-ck-ctx="empty">빈 상태</div>
+        </div>
+        <div class="ck-comp-preview" id="ckCompPreview">
+          <div class="ck-comp-preview-label" id="ckCompPreviewLabel"></div>
+          <div id="ckCompPreviewContent"></div>
+        </div>
+        <textarea
+          class="ck-textarea"
+          id="ckInputText"
+          placeholder="문구를 입력하세요&#10;예: 다운로드에 실패했습니다. 다시 시도해주세요."
+          oninput="ckOnInput()"
+        ></textarea>
+        <div class="ck-textarea-footer">
+          <span class="ck-char" id="ckCharCount">0자</span>
+          <span id="ckCharLimit"></span>
+        </div>
+        <div class="ck-btn-row">
+          <button class="ck-btn ck-btn-primary" onclick="ckRunAnalysis()">분석하기</button>
+          <button class="ck-btn ck-btn-secondary" onclick="ckClearAll()">초기화</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT PANEL -->
+    <div class="ck-panel" id="ckResultPanel">
+      <div class="ck-score" id="ckScore">
+        <div class="ck-score-icon empty">✏️</div>
+        <div>
+          <div class="ck-score-label empty">분석 대기 중</div>
+          <div class="ck-score-sub">문구를 입력하고 분석하기를 눌러주세요</div>
+        </div>
+      </div>
+      <div class="ck-panel-body" id="ckResultBody">
+        <div class="ck-empty">
+          <div class="ck-empty-icon">🔍</div>
+          <div class="ck-empty-text">문구를 입력하면<br>가이드라인 기준으로 분석해 드려요</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── Sheet open/close ──────────────────────────
+function ckOpenSheet() {
+  document.getElementById('ck-sheet').classList.add('open');
+  document.getElementById('ck-backdrop').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => document.getElementById('ckInputText').focus(), 350);
+}
+function ckCloseSheet() {
+  document.getElementById('ck-sheet').classList.remove('open');
+  document.getElementById('ck-backdrop').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ── Data ─────────────────────────────────────
+const CK_CONTEXT_LIMITS = {
+  'general':      { label: '일반', limit: null, sentences: null },
+  'button':       { label: '버튼', limit: 12, warn: 8, sentences: null },
+  'toast':        { label: '토스트', limit: 30, warn: 24, sentences: 1 },
+  'dialog-title': { label: '팝업 제목', limit: 20, warn: 16, sentences: null },
+  'dialog-body':  { label: '팝업 본문', limit: null, warn: null, sentences: 2 },
+  'empty':        { label: '빈 상태', limit: null, warn: null, sentences: 2 },
+};
+
+const CK_RULES = [
+  { id: 'tone-1', pattern: /완료되었습니다/g,   fix: '완료했어요',   rule: 'Rule-01 Tone',      severity: 'error',   desc: '합쇼체 → 해요체' },
+  { id: 'tone-2', pattern: /등록되었습니다/g,   fix: '등록했어요',   rule: 'Rule-01 Tone',      severity: 'error',   desc: '합쇼체 → 해요체' },
+  { id: 'tone-3', pattern: /처리되었습니다/g,   fix: '처리했어요',   rule: 'Rule-01 Tone',      severity: 'error',   desc: '합쇼체 → 해요체' },
+  { id: 'tone-4', pattern: /실패하였습니다/g,   fix: '실패했어요',   rule: 'Rule-01 Tone',      severity: 'error',   desc: '합쇼체 → 해요체' },
+  { id: 'tone-5', pattern: /시작합니다/g,       fix: '시작해요',     rule: 'Rule-01 Tone',      severity: 'error',   desc: '합쇼체 → 해요체' },
+  { id: 'tone-6', pattern: /이용합니다/g,       fix: '이용해요',     rule: 'Rule-01 Tone',      severity: 'error',   desc: '합쇼체 → 해요체' },
+  { id: 'tone-7', pattern: /([가-힣]+)합니다/g, fix: '$1해요',       rule: 'Rule-01 Tone',      severity: 'error',   desc: '합쇼체 → 해요체' },
+  { id: 'tone-8', pattern: /([가-힣]+)습니다/g, fix: '$1어요',       rule: 'Rule-01 Tone',      severity: 'error',   desc: '합쇼체 → 해요체' },
+  { id: 'tone-9', pattern: /입니다/g,           fix: '이에요',       rule: 'Rule-01 Tone',      severity: 'error',   desc: '합쇼체 → 해요체' },
+  { id: 'tone-10',pattern: /바랍니다/g,         fix: '주세요',       rule: 'Rule-01 Tone',      severity: 'error',   desc: '합쇼체 → 해요체' },
+  { id: 'hon-1',  pattern: /시겠어요/g,         fix: '할까요',       rule: 'Rule-04 Casual Honorific', severity: 'error',   desc: '과도한 경어' },
+  { id: 'hon-2',  pattern: /시겠습니까/g,       fix: '할까요',       rule: 'Rule-04 Casual Honorific', severity: 'error',   desc: '과도한 경어' },
+  { id: 'hon-3',  pattern: /하십시오/g,         fix: '해 주세요',    rule: 'Rule-06 Forbidden',        severity: 'error',   desc: '금지어' },
+  { id: 'hon-4',  pattern: /계시/g,             fix: '있',           rule: 'Rule-04 Casual Honorific', severity: 'warning', desc: '과도한 경어 → 간결하게' },
+  { id: 'hon-5',  pattern: /여쭤/g,             fix: '물어',         rule: 'Rule-04 Casual Honorific', severity: 'warning', desc: '과도한 경어' },
+  { id: 'hon-6',  pattern: /께서/g,             fix: '',             rule: 'Rule-04 Casual Honorific', severity: 'warning', desc: '과도한 경어', nofix: true },
+  { id: 'pos-1',  pattern: /이용할\s?수\s?없어요/g,     fix: '~하면 이용할 수 있어요',  rule: 'Rule-03 Positive Writing', severity: 'warning', desc: '부정형 → 가능한 조건으로', nofix: true },
+  { id: 'pos-2',  pattern: /이용할\s?수\s?없습니다/g,   fix: '~하면 이용할 수 있어요',  rule: 'Rule-03 Positive Writing', severity: 'warning', desc: '부정형 → 가능한 조건으로', nofix: true },
+  { id: 'pos-3',  pattern: /사용할\s?수\s?없어요/g,     fix: '~하면 사용할 수 있어요',  rule: 'Rule-03 Positive Writing', severity: 'warning', desc: '부정형 → 가능한 조건으로', nofix: true },
+  { id: 'pos-4',  pattern: /사용할\s?수\s?없습니다/g,   fix: '~하면 사용할 수 있어요',  rule: 'Rule-03 Positive Writing', severity: 'warning', desc: '부정형 → 가능한 조건으로', nofix: true },
+  { id: 'pos-5',  pattern: /재생할\s?수\s?없어요/g,     fix: '~하면 재생할 수 있어요',  rule: 'Rule-03 Positive Writing', severity: 'warning', desc: '부정형 → 가능한 조건으로', nofix: true },
+  { id: 'pos-6',  pattern: /다운로드할\s?수\s?없어요/g, fix: '저장 공간 확보 후 다운로드할 수 있어요', rule: 'Rule-03 Positive Writing', severity: 'warning', desc: '부정형 → 가능한 조건으로', nofix: true },
+  { id: 'pos-7',  pattern: /연결되지\s?않아요/g,        fix: '인터넷에 연결하면 다시 이용할 수 있어요', rule: 'Rule-03 Positive Writing', severity: 'warning', desc: '부정형 → 가능한 조건으로', nofix: true },
+  { id: 'pos-8',  pattern: /되지\s?않아요/g,            fix: '~하면 할 수 있어요',  rule: 'Rule-03 Positive Writing', severity: 'warning', desc: '부정형 → 가능한 조건으로', nofix: true },
+  { id: 'pos-9',  pattern: /되지\s?않습니다/g,          fix: '~하면 할 수 있어요',  rule: 'Rule-03 Positive Writing', severity: 'warning', desc: '부정형 → 가능한 조건으로', nofix: true },
+  { id: 'pos-10', pattern: /안\s?돼요/g,                fix: '~하면 할 수 있어요',  rule: 'Rule-03 Positive Writing', severity: 'warning', desc: '부정형 → 가능한 조건으로', nofix: true },
+  { id: 'pos-11', pattern: /안\s?됩니다/g,              fix: '~하면 할 수 있어요',  rule: 'Rule-03 Positive Writing', severity: 'warning', desc: '부정형 → 가능한 조건으로', nofix: true },
+  { id: 'fbd-1',  pattern: /이용\s?불가/g,      fix: '지금은 이용할 수 없어요', rule: 'Rule-06 Forbidden Words',  severity: 'error',   desc: '금지어' },
+  { id: 'fbd-2',  pattern: /취소$/g,            fix: '닫기',                    rule: 'Rule-06 Forbidden Words',  severity: 'warning', desc: '다이얼로그 닫기 버튼은 "닫기"로' },
+  { id: 'trm-1',  pattern: /들어보세요/g,       fix: '재생해 보세요',           rule: 'Terminology', severity: 'error',   desc: '앱 이용 → 재생' },
+  { id: 'trm-2',  pattern: /들을\s수\s있어요/g, fix: '재생할 수 있어요',        rule: 'Terminology', severity: 'error',   desc: '콘텐츠 이용 → 재생' },
+  { id: 'trm-3',  pattern: /들으면/g,           fix: '재생하면',                rule: 'Terminology', severity: 'warning', desc: '콘텐츠 이용 → 재생' },
+  { id: 'trm-4',  pattern: /결제하기/g,         fix: '구매하기',                rule: 'Terminology', severity: 'error',   desc: '구매 → 구매하기' },
+  { id: 'trm-5',  pattern: /구입하기/g,         fix: '구매하기',                rule: 'Terminology', severity: 'error',   desc: '구매 → 구매하기' },
+  { id: 'trm-6',  pattern: /찜하기/g,           fix: '저장하기',                rule: 'Terminology', severity: 'error',   desc: '보관 → 저장하기' },
+  { id: 'trm-7',  pattern: /위시리스트/g,       fix: '저장',                    rule: 'Terminology', severity: 'error',   desc: '보관 → 저장' },
+  { id: 'trm-8',  pattern: /내\s위치/g,         fix: '현재 위치',               rule: 'Terminology', severity: 'error',   desc: '위치 → 현재 위치' },
+  { id: 'trm-9',  pattern: /GPS\s?위치/g,       fix: '현재 위치',               rule: 'Terminology', severity: 'error',   desc: '위치 → 현재 위치' },
+  { id: 'trm-10', pattern: /미리듣기/g,         fix: '무료듣기',                rule: 'Terminology', severity: 'error',   desc: '샘플 체험 → 무료듣기' },
+  { id: 'trm-11', pattern: /샘플듣기/g,         fix: '무료듣기',                rule: 'Terminology', severity: 'error',   desc: '샘플 체험 → 무료듣기' },
+  { id: 'trm-12', pattern: /이어듣기/g,         fix: '이어서 재생',             rule: 'Terminology', severity: 'error',   desc: '이어보기 → 이어서 재생' },
+  { id: 'trm-13', pattern: /계속\s듣기/g,       fix: '이어서 재생',             rule: 'Terminology', severity: 'error',   desc: '이어보기 → 이어서 재생' },
+  { id: 'trm-14', pattern: /재다운로드/g,       fix: '다시 다운로드',           rule: 'Terminology', severity: 'error',   desc: '재다운로드 → 다시 다운로드' },
+  { id: 'trm-15', pattern: /유효기간\s?초과/g,  fix: '사용 기간이 끝났어요',    rule: 'Terminology', severity: 'error',   desc: '만료 표현' },
+  { id: 'trm-16', pattern: /이용권\s?만료/g,    fix: '사용 기간이 끝났어요',    rule: 'Terminology', severity: 'error',   desc: '만료 표현' },
+  { id: 'trm-17', pattern: /기간\s?만료/g,      fix: '사용 기간이 끝났어요',    rule: 'Terminology', severity: 'error',   desc: '만료 표현' },
+  { id: 'trm-18', pattern: /다운로드\s완료/g,   fix: '다운로드했어요 (리스트 레이블이면 허용)', rule: 'Terminology', severity: 'warning', desc: '일반 문구는 해요체. 리스트 레이블은 명사형 허용 (Rule-07 Exception)' },
+  { id: 'trm-19', pattern: /다운로드\s중/g,     fix: '다운로드하고 있어요 (리스트 레이블이면 허용)', rule: 'Terminology', severity: 'warning', desc: '일반 문구는 해요체. 리스트 레이블은 명사형 허용 (Rule-07 Exception)' },
+  { id: 'trm-20', pattern: /다운로드\s실패/g,   fix: '다운로드가 멈췄어요 (리스트 레이블이면 허용)', rule: 'Terminology', severity: 'warning', desc: '일반 문구는 해요체. 리스트 레이블은 명사형 허용 (Rule-07 Exception)' },
+  { id: 'trm-21', pattern: /근처\s투어/g,       fix: '주변 투어',               rule: 'Terminology', severity: 'error',   desc: '위치 표현' },
+  { id: 'trm-22', pattern: /인근\s투어/g,       fix: '주변 투어',               rule: 'Terminology', severity: 'error',   desc: '위치 표현' },
+  { id: 'trm-23', pattern: /앱에서\s듣기/g,     fix: '앱에서 재생',             rule: 'Terminology', severity: 'error',   desc: '앱 이용 → 앱에서 재생' },
+  { id: 'trm-24', pattern: /오프라인\s저장/g,   fix: '다운로드',                rule: 'Terminology', severity: 'error',   desc: '오프라인 저장 → 다운로드' },
+  { id: 'trm-25', pattern: /재결제/g,           fix: '다시 구매',               rule: 'Terminology', severity: 'error',   desc: '재구매 표현' },
+  { id: 'trm-26', pattern: /바로보기/g,         fix: '읽기',                    rule: 'Terminology', severity: 'error',   desc: '전자책 이용 → 읽기' },
+];
+
+const CK_PATTERNS = [
+  { name: '구매 완료', keywords: ['구매', '결제', '이용권'], struct: '[완료] + [다음 행동]',
+    examples: ['구매했어요. 앱에서 바로 재생해 보세요.', '이용권을 등록했어요. 앱에서 콘텐츠를 재생해 보세요.'] },
+  { name: '다운로드 실패', keywords: ['다운로드', '멈', '실패', '저장 공간'], struct: '[상태] + [해결 방법]',
+    examples: ['다운로드가 멈췄어요. 다시 시도해 주세요.', '저장 공간을 확보한 뒤 다시 다운로드해 주세요.'] },
+  { name: '콘텐츠 만료', keywords: ['만료', '기간', '끝'], struct: '[현재 상태] + [다음 행동]',
+    examples: ['사용 기간이 끝났어요. 다시 구매하면 이용할 수 있어요.'] },
+  { name: '위치 권한', keywords: ['위치', '권한'], struct: '[가치 설명] + [행동]',
+    examples: ['주변 투어를 추천하려면 위치 권한이 필요해요.', '위치 권한을 허용해 주세요.'] },
+  { name: '오프라인 사용', keywords: ['오프라인', '인터넷', '끊김', '연결'], struct: '[가능 여부] + [준비 행동]',
+    examples: ['다운로드하면 인터넷 없이 재생할 수 있어요.', '먼저 다운로드한 뒤 이용해 주세요.'] },
+  { name: '웹 ↔ 앱 역할', keywords: ['쿠폰', '앱에서', '웹에서', '이용권'], struct: '[완료] + [어디서 무엇을]',
+    examples: ['쿠폰을 등록했어요. 웹 결제에서 사용할 수 있어요.', '이용권을 등록했어요. 앱에서 콘텐츠를 재생해 보세요.'] },
+  { name: '다운로드 후 안내 (Rule-10)', keywords: ['다운로드했어요', '구매했어요', '완주'], struct: '[완료] + [다음 행동]',
+    examples: ['다운로드했어요. 오프라인에서도 즐길 수 있어요.', '구매했어요. 앱에서 바로 재생해 보세요.'] },
+  { name: '유효기간 표기 (Rule-11)', keywords: ['시간 남음', '분 남음', '까지'], struct: '2일 초과: yyyy.mm.dd까지 / 2일 이하: nn시간 남음 / 1시간 이하: nn분 남음',
+    examples: ['2025.08.31까지', '47시간 남음', '23분 남음'] },
+];
+
+// ── State ─────────────────────────────────────
+let ckCtx = 'general';
+
+// ── Preview config ─────────────────────────────
+const CK_PREVIEW = {
+  'general': null,
+  'button': {
+    label: '버튼에 표시되는 문구예요',
+    render: t => `<div class="ck-prev-btn">${ckEscape(t) || '버튼 문구'}</div>`
+  },
+  'toast': {
+    label: '화면 하단에 잠깐 나타나는 알림이에요',
+    render: t => `<div class="ck-prev-toast">${ckEscape(t) || '토스트 메시지'}</div>`
+  },
+  'dialog-title': {
+    label: '팝업 중앙에 굵게 표시되는 제목이에요 (최대 20자)',
+    render: t => ckModalPreview(t, '', true)
+  },
+  'dialog-body': {
+    label: '팝업 본문 영역이에요. 이유와 해결 방법을 2문장 이하로 써요',
+    render: t => ckModalPreview('', t, false)
+  },
+  'empty': {
+    label: '목록이나 콘텐츠가 없을 때 표시되는 화면이에요',
+    render: t => {
+      const lines = t.split(/\n|\//).map(l => l.trim()).filter(Boolean);
+      return `<div class="ck-prev-empty">
+        <div class="ck-prev-empty-icon">📭</div>
+        <div class="ck-prev-empty-text">
+          ${lines[0] ? ckEscape(lines[0]) : '<span style="color:#D0D0D0;">현재 상태 문구</span>'}
+          ${lines[1] ? `<br><span style="color:#A0A0A0;font-size:12px;">${ckEscape(lines[1])}</span>` : ''}
+        </div>
+      </div>`;
+    }
+  },
+};
+
+function ckModalPreview(titleTxt, bodyTxt, titleActive) {
+  const title = titleTxt ? ckEscape(titleTxt)
+    : `<span style="color:#C8C8C8;">${titleActive ? '제목을 입력해 보세요' : '팝업 제목'}</span>`;
+  const body = bodyTxt ? ckEscape(bodyTxt)
+    : (titleActive ? '' : `<span style="color:#C8C8C8;">본문을 입력해 보세요</span>`);
+  return `
+    <div style="display:flex;justify-content:center;background:rgba(0,0,0,0.25);border-radius:8px;padding:16px;">
+      <div style="background:#fff;border-radius:20px;width:100%;max-width:280px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.15);">
+        <div style="padding:22px 20px 18px;text-align:center;font-size:16px;font-weight:600;line-height:1.45;color:#1A1A1A;">
+          ${title}
+          ${body ? `<div style="font-size:13px;font-weight:400;color:#666;margin-top:8px;line-height:1.6;">${body}</div>` : ''}
+        </div>
+        <div style="display:flex;height:52px;">
+          <button style="flex:1;background:#F2F4F7;border:none;font-size:14px;font-weight:400;color:#1A1A1A;border-radius:0 0 0 20px;cursor:default;">닫기</button>
+          <button style="flex:1;background:#FF730D;border:none;font-size:14px;font-weight:700;color:#fff;border-radius:0 0 20px 0;cursor:default;">확인하기</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── Init chips ─────────────────────────────────
+document.querySelectorAll('.ck-chip[data-ck-ctx]').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.ck-chip[data-ck-ctx]').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    ckCtx = chip.dataset.ckCtx;
+    ckUpdateCharCount();
+    ckUpdatePreview();
+    const txt = document.getElementById('ckInputText').value;
+    if (txt.trim()) ckRunAnalysis();
+  });
+});
+
+document.getElementById('ckInputText').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.metaKey) ckRunAnalysis();
+});
+
+function ckOnInput() { ckUpdateCharCount(); ckUpdatePreview(); }
+
+function ckUpdatePreview() {
+  const config = CK_PREVIEW[ckCtx];
+  const preview = document.getElementById('ckCompPreview');
+  if (!config) { preview.classList.remove('visible'); return; }
+  const txt = document.getElementById('ckInputText').value;
+  document.getElementById('ckCompPreviewLabel').textContent = config.label;
+  document.getElementById('ckCompPreviewContent').innerHTML = config.render(txt);
+  preview.classList.add('visible');
+}
+
+function ckUpdateCharCount() {
+  const txt = document.getElementById('ckInputText').value;
+  const len = txt.length;
+  const ctx = CK_CONTEXT_LIMITS[ckCtx];
+  const el = document.getElementById('ckCharCount');
+  const limitEl = document.getElementById('ckCharLimit');
+  el.textContent = `${len}자`;
+  el.className = 'ck-char';
+  if (ctx.limit) {
+    limitEl.textContent = `권장 ${ctx.warn}자 / 최대 ${ctx.limit}자`;
+    if (len > ctx.limit) el.classList.add('error');
+    else if (len > ctx.warn) el.classList.add('warn');
+  } else { limitEl.textContent = ''; }
+}
+
+function ckClearAll() {
+  document.getElementById('ckInputText').value = '';
+  ckUpdateCharCount();
+  document.getElementById('ckScore').innerHTML = `
+    <div class="ck-score-icon empty">✏️</div>
+    <div><div class="ck-score-label empty">분석 대기 중</div><div class="ck-score-sub">문구를 입력하고 분석하기를 눌러주세요</div></div>`;
+  document.getElementById('ckResultBody').innerHTML = `
+    <div class="ck-empty"><div class="ck-empty-icon">🔍</div><div class="ck-empty-text">문구를 입력하면<br>가이드라인 기준으로 분석해 드려요</div></div>`;
+  document.getElementById('ckCompPreview').classList.remove('visible');
+}
+
+// ── Analysis ──────────────────────────────────
+function ckRunAnalysis() {
+  const text = document.getElementById('ckInputText').value.trim();
+  if (!text) return;
+  const issues = ckDetectIssues(text);
+  const suggestion = ckBuildSuggestion(text, issues);
+  const patterns = ckMatchPatterns(text);
+  const lengthIssues = ckCheckLength(text, ckCtx);
+  const allIssues = [...issues, ...lengthIssues];
+  ckRenderScore(allIssues);
+  ckRenderResult(allIssues, suggestion, patterns, text);
+}
+
+function ckDetectIssues(text) {
+  const found = [], seen = new Set();
+
+  // 오타 검출: 단독 자음/모음
+  const typoRe = /[ㄱ-ㅎㅏ-ㅣ]/g;
+  let typoMatch;
+  while ((typoMatch = typoRe.exec(text)) !== null) {
+    const ch = typoMatch[0];
+    const isConsonant = ch >= 'ㄱ' && ch <= 'ㅎ';
+    const key = `typo:${ch}:${typoMatch.index}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      found.push({
+        id: `typo-${typoMatch.index}`,
+        severity: 'error',
+        matched: ch,
+        desc: `단독 ${isConsonant ? '자음' : '모음'} — 미완성 글자(오타)`,
+        rule: '오타 검출',
+        fixText: null,
+        nofix: true,
+      });
+    }
+  }
+
+  for (const rule of CK_RULES) {
+    const re = new RegExp(rule.pattern.source, rule.pattern.flags);
+    let match;
+    while ((match = re.exec(text)) !== null) {
+      const key = `${rule.id}:${match[0]}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      found.push({
+        ...rule,
+        matched: match[0],
+        fixText: rule.nofix ? null : match[0].replace(new RegExp(rule.pattern.source, rule.pattern.flags), rule.fix),
+      });
+    }
+  }
+  found.push(...ckDetectDdayIssues(text));
+  return found;
+}
+
+function ckDetectDdayIssues(text) {
+  const issues = [];
+  if (/\d{4}-\d{2}-\d{2}/.test(text)) {
+    issues.push({ severity: 'error', matched: text.match(/\d{4}-\d{2}-\d{2}/)[0], rule: 'Pattern 유효기간', desc: '날짜 구분자는 . 사용', fixText: text.match(/\d{4}-\d{2}-\d{2}/)[0].replace(/-/g, '.') });
+  }
+  if (/\d{4}\.\d{2}\.\d{2}(?!까지)/.test(text)) {
+    issues.push({ severity: 'error', matched: text.match(/\d{4}\.\d{2}\.\d{2}/)[0], rule: 'Pattern 유효기간', desc: '날짜 뒤에 "까지" 필요', fixText: text.match(/\d{4}\.\d{2}\.\d{2}/)[0] + '까지' });
+  }
+  const mTime = text.match(/(\d+시간)\s?남았[아어]?요?/);
+  if (mTime) issues.push({ severity: 'error', matched: mTime[0], rule: 'Pattern 유효기간', desc: '유효기간 표기는 해요체 생략', fixText: mTime[1] + ' 남음' });
+  const mMin = text.match(/(\d+분)\s?남았[아어]?요?/);
+  if (mMin) issues.push({ severity: 'error', matched: mMin[0], rule: 'Pattern 유효기간', desc: '유효기간 표기는 해요체 생략', fixText: mMin[1] + ' 남음' });
+  return issues;
+}
+
+function ckCheckLength(text, ctx) {
+  const issues = [];
+  const ctxDef = CK_CONTEXT_LIMITS[ctx];
+  if (ctxDef.limit && text.length > ctxDef.limit) {
+    issues.push({ severity: 'error', desc: `${ctxDef.label} 문구가 너무 길어요`, rule: 'Rule-05 Length', matched: `${text.length}자`, fixHint: `최대 ${ctxDef.limit}자 이하로 줄여주세요` });
+  } else if (ctxDef.warn && text.length > ctxDef.warn) {
+    issues.push({ severity: 'warning', desc: `${ctxDef.label} 문구가 권장 길이를 초과했어요`, rule: 'Rule-05 Length', matched: `${text.length}자`, fixHint: `권장 ${ctxDef.warn}자 이하로 줄여보세요` });
+  }
+  if (ctxDef.sentences) {
+    const sentences = text.split(/[.!?。]\s*/).filter(s => s.trim().length > 0);
+    if (sentences.length > ctxDef.sentences) {
+      issues.push({ severity: 'warning', desc: `${ctxDef.label} 문구는 ${ctxDef.sentences}문장 이하가 좋아요`, rule: 'Rule-05 Length', matched: `현재 ${sentences.length}문장` });
+    }
+  }
+  return issues;
+}
+
+function ckBuildSuggestion(text, issues) {
+  let result = text;
+  for (const issue of issues) {
+    if (!issue.fixText || !issue.pattern) continue;
+    result = result.replace(new RegExp(issue.pattern.source, issue.pattern.flags), issue.fix);
+  }
+  return result;
+}
+
+function ckMatchPatterns(text) {
+  return CK_PATTERNS.filter(p => p.keywords.some(kw => text.includes(kw)));
+}
+
+// ── Render ────────────────────────────────────
+function ckRenderScore(issues) {
+  const errors = issues.filter(i => i.severity === 'error').length;
+  const warnings = issues.filter(i => i.severity === 'warning').length;
+  let status, icon, label, sub;
+  if (issues.length === 0) {
+    status = 'pass'; icon = '✅'; label = '가이드라인 통과'; sub = '모든 규칙을 만족해요';
+  } else if (errors > 0) {
+    status = 'fail'; icon = '❌'; label = `오류 ${errors}개${warnings > 0 ? `, 경고 ${warnings}개` : ''}`; sub = '수정이 필요한 항목이 있어요';
+  } else {
+    status = 'warn'; icon = '⚠️'; label = `경고 ${warnings}개`; sub = '검토해 볼 항목이 있어요';
+  }
+  document.getElementById('ckScore').innerHTML = `
+    <div class="ck-score-icon ${status}">${icon}</div>
+    <div><div class="ck-score-label ${status}">${label}</div><div class="ck-score-sub">${sub}</div></div>`;
+}
+
+function ckRenderResult(issues, suggestion, patterns, originalText) {
+  const body = document.getElementById('ckResultBody');
+  const errors = issues.filter(i => i.severity === 'error');
+  const warnings = issues.filter(i => i.severity === 'warning');
+
+  if (issues.length === 0 && patterns.length === 0) {
+    body.innerHTML = `<div class="ck-pass"><div class="ck-pass-icon">🎉</div><div class="ck-pass-text">모든 가이드라인을 통과했어요!</div><div class="ck-pass-sub">투어라이브 UX 라이팅 기준에 적합해요</div></div>`;
+    return;
+  }
+
+  let html = '';
+  if (errors.length > 0) {
+    html += `<div class="ck-section-title">오류 — 반드시 수정</div><ul class="ck-issues">`;
+    errors.forEach(i => { html += ckRenderIssue(i); });
+    html += `</ul>`;
+  }
+  if (warnings.length > 0) {
+    html += `<div class="ck-section-title">경고 — 검토 권장</div><ul class="ck-issues">`;
+    warnings.forEach(i => { html += ckRenderIssue(i); });
+    html += `</ul>`;
+  }
+  if (suggestion !== originalText) {
+    html += `
+      <div class="ck-section-title">수정 제안</div>
+      <div class="ck-suggestion">
+        <div class="ck-suggestion-label">AUTO FIX</div>
+        <div class="ck-suggestion-text">${ckEscape(suggestion)}</div>
+        <button class="ck-copy-btn" onclick="ckCopySuggestion(this, '${ckEscapeAttr(suggestion)}')">복사하기</button>
+      </div>`;
+  }
+  if (patterns.length > 0) {
+    html += `<div class="ck-section-title">관련 패턴 참고</div>`;
+    patterns.forEach(p => {
+      html += `<div class="ck-pattern-item"><div class="ck-pattern-title">${p.name} <span style="font-weight:400;color:#888;font-size:11px;">${p.struct}</span></div><div class="ck-pattern-ex">${p.examples.map(e => `<div>${e}</div>`).join('')}</div></div>`;
+    });
+  }
+  body.innerHTML = html;
+}
+
+function ckRenderIssue(issue) {
+  return `<li class="ck-issue">
+    <span class="ck-badge ${issue.severity}">${issue.severity === 'error' ? '오류' : '경고'}</span>
+    <div>
+      <div class="ck-issue-desc"><strong>"${issue.matched}"</strong> — ${issue.desc || ''}</div>
+      <div class="ck-issue-rule">${issue.rule}</div>
+      ${issue.fixText ? `<div class="ck-issue-fix">${issue.fixText}</div>` : ''}
+      ${!issue.fixText && issue.fix && issue.nofix ? `<div class="ck-issue-fix" style="color:#B45309;">예시: ${issue.fix}</div>` : ''}
+      ${issue.fixHint ? `<div class="ck-issue-fix">${issue.fixHint}</div>` : ''}
+    </div>
+  </li>`;
+}
+
+function ckEscape(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function ckEscapeAttr(str) {
+  return str.replace(/'/g,"\\'").replace(/"/g,'&quot;').replace(/\n/g,'\\n');
+}
+function ckCopySuggestion(btn, text) {
+  navigator.clipboard.writeText(text.replace(/\\n/g, '\n')).then(() => {
+    btn.textContent = '복사됐어요!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '복사하기'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+ckUpdateCharCount();
+</script>
+</body>
+</html>
