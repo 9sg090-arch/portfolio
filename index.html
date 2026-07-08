@@ -729,6 +729,43 @@ section { padding: 120px 40px; max-width: 1200px; margin: 0 auto; }
 .modal-close button:hover { background: rgba(255,255,255,0.15); }
 .modal-close .project-num { font-size: 13px; color: var(--text-secondary); font-weight: 600; }
 
+.modal-section-nav {
+  position: sticky; top: 76px; z-index: 9;
+  display: flex; gap: 8px; overflow-x: auto;
+  margin: 0 -40px 40px;
+  padding: 14px 40px;
+  background: rgba(20,20,20,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  cursor: grab;
+}
+.modal-section-nav::-webkit-scrollbar { display: none; }
+.modal-section-nav.dragging { cursor: grabbing; user-select: none; }
+.modal-section-nav button {
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 13px; font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  white-space: nowrap;
+}
+.modal-section-nav button:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.modal-section-nav button.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
 .modal-content { padding: 48px 40px 80px; }
 .modal-content h2 {
   font-size: 32px; font-weight: 800; letter-spacing: -1px;
@@ -736,6 +773,12 @@ section { padding: 120px 40px; max-width: 1200px; margin: 0 auto; }
 }
 .modal-content .subtitle {
   font-size: 15px; color: var(--text-secondary); margin-bottom: 40px;
+}
+.modal-content .role-tag {
+  display: inline-flex; align-items: center;
+  font-size: 12px; font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 12px;
 }
 .modal-content .meta-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -753,7 +796,79 @@ section { padding: 120px 40px; max-width: 1200px; margin: 0 auto; }
 }
 .modal-content .meta-item .value { font-size: 14px; font-weight: 600; }
 
-.modal-section { margin-bottom: 48px; }
+.stat-chip-row {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 20px;
+}
+.stat-chip {
+  display: inline-flex; align-items: center;
+  font-size: 12px; font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border-radius: 100px;
+  padding: 5px 14px;
+}
+
+.user-voice-block {
+  display: flex; flex-wrap: wrap; gap: 16px;
+  margin-bottom: 24px;
+}
+.user-voice-bubble {
+  flex: 1 1 160px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  text-align: center;
+}
+.user-voice-emoji {
+  display: block;
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
+.flow-diagram { margin-top: 24px; }
+.flow-diagram-title {
+  font-size: 13px; font-weight: 700; color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+.flow-row {
+  display: flex; align-items: stretch; gap: 8px;
+}
+.flow-step {
+  flex: 1 1 0;
+  min-width: 0;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 13px; font-weight: 600;
+  color: var(--text);
+  white-space: normal;
+  text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.flow-step.warn {
+  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(248, 113, 113, 0.06);
+}
+.flow-warn-tag {
+  display: block;
+  font-size: 10px; font-weight: 700;
+  color: #f87171;
+  margin-top: 4px;
+}
+.flow-arrow {
+  display: flex; align-items: center;
+  color: var(--text-secondary);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.modal-section { margin-bottom: 48px; scroll-margin-top: 140px; }
 .modal-section h3 {
   font-size: 18px; font-weight: 700; margin-bottom: 16px;
   display: flex; align-items: center; gap: 10px;
@@ -1304,7 +1419,7 @@ section { padding: 120px 40px; max-width: 1200px; margin: 0 auto; }
 
 /* --- SUMMARY CARD --- */
 .summary-card {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+  display: grid; grid-template-columns: 1fr; gap: 1px;
   background: var(--border);
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -1326,9 +1441,6 @@ section { padding: 120px 40px; max-width: 1200px; margin: 0 auto; }
   font-weight: 500;
 }
 
-@media (max-width: 768px) {
-  .summary-card { grid-template-columns: 1fr; }
-}
 
 .result-highlight {
   padding: 24px;
@@ -1853,37 +1965,54 @@ const modalData = {
     num: '01',
     title: '다운로드 경험 개선으로 사용법 문의 줄이기',
     subtitle: '구매 후 다운로드가 필요한 서비스 구조를 사용자가 놓치지 않도록 안내 흐름과 상태 표현을 정리해 관련 CS를 줄인 프로젝트',
-    meta: [
-      { label: '기간', value: '3개월' },
-      { label: '역할', value: 'UX 설계 · 화면 디자인' },
-      { label: '협업', value: 'Flutter 개발자' },
-    ],
+    roleTag: 'UX 설계 · 화면 디자인',
     summary: {
-      problem: '사용자는 구매 후 무엇을 해야 하는지 알기 어려웠다.',
-      cause: '구매 완료와 나의 콘텐츠 화면이 "이미 이용 가능"한 상태처럼 보였다.',
+      problem: '구매 완료 후 바로 이용 가능하다고 기대한 사용자와, 사전 다운로드가 필요한 서비스 구조 사이에 간극',
       goal: '필수 다운로드 단계를 사용 흐름 안에서 자연스럽게 인지시킨다.'
     },
     sections: [
       {
         icon: '&#x26A0;',
-        title: '문제 정의',
-        html: `<p>서비스 특성상 콘텐츠 이용 전 다운로드가 필수였지만, 사용자는 상품 구매를 완료하면 바로 콘텐츠를 들을 수 있을 것이라고 기대했습니다. 이 차이 때문에 구매 이후 다음 행동을 이해하지 못했고, 다운로드 위치와 방법을 묻는 CS가 반복적으로 발생했습니다.</p>
-        <p style="margin-top:16px;">문제는 기능의 부재보다 <strong>다음 행동을 알려주는 경험의 부재</strong>에 가까웠습니다. 구매 완료 직후에는 앱에서 무엇을 해야 하는지, 나의 콘텐츠 화면에서는 어떤 콘텐츠가 다운로드 전인지, 사용자는 스스로 추론해야 했습니다.</p>
-        <ul style="margin-top:16px;">
-          <li>다운로드는 어디서 하나요?</li>
-          <li>다운로드를 해야 하나요?</li>
-          <li>다운로드는 어떻게 하나요?</li>
-        </ul>`
+        title: '문제 정의/발견',
+        navLabel: '문제 정의/발견',
+        html: `<h4 style="font-size:16px;font-weight:700;margin:0 0 12px;color:var(--text);">문제 발견</h4>
+        <div class="user-voice-block">
+          <div class="user-voice-bubble"><span class="user-voice-emoji">🙋</span>다운로드는 어디서 하나요?</div>
+          <div class="user-voice-bubble"><span class="user-voice-emoji">😡</span>현장에서 다운로드가 느려요</div>
+          <div class="user-voice-bubble"><span class="user-voice-emoji">🙋‍♀️</span>다운로드는 어떻게 하나요?</div>
+        </div>
+        <div class="stat-chip-row" style="margin-top:16px;">
+          <span class="stat-chip">사용법 문의 주 평균 7.25건</span>
+          <span class="stat-chip">전체 문의 중 약 31%</span>
+        </div>
+        <p>CS 채널을 확인했을 때 다운로드와 사용법 관련 문의가 반복적으로 접수되고 있었습니다. 문의 내용은 단순 오류보다 서비스 이용 절차를 묻는 질문이 빈번했습니다.</p>
+        <h4 style="font-size:16px;font-weight:700;margin:32px 0 12px;color:var(--text);">문제 정의</h4>
+        <div class="flow-diagram">
+          <div class="flow-diagram-title">1. 사용자 기대 흐름</div>
+          <div class="flow-row">
+            <div class="flow-step">웹/앱에서 콘텐츠 구매</div>
+            <div class="flow-arrow">&#8594;</div>
+            <div class="flow-step">바로 이용</div>
+          </div>
+        </div>
+        <div class="flow-diagram">
+          <div class="flow-diagram-title">2. 실제 이용 흐름</div>
+          <div class="flow-row">
+            <div class="flow-step">웹/앱 구매</div>
+            <div class="flow-arrow">&#8594;</div>
+            <div class="flow-step warn">다운로드<span class="flow-warn-tag">인지 부족 구간</span></div>
+            <div class="flow-arrow">&#8594;</div>
+            <div class="flow-step">이용</div>
+          </div>
+        </div>
+        <p style="margin-top:24px;">서비스 특성상 콘텐츠 이용 전 다운로드가 필수였지만, 사용자는 상품 구매를 완료하면 바로 콘텐츠를 들을 수 있을 것이라고 기대했습니다. 이 차이 때문에 구매 이후 다음 행동을 이해하지 못했고, 다운로드 위치와 방법을 묻는 CS가 반복적으로 발생했습니다.</p>
+        <p style="margin-top:16px;">문제는 기능의 부재보다 <strong style="color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:1px;">다음 행동을 알려주는 경험의 부재</strong>에 가까웠습니다. 구매 완료 직후에는 앱에서 무엇을 해야 하는지, 나의 콘텐츠 화면에서는 어떤 콘텐츠가 다운로드 전인지, 사용자는 스스로 추론해야 했습니다.</p>`
       },
       {
         icon: '&#x1F50D;',
         title: '기존 화면 분석',
-        html: `<div class="result-highlight" style="margin-bottom:24px;">
-          <p style="font-size:14px;color:var(--text);font-weight:600;margin-bottom:4px;">핵심 문제</p>
-          <p>화면이 구매내역 확인에 가까운 구조였기 때문에, 사용자는 "구매 완료 = 이용 가능"으로 인식했고 다운로드라는 필수 단계가 존재한다는 사실 자체를 놓치고 있었습니다.</p>
-        </div>
-
-        <p>기존 <strong>나의 콘텐츠</strong>는 사용자가 콘텐츠를 바로 실행하는 곳처럼 보였지만, 실제로는 다운로드를 위해 상세 화면까지 한 번 더 이동해야 하는 구조였습니다.</p>
+        navLabel: '기존 화면 분석',
+        html: `<p>기존 <strong>나의 콘텐츠</strong>는 사용자가 콘텐츠를 바로 실행하는 곳처럼 보였지만, 실제로는 다운로드를 위해 상세 화면까지 한 번 더 이동해야 하는 구조였습니다.</p>
 
         <p>이 화면은 다음 구조적 문제와 연결되어 있었습니다.</p>
 
@@ -1908,8 +2037,21 @@ const modalData = {
       },
       {
         icon: '&#x2728;',
-        title: '나의 콘텐츠 — Before & After',
-        html: `<p>사용 흐름은 상세 화면으로 들어가야 다운로드할 수 있는 구조에서, 나의 콘텐츠 안에서 바로 다운로드를 실행하는 구조로 줄였습니다.</p>
+        title: '개선 내용',
+        navLabel: '개선 내용',
+        html: `<h4 style="font-size:16px;font-weight:700;margin:0 0 12px;color:var(--text);">개선 방향 요약</h4>
+        <ul>
+          <li>구매 완료 직후 앱 이동과 다운로드 필요성을 안내</li>
+          <li>나의 콘텐츠 탭을 구매내역이 아닌 다운로드 상태 중심으로 재정의</li>
+          <li>다운로드 전 / 진행 중 / 완료 상태별로 가능한 액션을 분리</li>
+          <li>여행지 네트워크 상황을 반영한 사전 다운로드 문구 설계</li>
+          <li>사용자가 CS로 묻던 내용을 화면 안에서 먼저 확인할 수 있도록 구조화</li>
+        </ul>
+        <div class="result-highlight" style="margin-top:24px;">
+          <p style="font-size:14px;color:var(--text);font-weight:600;margin-bottom:4px;">설계 포인트</p>
+          <p>사용자가 문의하기 전에 화면 안에서 답을 찾을 수 있도록, 상태명보다 행동 단서를 우선했습니다. 다운로드가 필요한 콘텐츠에는 다운로드 버튼을, 완료된 콘텐츠에는 재생과 목록 진입을 노출해 다음 단계가 화면에서 바로 이어지도록 했습니다.</p>
+        </div>
+        <p style="margin-top:24px;">사용 흐름은 상세 화면으로 들어가야 다운로드할 수 있는 구조에서, 나의 콘텐츠 안에서 바로 다운로드를 실행하는 구조로 줄였습니다.</p>
         <div class="download-flow-compare">
           <div class="download-flow-card before">
             <div class="download-flow-title">As-is 사용 플로우 <span>우회 필요</span></div>
@@ -1949,31 +2091,8 @@ const modalData = {
           </div>
         </div>
         <p style="margin-top:16px;">탭 구조를 줄이고 <strong>나의 콘텐츠</strong> 안에서 다운로드 보관함과 콘텐츠 상태를 바로 확인할 수 있도록 정리했습니다. 콘텐츠 목록은 구매내역이 아니라 다운로드 상태를 기준으로 보이도록 바꾸었고, 썸네일 영역에는 다운로드, 재생, 목록 등 현재 가능한 액션을 직접적으로 드러냈습니다.</p>
-        <div class="result-highlight" style="margin-top:24px;">
-          <p style="font-size:14px;color:var(--text);font-weight:600;margin-bottom:4px;">설계 포인트</p>
-          <p>사용자가 문의하기 전에 화면 안에서 답을 찾을 수 있도록, 상태명보다 행동 단서를 우선했습니다. 다운로드가 필요한 콘텐츠에는 다운로드 버튼을, 완료된 콘텐츠에는 재생과 목록 진입을 노출해 다음 단계가 화면에서 바로 이어지도록 했습니다.</p>
-        </div>`
-      },
-      {
-        icon: '&#x1F4F1;',
-        title: '구매 완료 후 다운로드 안내 플로우',
-        html: `<div class="compare-block">
-          <div class="compare-item">
-            <div class="compare-label after">QR 안내</div>
-            <img src="assets/web_purchase_complete_qr.png" alt="QR">
-          </div>
-          <div class="compare-item">
-            <div class="compare-label after">다운로드 유도</div>
-            <img src="assets/web_to_app_download_flow.png" alt="Download flow">
-          </div>
-        </div>
-        <p style="margin-top:16px;">웹에서 구매를 완료한 뒤 앱에서 콘텐츠를 미리 다운로드하도록 유도하는 플로우입니다. 구매 완료 화면에서 바로 앱으로 이동할 수 있는 QR 안내를 제공하고, 앱에서는 여행 전 다운로드를 권장하는 이유를 함께 설명했습니다.</p>
-        <p style="margin-top:16px;">여행지에서는 다운로드가 느리거나 불가능할 수 있다는 맥락을 함께 안내해, 사용자가 <em>왜 지금 다운로드해야 하는지</em> 이해할 수 있도록 했습니다. 단순 안내 문구가 아니라 구매 직후의 기대를 다음 행동으로 전환하는 장치로 설계했습니다.</p>`
-      },
-      {
-        icon: '&#x25A3;',
-        title: '상태별 액션 시안',
-        html: `<p>다운로드 여부를 사용자가 해석하지 않도록, 콘텐츠 카드의 상태와 버튼을 한 쌍으로 설계했습니다. 같은 위치에서 다음 행동이 바뀌도록 구성해 사용자는 화면을 옮겨 다니지 않고도 다운로드 전, 진행 중, 완료 상태를 이해할 수 있습니다.</p>
+        <h4 style="font-size:16px;font-weight:700;margin:32px 0 12px;color:var(--text);">명확한 상태 제공</h4>
+        <p>다운로드 여부를 사용자가 해석하지 않도록, 콘텐츠 카드의 상태와 버튼을 한 쌍으로 설계했습니다. 같은 위치에서 다음 행동이 바뀌도록 구성해 사용자는 화면을 옮겨 다니지 않고도 다운로드 전, 진행 중, 완료 상태를 이해할 수 있습니다.</p>
         <div class="download-state-grid">
           <div class="download-state-card">
             <div class="download-state-label">다운로드 전</div>
@@ -1993,19 +2112,26 @@ const modalData = {
         </div>`
       },
       {
-        icon: '&#x1F3AF;',
-        title: '개선 방향 요약',
-        html: `<ul>
-          <li>구매 완료 직후 앱 이동과 다운로드 필요성을 안내</li>
-          <li>나의 콘텐츠 탭을 구매내역이 아닌 다운로드 상태 중심으로 재정의</li>
-          <li>다운로드 전 / 진행 중 / 완료 상태별로 가능한 액션을 분리</li>
-          <li>여행지 네트워크 상황을 반영한 사전 다운로드 문구 설계</li>
-          <li>사용자가 CS로 묻던 내용을 화면 안에서 먼저 확인할 수 있도록 구조화</li>
-        </ul>`
+        icon: '&#x1F4F1;',
+        title: '더 나아가기',
+        navLabel: '더 나아가기',
+        html: `<div class="compare-block">
+          <div class="compare-item">
+            <div class="compare-label after">QR 안내</div>
+            <img src="assets/web_purchase_complete_qr.png" alt="QR">
+          </div>
+          <div class="compare-item">
+            <div class="compare-label after">다운로드 유도</div>
+            <img src="assets/web_to_app_download_flow.png" alt="Download flow">
+          </div>
+        </div>
+        <p style="margin-top:16px;">웹에서 구매를 완료한 뒤 앱에서 콘텐츠를 미리 다운로드하도록 유도하는 플로우입니다. 구매 완료 화면에서 바로 앱으로 이동할 수 있는 QR 안내를 제공하고, 앱에서는 여행 전 다운로드를 권장하는 이유를 함께 설명했습니다.</p>
+        <p style="margin-top:16px;">여행지에서는 다운로드가 느리거나 불가능할 수 있다는 맥락을 함께 안내해, 사용자가 <em>왜 지금 다운로드해야 하는지</em> 이해할 수 있도록 했습니다. 단순 안내 문구가 아니라 구매 직후의 기대를 다음 행동으로 전환하는 장치로 설계했습니다.</p>`
       },
       {
         icon: '&#x1F4CA;',
         title: '결과',
+        navLabel: '결과',
         html: `<p>개선 전 CS 채널에는 "다운로드는 어디서 하나요", "다운로드를 해야 하나요", "다운로드는 어떻게 하나요"처럼 서비스 구조 자체를 묻는 <strong>사용법 문의</strong>가 매주 꾸준히 접수되고 있었습니다. 개선 효과는 이 사용법 문의의 주 평균 추이로 확인했습니다.</p>
 
         <div class="cs-chart-wrap" style="margin-top:20px;">
@@ -2062,6 +2188,7 @@ const modalData = {
       {
         icon: '&#x26A0;',
         title: '문제 정의',
+        navLabel: '문제 정의',
         html: `<p>기존 플레이어는 영상 콘텐츠 기준의 인터페이스를 중심으로 설계되어 있었습니다. 하지만 실제 서비스에서는 오디오 타입의 트랙도 함께 제공하고 있었고, 오디오 트랙에서는 이미지 자료, 스크립트, 댓글, 지도 등 트랙에 연결된 기능을 함께 탐색해야 했습니다.</p>
         <ul style="margin-top:16px;">
           <li>영상 중심 UI가 오디오 콘텐츠에도 그대로 적용</li>
@@ -2078,6 +2205,7 @@ const modalData = {
       {
         icon: '&#x1F9ED;',
         title: '핵심 결정',
+        navLabel: '핵심 결정',
         html: `<p>개선의 기준을 콘텐츠 타입이 아니라 <strong>현재 재생 중인 트랙</strong>으로 잡았습니다. 오디오와 비디오를 각각 다른 화면으로 풀기보다, 사용자가 어떤 콘텐츠를 듣거나 보더라도 같은 방식으로 재생하고 탐색할 수 있는 공통 구조를 우선했습니다.</p>
         <ul style="margin-top:16px;">
           <li>오디오/비디오를 별도 경험으로 나누지 않고 공통 플레이어 구조로 통합</li>
@@ -2089,6 +2217,7 @@ const modalData = {
       {
         icon: '&#x2728;',
         title: '플레이어 시안 모음',
+        navLabel: '플레이어 시안 모음',
         html: `<p>정량 수치 대신 화면 구조의 변화를 보여주기 위해 As-is와 To-be 시안을 모아 비교했습니다. 이 섹션에서는 스타일 변화보다 <strong>정보가 어디에 놓였고, 사용자가 어떤 행동을 발견할 수 있는지</strong>를 중심으로 볼 수 있게 정리했습니다.</p>
         <div class="player-screen-gallery">
           <div class="player-screen-card">
@@ -2143,6 +2272,7 @@ const modalData = {
       {
         icon: '&#x1F50D;',
         title: '결정의 근거',
+        navLabel: '결정의 근거',
         html: `<p>투어라이브의 플레이어는 단순 재생 도구가 아니라 여행지의 맥락을 따라가며 듣고, 보고, 위치를 확인하는 화면입니다. 그래서 재생 컨트롤만 정리하는 것보다 트랙에 연결된 자료와 액션을 함께 발견할 수 있게 만드는 것이 더 중요했습니다.</p>
         <ul style="margin-top:16px;">
           <li>오디오 가이드에서도 사진 자료는 장소 이해를 돕는 핵심 콘텐츠임</li>
@@ -2154,6 +2284,7 @@ const modalData = {
       {
         icon: '&#x1F4CA;',
         title: '결과',
+        navLabel: '결과',
         html: `<ul>
           <li>콘텐츠 타입별로 달라지던 재생 경험을 공통 구조로 통일</li>
           <li>분산되어 있던 댓글, 스크립트, 지도 기능을 현재 트랙 맥락 안으로 재배치</li>
@@ -2178,6 +2309,7 @@ const modalData = {
       {
         icon: '&#x26A0;',
         title: '문제 정의',
+        navLabel: '문제 정의',
         html: `<p>팀 내 디자이너가 1명인 상황에서 간단한 화면 시안도 디자이너의 작업 대기열에 의존해야 했습니다. AI를 활용해 화면 초안을 만들 수는 있었지만, 디자인 규칙이 구조화되어 있지 않으면 AI가 매번 다른 컴포넌트, 다른 스타일, 다른 화면 구성을 제안하는 문제가 있었습니다.</p>
         <ul style="margin-top:16px;">
           <li>디자이너 1명 — 간단한 시안도 대기 시간 발생</li>
@@ -2189,6 +2321,7 @@ const modalData = {
       {
         icon: '&#x1F4C4;',
         title: '정리한 문서 구조',
+        navLabel: '정리한 문서 구조',
         html: `<p>디자인 문서를 4개 축으로 나눠 정리했습니다. 전역 가이드와 토큰이 기준을 잡고, 그 위에 컴포넌트별 규칙 16개가 실제 화면 조합 단위를 담당합니다.</p>
 
         <div class="doc-diagram">
@@ -2252,6 +2385,7 @@ const modalData = {
       {
         icon: '&#x1F3AF;',
         title: '개선 방향',
+        navLabel: '개선 방향',
         html: `<ul>
           <li>AI가 읽을 수 있는 전역 디자인 가이드 작성</li>
           <li>디자인 토큰을 읽기 전용 기준으로 설정 (AI 수정 방지)</li>
@@ -2264,6 +2398,7 @@ const modalData = {
       {
         icon: '&#x1F9E9;',
         title: '화면 조립기 구현',
+        navLabel: '화면 조립기 구현',
         html: `<p>정리한 디자인 문서(가이드, 토큰, 컴포넌트 규칙, UX Writing 기준)를 실제로 적용해볼 수 있도록, 컴포넌트를 드래그해 화면을 조립하는 <strong>화면 조립기</strong>를 직접 만들었습니다.</p>
         <a class="tool-link-btn" href="시안%20생성기/화면조립기.html" target="_blank" rel="noopener noreferrer">&#x1F9E9; 화면 조립기 직접 써보기 &rarr;</a>
         <ul style="margin-top:16px;">
@@ -2277,6 +2412,7 @@ const modalData = {
       {
         icon: '&#x270F;',
         title: 'UX Writing 체커',
+        navLabel: 'UX Writing 체커',
         html: `<p>화면 안의 문구도 같은 기준으로 검증할 수 있도록, 조립기 안에 <strong>UX Writing 체커</strong>를 함께 만들었습니다. 버튼, 토스트, 팝업 제목/본문, 빈 상태 등 문맥을 선택하면 그 문맥에 맞는 규칙으로 입력한 문구를 분석합니다.</p>
         <ul style="margin-top:16px;">
           <li>금지 용어와 대체 표현을 자동으로 감지 (예: "재다운로드" → "다시 다운로드", "오프라인 저장" → "다운로드")</li>
@@ -2288,6 +2424,7 @@ const modalData = {
       {
         icon: '&#x1F4CA;',
         title: '결과',
+        navLabel: '결과',
         html: `<ul>
           <li>AI 결과물이 이전보다 더 일관되게 생성</li>
           <li>개발자가 디자인을 하나하나 지정해야 하는 부담 감소</li>
@@ -2301,31 +2438,57 @@ const modalData = {
   }
 };
 
+function scrollToModalSection(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 function openModal(key) {
   const d = modalData[key];
   document.getElementById('modal-num').textContent = 'Project ' + d.num;
 
-  let html = `<h2>${d.title}</h2><p class="subtitle">${d.subtitle}</p>`;
-  if (d.summary) {
-    html += `<div class="summary-card">
-      <div class="summary-item"><div class="summary-label problem">문제</div><div class="summary-value">${d.summary.problem}</div></div>
-      <div class="summary-item"><div class="summary-label cause">원인</div><div class="summary-value">${d.summary.cause}</div></div>
-      <div class="summary-item"><div class="summary-label goal">목표</div><div class="summary-value">${d.summary.goal}</div></div>
-    </div>`;
+  const navSections = d.sections
+    .map((s, i) => ({ ...s, id: `ms-${key}-${i}` }))
+    .filter(s => s.navLabel);
+
+  let html = '';
+  if (d.roleTag) {
+    html += `<span class="role-tag">${d.roleTag}</span>`;
   }
-  html += '<div class="meta-grid">';
-  d.meta.forEach(m => {
-    html += `<div class="meta-item"><div class="label">${m.label}</div><div class="value">${m.value}</div></div>`;
-  });
-  html += '</div>';
-  d.sections.forEach(s => {
-    html += `<div class="modal-section"><h3><span class="icon">${s.icon}</span>${s.title}</h3>${s.html}</div>`;
+  html += `<h2>${d.title}</h2><p class="subtitle">${d.subtitle}</p>`;
+  if (navSections.length) {
+    html += '<div class="modal-section-nav">';
+    navSections.forEach(s => {
+      html += `<button data-target="${s.id}" onclick="scrollToModalSection('${s.id}')">${s.navLabel}</button>`;
+    });
+    html += '</div>';
+  }
+  if (d.summary) {
+    html += '<div class="summary-card">';
+    html += `<div class="summary-item"><div class="summary-label problem">문제</div><div class="summary-value">${d.summary.problem}</div></div>`;
+    if (d.summary.cause) {
+      html += `<div class="summary-item"><div class="summary-label cause">원인</div><div class="summary-value">${d.summary.cause}</div></div>`;
+    }
+    html += `<div class="summary-item"><div class="summary-label goal">목표</div><div class="summary-value">${d.summary.goal}</div></div>`;
+    html += '</div>';
+  }
+  if (d.meta && d.meta.length) {
+    html += '<div class="meta-grid">';
+    d.meta.forEach(m => {
+      html += `<div class="meta-item"><div class="label">${m.label}</div><div class="value">${m.value}</div></div>`;
+    });
+    html += '</div>';
+  }
+  d.sections.forEach((s, i) => {
+    html += `<div class="modal-section" id="ms-${key}-${i}"><h3><span class="icon">${s.icon}</span>${s.title}</h3>${s.html}</div>`;
   });
   document.getElementById('modal-body').innerHTML = html;
 
   document.getElementById('overlay').classList.add('active');
   document.getElementById('modal').classList.add('active');
   document.body.style.overflow = 'hidden';
+
+  setupModalSectionObserver(navSections);
 
   // animate CS bars
   setTimeout(() => {
@@ -2337,13 +2500,82 @@ function openModal(key) {
   }, 200);
 }
 
+let modalSectionObserver = null;
+function setupModalSectionObserver(navSections) {
+  if (modalSectionObserver) {
+    modalSectionObserver.disconnect();
+    modalSectionObserver = null;
+  }
+  if (!navSections.length) return;
+
+  const buttons = {};
+  navSections.forEach(s => {
+    const btn = document.querySelector(`.modal-section-nav button[data-target="${s.id}"]`);
+    if (btn) buttons[s.id] = btn;
+  });
+
+  modalSectionObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      Object.values(buttons).forEach(b => b.classList.remove('active'));
+      const btn = buttons[entry.target.id];
+      if (btn) btn.classList.add('active');
+    });
+  }, {
+    root: document.getElementById('modal'),
+    rootMargin: '-140px 0px -60% 0px',
+    threshold: 0
+  });
+
+  navSections.forEach(s => {
+    const el = document.getElementById(s.id);
+    if (el) modalSectionObserver.observe(el);
+  });
+}
+
 function closeModal() {
   document.getElementById('overlay').classList.remove('active');
   document.getElementById('modal').classList.remove('active');
   document.body.style.overflow = '';
+  if (modalSectionObserver) {
+    modalSectionObserver.disconnect();
+    modalSectionObserver = null;
+  }
 }
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// --- Drag-to-scroll for section nav (mouse users; touch already swipes natively) ---
+(function() {
+  let nav = null, startX = 0, startScroll = 0, dragging = false, moved = false;
+  document.addEventListener('mousedown', e => {
+    const target = e.target.closest('.modal-section-nav');
+    if (!target) return;
+    nav = target;
+    dragging = true;
+    moved = false;
+    startX = e.pageX;
+    startScroll = nav.scrollLeft;
+    nav.classList.add('dragging');
+  });
+  document.addEventListener('mousemove', e => {
+    if (!dragging || !nav) return;
+    const dx = e.pageX - startX;
+    if (Math.abs(dx) > 4) moved = true;
+    nav.scrollLeft = startScroll - dx;
+  });
+  document.addEventListener('mouseup', () => {
+    if (nav) nav.classList.remove('dragging');
+    dragging = false;
+  });
+  document.addEventListener('click', e => {
+    if (moved && e.target.closest('.modal-section-nav')) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    moved = false;
+  }, true);
+})();
 </script>
 </body>
 </html>
