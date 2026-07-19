@@ -869,6 +869,64 @@ section { padding: 120px 40px; max-width: 1200px; margin: 0 auto; }
   font-size: 16px;
   flex-shrink: 0;
 }
+.flow-step.key {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+.flow-key-tag {
+  display: block;
+  font-size: 10px; font-weight: 700;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+/* vertical, equal-height flow comparison */
+.flow-compare-vert {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  align-items: stretch; margin-top: 20px;
+}
+.flow-compare-vert .flow-diagram {
+  margin-top: 0;
+  display: flex; flex-direction: column;
+}
+.flow-col {
+  display: flex; flex-direction: column; align-items: stretch;
+  gap: 8px; flex: 1;
+}
+.flow-col .flow-step { flex: 1 1 0; }
+.flow-arrow-v {
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-secondary); font-size: 16px; flex-shrink: 0;
+}
+
+/* --- PROBLEM DEFINITION: 3-step hierarchy --- */
+.pd-block { margin-top: 40px; }
+.pd-block:first-child { margin-top: 0; }
+.pd-block + .pd-block {
+  padding-top: 40px;
+  border-top: 1px solid var(--border);
+}
+.pd-eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--text-secondary);
+  margin-bottom: 14px;
+}
+.pd-headline {
+  font-size: 17px; font-weight: 700; line-height: 1.6;
+  color: var(--text); margin: 0 0 20px;
+}
+.pd-accent {
+  color: var(--accent);
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 1px;
+}
+.pd-caption {
+  font-size: 12px; color: var(--text-secondary); margin-top: 4px;
+}
+.pd-note {
+  font-size: 15px; color: var(--text-secondary);
+  line-height: 1.7; margin-top: 20px;
+}
 
 .modal-section {
   display: grid; grid-template-columns: 1fr 3fr; gap: 32px;
@@ -1165,6 +1223,129 @@ section { padding: 120px 40px; max-width: 1200px; margin: 0 auto; }
   .doc-file-grid { grid-template-columns: repeat(2, 1fr); }
   .doc-group-grid { grid-template-columns: 1fr; }
 }
+/* role-first document card */
+.doc-file-role {
+  font-size: 14px; font-weight: 800; color: var(--text);
+  margin-bottom: 6px; letter-spacing: -0.01em;
+}
+.doc-file-name.sub {
+  font-size: 11px; font-weight: 600; color: var(--text-secondary);
+  font-family: monospace; opacity: 0.7; margin-top: 8px; margin-bottom: 0;
+}
+
+/* --- PROJECT 3 (AI) shared blocks --- */
+.ai-point {
+  font-size: 20px; font-weight: 800; line-height: 1.55;
+  color: var(--text); margin: 0 0 24px; letter-spacing: -0.01em;
+}
+.ai-point .hl { color: var(--accent); }
+.ai-cards { display: grid; gap: 12px; margin: 20px 0; }
+.ai-cards.cols-2 { grid-template-columns: 1fr 1fr; }
+.ai-cards.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.ai-card {
+  padding: 16px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); background: rgba(255,255,255,0.025);
+}
+.ai-card-num {
+  font-size: 12px; font-weight: 800; color: var(--text-secondary);
+  font-family: monospace; margin-bottom: 8px;
+}
+.ai-card-title {
+  font-size: 14px; font-weight: 800; color: var(--text);
+  margin-bottom: 8px; line-height: 1.5;
+}
+.ai-card-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.65; }
+
+/* text error cards (AI before) */
+.ai-errata { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+.ai-errata-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 12px 14px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); background: rgba(255,255,255,0.02);
+  font-size: 13px; color: var(--text-secondary); line-height: 1.5;
+}
+.ai-errata-mark { color: #e07a7a; font-weight: 800; flex-shrink: 0; }
+
+/* markdown-style rule document */
+.ai-doc {
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: #0d0d0d; overflow: hidden; margin: 20px 0;
+}
+.ai-doc-head {
+  display: flex; align-items: center; gap: 6px;
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+}
+.ai-doc-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.14); }
+.ai-doc-file { font-family: monospace; font-size: 12px; font-weight: 700; color: #fbbf24; margin-left: 8px; }
+.ai-doc-tag {
+  margin-left: auto; font-size: 10px; font-weight: 800; letter-spacing: 0.5px;
+  color: var(--text-secondary); background: rgba(255,255,255,0.06);
+  border-radius: 100px; padding: 3px 9px;
+}
+.ai-doc-body { padding: 4px 0; }
+.ai-doc-row {
+  display: grid; grid-template-columns: 92px 1fr; gap: 14px;
+  padding: 11px 16px; border-top: 1px solid rgba(255,255,255,0.04);
+  font-size: 13px; line-height: 1.6;
+}
+.ai-doc-row:first-child { border-top: none; }
+.ai-doc-key { font-family: monospace; font-weight: 800; color: var(--text); font-size: 12px; }
+.ai-doc-val { color: var(--text-secondary); }
+
+/* qualitative check lists */
+.ai-clist { display: flex; flex-direction: column; gap: 9px; margin: 4px 0 0; }
+.ai-clist-item {
+  position: relative; padding-left: 22px;
+  font-size: 13px; color: var(--text-secondary); line-height: 1.55;
+}
+.ai-clist-item::before { position: absolute; left: 0; top: -1px; font-weight: 800; font-size: 13px; }
+.ai-clist.neg .ai-clist-item::before { content: '\2715'; color: #e07a7a; }
+.ai-clist.pos .ai-clist-item::before { content: '\2713'; color: var(--accent); }
+
+/* scope chips */
+.ai-scope { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.ai-scope-chip {
+  font-size: 12px; font-weight: 700; color: var(--text-secondary);
+  border: 1px solid var(--border); background: rgba(255,255,255,0.03);
+  border-radius: 100px; padding: 6px 12px;
+}
+
+/* UX writing checker flow */
+.ai-uxw { margin: 20px 0; display: flex; flex-direction: column; gap: 6px; }
+.ai-uxw-step {
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.025); padding: 14px 16px;
+}
+.ai-uxw-step.detect { border-color: rgba(224,122,122,0.3); background: rgba(224,122,122,0.05); }
+.ai-uxw-step.suggest { border-color: rgba(34,197,94,0.3); background: var(--accent-dim); }
+.ai-uxw-label {
+  font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--text-secondary); margin-bottom: 6px;
+}
+.ai-uxw-step.suggest .ai-uxw-label { color: var(--accent); }
+.ai-uxw-text { font-size: 14px; color: var(--text); font-weight: 600; line-height: 1.5; }
+.ai-uxw-basis { font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
+.ai-uxw-arrow { text-align: center; color: var(--text-secondary); font-size: 14px; }
+
+/* next-verification (planned) block */
+.ai-next {
+  border: 1px dashed var(--border); border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.015); padding: 16px 18px; margin-top: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.ai-next-item {
+  position: relative; padding-left: 20px;
+  font-size: 13.5px; color: var(--text-secondary); line-height: 1.6;
+}
+.ai-next-item::before { content: '\2192'; position: absolute; left: 0; color: var(--text-secondary); font-weight: 700; }
+
+@media (max-width: 768px) {
+  .ai-cards.cols-2, .ai-cards.cols-3 { grid-template-columns: 1fr; }
+  .ai-errata { grid-template-columns: 1fr; }
+  .ai-doc-row { grid-template-columns: 1fr; gap: 4px; }
+  .ai-point { font-size: 18px; }
+}
 .shot-pin-tooltip {
   position: absolute;
   bottom: calc(100% + 10px);
@@ -1455,8 +1636,13 @@ section { padding: 120px 40px; max-width: 1200px; margin: 0 auto; }
   display: flex; align-items: center; gap: 14px;
 }
 .cs-bar-label {
-  font-size: 12px; color: var(--text-secondary);
-  min-width: 80px; font-weight: 500;
+  font-size: 12px; color: var(--text);
+  min-width: 92px; font-weight: 600;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.cs-bar-sub {
+  font-size: 10px; color: var(--text-secondary); font-weight: 500;
+  letter-spacing: 0.2px;
 }
 .cs-bar-track {
   flex: 1; height: 10px;
@@ -1774,7 +1960,7 @@ footer {
     </div>
 
     <p class="hero-statement">
-      <span class="dim">투어라이브에서<br>다음 행동이 끊어지는 지점을 발견하여<br></span><span class="hero-keyword" onclick="openModal('download')" onmouseenter="showOverlay('download')" onmouseleave="hideOverlay()">문의를 줄이고<span class="kw-chip">약 45% 감소</span><span class="kw-preview">다운로드 경험 개선 →</span></span><span class="dim">,<br>다양한 콘텐츠 타입을 </span><span class="hero-keyword" onclick="openModal('player')" onmouseenter="showOverlay('player')" onmouseleave="hideOverlay()">일관된 경험<span class="kw-chip">구조 재정의</span><span class="kw-preview">플레이어 UI 개선 →</span></span><span class="dim">으로 제공하기 위해 플레이어를 개선했으며,<br></span><span class="dim">1인 디자이너 환경에서도 </span><span class="hero-keyword" onclick="openModal('ai')" onmouseenter="showOverlay('ai')" onmouseleave="hideOverlay()">누구나 시안을 만들 수 있는 시스템<span class="kw-chip">AI 활용 문서화</span><span class="kw-preview">AI 디자인 문서화 →</span></span><span class="dim">을 구축했습니다.</span>
+      <span class="dim">투어라이브에서<br>다음 행동이 끊어지는 지점을 발견하여<br></span><span class="hero-keyword" onclick="openModal('download')" onmouseenter="showOverlay('download')" onmouseleave="hideOverlay()">문의를 줄이고<span class="kw-chip">약 40% 감소</span><span class="kw-preview">다운로드 경험 개선 →</span></span><span class="dim">,<br>다양한 콘텐츠 타입을 </span><span class="hero-keyword" onclick="openModal('player')" onmouseenter="showOverlay('player')" onmouseleave="hideOverlay()">일관된 경험<span class="kw-chip">구조 재정의</span><span class="kw-preview">플레이어 UI 개선 →</span></span><span class="dim">으로 제공하기 위해 플레이어를 개선했으며,<br></span><span class="dim">1인 디자이너 환경에서도 </span><span class="hero-keyword" onclick="openModal('ai')" onmouseenter="showOverlay('ai')" onmouseleave="hideOverlay()">누구나 시안을 만들 수 있는 시스템<span class="kw-chip">AI 활용 문서화</span><span class="kw-preview">AI 디자인 문서화 →</span></span><span class="dim">을 구축했습니다.</span>
     </p>
 
     <button class="hero-more-btn" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">
@@ -1794,7 +1980,7 @@ footer {
   <div class="project-card reveal" onclick="openModal('download')">
     <div class="project-card-inner">
       <div class="number">01</div>
-      <h3>다운로드 문의를 45% 줄인 구매 후 사용 흐름 개선</h3>
+      <h3>구매 후 흐름을 개선해 다운로드 문의 40% 감소</h3>
       <p class="desc">구매 후 다운로드가 필요한 구조를 사용자가 놓치지 않도록 안내 흐름과 상태 표현을 정리했습니다.</p>
       <div class="arrow-hint">자세히 보기 &rarr;</div>
       <div class="project-sticker download" aria-hidden="true">⬇️</div>
@@ -1805,7 +1991,7 @@ footer {
   <div class="project-card reveal" onclick="openModal('player')">
     <div class="project-card-inner">
       <div class="number">02</div>
-      <h3>비디오 중심 플레이어를 트랙 중심 구조로 재정의</h3>
+      <h3>콘텐츠 유형을 아우르는 트랙 중심 플레이어 설계</h3>
       <p class="desc">오디오와 비디오를 같은 기준으로 탐색할 수 있도록 현재 재생 중인 트랙 중심으로 화면을 재구성했습니다.</p>
       <div class="arrow-hint">자세히 보기 &rarr;</div>
       <div class="project-sticker player" aria-hidden="true">▶️</div>
@@ -1816,23 +2002,25 @@ footer {
   <div class="project-card reveal" onclick="openModal('ai')">
     <div class="project-card-inner">
       <div class="number">03</div>
-      <h3>AI가 일관된 시안을 만들도록 디자인 규칙 문서화</h3>
+      <h3>AI도 이해할 수 있는 디자인 규칙 시스템 구축</h3>
       <p class="desc">컴포넌트 규칙과 UX Writing 기준을 AI와 개발자가 함께 읽을 수 있는 문서 구조로 정리했습니다.</p>
       <div class="arrow-hint">자세히 보기 &rarr;</div>
       <div class="project-sticker ai" aria-hidden="true">✨</div>
     </div>
   </div>
 
-  <!-- Project 4: Benefit (Coupon · All-pass · Invite code) -->
+  <!-- Project 4: Benefit (Coupon · All-pass · Invite code) — 목록에서 숨김 처리 (내용 준비 중). 복원 시 아래 주석 해제. -->
+  <!--
   <div class="project-card reveal" onclick="openModal('benefit')">
     <div class="project-card-inner">
       <div class="number">04</div>
-      <h3>흩어져 있던 쿠폰·올패스·초대코드를 하나의 혜택 흐름으로 통합</h3>
+      <h3>세 가지 혜택 코드를 하나의 입력 흐름으로 통합</h3>
       <p class="desc">각각 다른 화면과 입력 방식으로 나뉘어 있던 혜택 코드를 단일 입력 흐름으로 통합했습니다.</p>
       <div class="arrow-hint">자세히 보기 &rarr;</div>
       <div class="project-sticker benefit" aria-hidden="true">🎟️</div>
     </div>
   </div>
+  -->
 
   <div class="experience-more reveal">
     <div class="experience-more-head">
@@ -2060,51 +2248,57 @@ const modalData = {
         icon: '&#x26A0;',
         title: '문제 정의/발견',
         navLabel: '문제 정의/발견',
-        html: `<h4 style="font-size:16px;font-weight:700;margin:0 0 12px;color:var(--text);">문제 발견</h4>
-        <div class="problem-stat-grid">
-          <div class="problem-stat-card">
-            <div class="problem-stat-num"><span>주간</span> 7.25<span>건</span></div>
-            <div class="problem-stat-label">사용법 문의 주 평균 건수</div>
+        html: `<div class="pd-block">
+          <div class="pd-eyebrow">01 · 실제 문의</div>
+          <h4 class="pd-headline">구매 후 무엇을 해야 하는지 묻는 문의가 반복됐습니다.</h4>
+          <div class="user-voice-block">
+            <div class="user-voice-bubble"><span class="user-voice-emoji">🙋‍♀️</span>콘텐츠를 재생하려면 먼저 다운로드해야 하나요?</div>
+            <div class="user-voice-bubble"><span class="user-voice-emoji">🙋‍♂️</span>결제했는데 트랙에 자물쇠가 보여요.</div>
+            <div class="user-voice-bubble"><span class="user-voice-emoji">🙋</span>구매한 콘텐츠는 어디서 다운로드하나요?</div>
           </div>
-          <div class="problem-stat-card">
-            <div class="problem-stat-num">31<span>%</span></div>
-            <div class="problem-stat-label">전체 CS 문의 중 사용법 문의 비중</div>
+          <div class="pd-caption">2026년 5월 15일 배포 전 CS 문의를 익명화해 재구성</div>
+        </div>
+
+        <div class="pd-block">
+          <div class="pd-eyebrow">02 · 기대와 실제 흐름</div>
+          <h4 class="pd-headline">사용자는 구매하면 바로 이용할 수 있다고 기대했습니다.</h4>
+          <div class="flow-compare-vert">
+            <div class="flow-diagram">
+              <div class="flow-diagram-title">사용자 기대</div>
+              <div class="flow-col">
+                <div class="flow-step">콘텐츠 구매</div>
+                <div class="flow-arrow-v">&#8595;</div>
+                <div class="flow-step">바로 이용</div>
+              </div>
+            </div>
+            <div class="flow-diagram">
+              <div class="flow-diagram-title">실제 서비스</div>
+              <div class="flow-col">
+                <div class="flow-step">콘텐츠 구매</div>
+                <div class="flow-arrow-v">&#8595;</div>
+                <div class="flow-step key">앱에서 다운로드<span class="flow-key-tag">인지하지 못한 필수 단계</span></div>
+                <div class="flow-arrow-v">&#8595;</div>
+                <div class="flow-step">이용</div>
+              </div>
+            </div>
           </div>
+          <p class="pd-note">서비스는 이용 전 다운로드가 필요했지만, 화면은 구매와 이용 사이에 필요한 이 단계를 충분히 설명하지 못했습니다.</p>
         </div>
-        <div class="user-voice-block" style="margin-top:16px;">
-          <div class="user-voice-bubble"><span class="user-voice-emoji">🙋</span>다운로드는 어디서 하나요?</div>
-          <div class="user-voice-bubble"><span class="user-voice-emoji">😡</span>현장에서 다운로드가 느려요</div>
-          <div class="user-voice-bubble"><span class="user-voice-emoji">🙋‍♀️</span>다운로드는 어떻게 하나요?</div>
-        </div>
-        <p>CS 채널을 확인했을 때 다운로드와 사용법 관련 문의가 반복적으로 접수되고 있었습니다. 문의 내용은 단순 오류보다 서비스 이용 절차를 묻는 질문이 빈번했습니다.</p>
-        <h4 style="font-size:16px;font-weight:700;margin:32px 0 12px;color:var(--text);">문제 정의</h4>
-        <p style="margin-top:16px;">문제는 기능의 부재보다 <strong style="color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:1px;">다음 행동을 알려주는 경험의 부재</strong>에 가까웠습니다.</p>
-        <div class="flow-diagram" style="margin-top:24px;">
-          <div class="flow-diagram-title">1. 사용자 기대 흐름</div>
-          <div class="flow-row">
-            <div class="flow-step">웹/앱에서 콘텐츠 구매</div>
-            <div class="flow-arrow">&#8594;</div>
-            <div class="flow-step">바로 이용</div>
+
+        <div class="pd-block">
+          <div class="pd-eyebrow">03 · 핵심 문제 정의</div>
+          <div class="result-highlight">
+            <p style="font-size:14px;color:var(--text);font-weight:600;margin-bottom:4px;">핵심 문제</p>
+            <p>문제는 기능의 부재가 아니라, <span class="pd-accent">다음 행동을 알려주는 경험의 부재</span>였습니다.</p>
           </div>
-        </div>
-        <div class="flow-diagram">
-          <div class="flow-diagram-title">2. 실제 이용 흐름</div>
-          <div class="flow-row">
-            <div class="flow-step">웹/앱 구매</div>
-            <div class="flow-arrow">&#8594;</div>
-            <div class="flow-step warn">다운로드<span class="flow-warn-tag">인지 부족 구간</span></div>
-            <div class="flow-arrow">&#8594;</div>
-            <div class="flow-step">이용</div>
-          </div>
-        </div>
-        <p style="margin-top:24px;">서비스 특성상 콘텐츠 이용 전 다운로드가 필수였지만, 사용자는 상품 구매를 완료하면 바로 콘텐츠를 들을 수 있을 것이라고 기대했습니다. 이 차이 때문에 구매 이후 다음 행동을 이해하지 못했고, 다운로드 위치와 방법을 묻는 CS가 반복적으로 발생했습니다.</p>
-        <p style="margin-top:16px;">구매 완료 직후에는 앱에서 무엇을 해야 하는지, 나의 콘텐츠 화면에서는 어떤 콘텐츠가 다운로드 전인지, 사용자는 스스로 추론해야 했습니다.</p>`
+          <p class="pd-note">구매 완료 후 다운로드 위치와 현재 상태, 다음 행동을 사용자가 스스로 추론해야 했습니다.</p>
+        </div>`
       },
       {
         icon: '&#x1F50D;',
         title: '기존 화면 분석',
         navLabel: '기존 화면 분석',
-        html: `<p><strong style="color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:1px;">구매내역 중심 구조 = 다운로드 필요성 인지 부족</strong></p>
+        html: `<p>구매내역 중심 구조 = 다운로드 필요성 인지 부족</p>
         <p style="margin-top:16px;">기존 <strong>나의 콘텐츠</strong>는 사용자가 콘텐츠를 바로 실행하는 곳처럼 보이지만, 실제로는 상세 화면 → 다운로드 실행 → 재생 해야 하는 플로우였습니다.</p>
 
         <div class="analysis-2col" style="margin-top:16px;">
@@ -2217,8 +2411,10 @@ const modalData = {
         html: `<div class="result-highlight">
           <p>웹에서 끝난 구매 경험을 앱에서 시작되는 이용 경험으로 연결해, 구매 후 제품 흐름이 끊기는 구간을 보완</p>
         </div>
-        <p style="margin-top:24px;">같은 문제는 모바일 웹에서 구매를 완료하는 순간에도 있었습니다. 구매 완료 화면은 앱으로 넘어가는 것을 유도했지만, 그 방식이 이미 모바일 기기 위에 있는 사용자의 상황과 맞지 않았습니다.</p>
-        <div class="compare-block" style="margin-top:16px;">
+        <h4 style="font-size:16px;font-weight:700;margin:32px 0 12px;color:var(--text);">문제</h4>
+        <p>같은 문제는 모바일 웹에서 구매를 완료하는 순간에도 있었습니다. 웹에서 구매한 콘텐츠 이용은 앱에서 이어져야 했지만, 구매 완료 화면은 앱 실행과 사전 다운로드를 충분히 연결하지 못했습니다.</p>
+        <p style="margin-top:16px;">특히 모바일 웹에서는 같은 화면에 QR코드를 스캔하라는 안내가 노출되어, 이미 모바일 기기를 사용 중인 사용자에게 수행하기 어려운 행동을 요구하고 있었습니다.</p>
+        <div class="compare-block" style="margin-top:24px;">
           <div class="compare-item">
             <div class="compare-label before">As-is</div>
             <img src="img/pay-asis.png" alt="As-is: 결제 완료 후 QR코드 스캔 안내">
@@ -2228,9 +2424,6 @@ const modalData = {
             <img src="img/pay-tobe.png" alt="To-be: 구매한 콘텐츠 확인하기 진입 시 다운로드 유도 시트">
           </div>
         </div>
-        <h4 style="font-size:16px;font-weight:700;margin:32px 0 12px;color:var(--text);">문제</h4>
-        <p>웹 구매 후 콘텐츠 이용은 앱에서 이어져야 했지만, 구매 완료 화면은 앱 실행과 사전 다운로드를 충분히 연결하지 못했습니다.</p>
-        <p style="margin-top:16px;">모바일 웹에서는 같은 화면의 QR코드를 스캔하라는 안내가 노출되어, 사용자가 실제로 수행하기 어려운 행동을 요구하고 있었습니다.</p>
         <h4 style="font-size:16px;font-weight:700;margin:32px 0 12px;color:var(--text);">개선</h4>
         <p>구매한 콘텐츠 확인하기 진입 시 콘텐츠 사용법 안내 시트를 먼저 노출했습니다. 여행 전 미리 다운로드해야 하는 이유를 설명하고, 앱에서 다운로드 버튼으로 앱 실행까지 자연스럽게 연결했습니다.</p>`
       },
@@ -2238,47 +2431,44 @@ const modalData = {
         icon: '&#x1F4CA;',
         title: '결과',
         navLabel: '결과',
-        html: `<p>개선 전 CS 채널에는 "다운로드는 어디서 하나요", "다운로드를 해야 하나요", "다운로드는 어떻게 하나요"처럼 서비스 구조 자체를 묻는 <strong>사용법 문의</strong>가 매주 꾸준히 접수되고 있었습니다. 개선 효과는 이 사용법 문의의 주 평균 추이로 확인했습니다.</p>
+        html: `<p>2026년 5월 15일 배포 전후 동일한 5개 주간 보고 기간의 문의를 같은 기준으로 분류해 비교했습니다. 다운로드 오류와 결제 오류 등 기술적 문의는 제외하고, 다운로드 필요 여부·방법·이용 흐름에 관한 문의를 대상으로 했습니다.</p>
 
         <div class="cs-chart-wrap" style="margin-top:20px;">
-          <div class="cs-chart-title">사용법 문의 주 평균 추이</div>
+          <div class="cs-chart-title">다운로드 이용 문의 변화</div>
           <div class="cs-chart">
             <div class="cs-chart-bars">
               <div class="cs-bar-group">
-                <div class="cs-bar-label">1/12–2/6</div>
-                <div class="cs-bar-track"><div class="cs-bar cs-bar-before" data-val="7.25" data-max="9"></div></div>
-                <div class="cs-bar-val">7.25건</div>
+                <div class="cs-bar-label">배포 전<span class="cs-bar-sub">2026.04.13–05.15</span></div>
+                <div class="cs-bar-track"><div class="cs-bar cs-bar-before" data-val="100" data-max="100"></div></div>
+                <div class="cs-bar-val">지수 100</div>
               </div>
               <div class="cs-bar-group">
-                <div class="cs-bar-label">2/9–3/6</div>
-                <div class="cs-bar-track"><div class="cs-bar cs-bar-mid" data-val="5.5" data-max="9"></div></div>
-                <div class="cs-bar-val">5.5건</div>
-              </div>
-              <div class="cs-bar-group">
-                <div class="cs-bar-label">3/9–4/3</div>
-                <div class="cs-bar-track"><div class="cs-bar cs-bar-after" data-val="4.0" data-max="9"></div></div>
-                <div class="cs-bar-val cs-bar-val-accent">4.0건</div>
+                <div class="cs-bar-label">배포 후<span class="cs-bar-sub">2026.05.18–06.19</span></div>
+                <div class="cs-bar-track"><div class="cs-bar cs-bar-after" data-val="60" data-max="100"></div></div>
+                <div class="cs-bar-val cs-bar-val-accent">지수 60</div>
               </div>
             </div>
             <div class="cs-chart-legend">
-              <span class="cs-legend-dot cs-before"></span><span>개선 전</span>
-              <span class="cs-legend-dot cs-after"></span><span>개선 후</span>
+              <span class="cs-legend-dot cs-before"></span><span>배포 전</span>
+              <span class="cs-legend-dot cs-after"></span><span>배포 후</span>
             </div>
           </div>
-          <div class="cs-chart-note">주 평균 약 45% 감소 · 사용법 문의 기준</div>
+          <div class="cs-chart-note">배포 전 관련 문의를 100으로 환산</div>
         </div>
 
         <div class="result-highlight" style="margin-top:20px;">
-          <div class="big-number">45%</div>
-          <p>사용법 문의 주 평균 <strong style="color:var(--text);">7.25건 → 4.0건</strong>으로 감소 (1/12–2/6 구간 대비 3/9–4/3 구간 기준)</p>
+          <div class="big-number">40%&darr;</div>
+          <p>다운로드 필요 여부와 이용 방법에 관한 문의 감소</p>
+          <p style="margin-top:6px;font-size:13px;">배포 전후 동일한 5개 주간 보고 기간 비교</p>
         </div>
 
         <ul style="margin-top:24px;">
-          <li>구매 후 다운로드 위치·필요 여부를 묻는 사용법 문의가 큰 폭으로 감소</li>
-          <li>사용자가 다운로드 필요 여부와 위치를 더 쉽게 인지</li>
-          <li>구매 후 앱 이동, 다운로드, 재생으로 이어지는 다음 행동의 혼란 감소</li>
-          <li>내부 CS 대응 부담 감소 피드백</li>
-        </ul>`
+          <li>구매 완료부터 다운로드·재생까지 다음 행동을 하나의 흐름으로 연결</li>
+          <li>다운로드 전·진행 중·완료 상태별 행동 기준 명확화</li>
+          <li>다운로드 필요 여부와 이용 방법에 관한 문의 40% 감소</li>
+        </ul>
+
+        <p style="margin-top:20px;font-size:12px;color:var(--text-secondary);line-height:1.6;">다운로드 필요 여부·방법·이용 흐름에 관한 문의를 기준으로 분류했습니다. 다운로드 오류, 결제 오류 등 기술적 문의는 제외했습니다.</p>`
       }
     ]
   },
@@ -2453,43 +2643,95 @@ const modalData = {
         icon: '&#x26A0;',
         title: '문제 정의',
         navLabel: '문제 정의',
-        html: `<p>팀 내 디자이너가 1명인 상황에서 간단한 화면 시안도 디자이너의 작업 대기열에 의존해야 했습니다. AI를 활용해 화면 초안을 만들 수는 있었지만, 디자인 규칙이 구조화되어 있지 않으면 AI가 매번 다른 컴포넌트, 다른 스타일, 다른 화면 구성을 제안하는 문제가 있었습니다.</p>
+        html: `<div class="ai-point">AI는 화면을 만들 수 있었지만, <span class="hl">우리 서비스의 디자인 기준까지 판단할 수는 없었습니다.</span></div>
+
+        <p>디자인 규칙이 AI가 이해할 수 있는 형태로 구조화되어 있지 않아, AI 결과물을 실제 업무에 바로 활용하기 어려웠습니다.</p>
         <ul style="margin-top:16px;">
-          <li>디자이너 1명 — 간단한 시안도 대기 시간 발생</li>
-          <li>AI 결과물의 컴포넌트와 스타일이 일관되지 않음</li>
-          <li>개발자가 디자인 기준을 하나하나 지정해야 함</li>
-          <li>컴포넌트 규칙, 금지사항, 상태값이 AI가 읽기 좋은 형태가 아님</li>
-        </ul>`
+          <li>같은 화면을 요청해도 AI가 매번 다른 컴포넌트와 스타일을 제안</li>
+          <li>기존 서비스에 없는 색상, 간격, 버튼과 상태 표현을 임의로 생성</li>
+          <li>개발자와 디자이너가 결과물을 다시 확인하고 기준을 일일이 지정해야 함</li>
+        </ul>
+
+        <p class="pd-note">팀 내 디자이너가 1명인 상황에서 간단한 화면 초안도 디자이너의 작업 대기열에 의존했습니다. AI로 초안을 만들 수는 있었지만, 기존 디자인 기준이 AI가 이해할 수 있는 규칙으로 정리되어 있지 않아 결과물을 다시 검수하고 수정해야 했습니다.</p>
+
+        <h4 style="font-size:16px;font-weight:700;margin:28px 0 12px;color:var(--text);">AI 적용 전 결과 — 반복된 오류 사례</h4>
+        <div class="ai-errata">
+          <div class="ai-errata-item"><span class="ai-errata-mark">&#x2715;</span>존재하지 않는 버튼 스타일 사용</div>
+          <div class="ai-errata-item"><span class="ai-errata-mark">&#x2715;</span>정의되지 않은 색상과 간격 사용</div>
+          <div class="ai-errata-item"><span class="ai-errata-mark">&#x2715;</span>모달과 바텀시트의 사용 조건 혼동</div>
+          <div class="ai-errata-item"><span class="ai-errata-mark">&#x2715;</span>로딩 · 오류 · 빈 상태 누락</div>
+          <div class="ai-errata-item"><span class="ai-errata-mark">&#x2715;</span>서비스 톤과 다른 문구 생성</div>
+        </div>`
+      },
+      {
+        icon: '&#x1F3AF;',
+        title: '핵심 결정',
+        navLabel: '핵심 결정',
+        html: `<div class="ai-point">디자인 시스템을 참고용 문서에서, <span class="hl">AI가 실행하고 검증할 수 있는 규칙</span>으로 전환했습니다.</div>
+
+        <p>무엇을 만들었는지보다, 어떤 설계 원칙을 선택했는지를 기준으로 세 가지로 정리했습니다.</p>
+        <div class="ai-cards cols-3">
+          <div class="ai-card">
+            <div class="ai-card-num">01</div>
+            <div class="ai-card-title">기준과 실행 규칙 분리</div>
+            <div class="ai-card-desc">전역 가이드와 디자인 토큰은 서비스 전체의 기준을 담당하고, 컴포넌트 문서는 실제 화면을 구성할 때 필요한 실행 규칙을 담당하도록 구분했습니다.</div>
+          </div>
+          <div class="ai-card">
+            <div class="ai-card-num">02</div>
+            <div class="ai-card-title">정상 사례와 금지 기준 함께 정의</div>
+            <div class="ai-card-desc">AI가 임의로 판단하지 않도록 Variant, 상태값, 사용 조건뿐 아니라 금지사항과 예외 조건도 함께 정리했습니다.</div>
+          </div>
+          <div class="ai-card">
+            <div class="ai-card-num">03</div>
+            <div class="ai-card-title">생성 후 검증 가능한 구조</div>
+            <div class="ai-card-desc">AI가 화면을 생성한 뒤 색상, 간격, 타이포, 상태, 문구가 기준에 맞는지 스스로 확인할 수 있도록 셀프 체크 항목을 포함했습니다.</div>
+          </div>
+        </div>
+
+        <div class="flow-diagram" style="margin-top:24px;">
+          <div class="flow-diagram-title">설계한 흐름</div>
+          <div class="flow-row">
+            <div class="flow-step">기준 정의</div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-step">화면 생성</div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-step">규칙 검토</div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-step">결과 수정</div>
+          </div>
+        </div>`
       },
       {
         icon: '&#x1F4C4;',
         title: '정리한 문서 구조',
         navLabel: '정리한 문서 구조',
-        html: `<p>디자인 문서를 4개 축으로 나눠 정리했습니다. 전역 가이드와 토큰이 기준을 잡고, 그 위에 컴포넌트별 규칙 16개가 실제 화면 조합 단위를 담당합니다.</p>
+        html: `<div class="ai-point">사람과 AI가 <span class="hl">같은 디자인 기준</span>을 읽도록, 문서의 역할을 네 가지로 분리했습니다.</div>
+
+        <p>파일의 개수보다 각 문서가 어떤 판단을 담당하는지를 먼저 읽히도록 구성했습니다.</p>
 
         <div class="doc-diagram">
           <div class="doc-diagram-root">&#x1F4C1; TourLive 디자인 문서화 시스템</div>
           <div class="doc-diagram-connector"></div>
           <div class="doc-file-grid">
             <div class="doc-file-card">
-              <div class="doc-file-type">.md</div>
-              <div class="doc-file-name">tourlive_dg_guide.md</div>
-              <div class="doc-file-desc">전역 디자인 시스템 가이드 — 전체 원칙과 사용 기준</div>
+              <div class="doc-file-role">전역 가이드</div>
+              <div class="doc-file-desc">서비스 원칙과 전체 사용 기준</div>
+              <div class="doc-file-name sub">tourlive_dg_guide.md</div>
             </div>
             <div class="doc-file-card">
-              <div class="doc-file-type">.json</div>
-              <div class="doc-file-name">tourlive_dg_tokens.json</div>
-              <div class="doc-file-desc">색상 · 간격 · 타이포 · radius · shadow 토큰</div>
+              <div class="doc-file-role">디자인 토큰</div>
+              <div class="doc-file-desc">색상 · 간격 · 타이포 · Radius · Shadow의 고정값</div>
+              <div class="doc-file-name sub">tourlive_dg_tokens.json</div>
             </div>
             <div class="doc-file-card">
-              <div class="doc-file-type">.md</div>
-              <div class="doc-file-name">tourlive_ux_writing.md</div>
-              <div class="doc-file-desc">톤앤매너 · 금지어 · 문장 패턴 라이브러리</div>
+              <div class="doc-file-role">UX Writing</div>
+              <div class="doc-file-desc">톤앤매너 · 금지어 · 문맥별 문장 기준</div>
+              <div class="doc-file-name sub">tourlive_ux_writing.md</div>
             </div>
-            <div class="doc-file-card accent">
-              <div class="doc-file-type">.md &times; 16</div>
-              <div class="doc-file-name">components/*.md</div>
-              <div class="doc-file-desc">컴포넌트별 variant · 상태값 · 금지사항 · 셀프 체크</div>
+            <div class="doc-file-card">
+              <div class="doc-file-role">컴포넌트 규칙 16개</div>
+              <div class="doc-file-desc">Variant · 상태 · 사용 조건 · 금지사항 · 셀프 체크</div>
+              <div class="doc-file-name sub">components/*.md</div>
             </div>
           </div>
 
@@ -2523,26 +2765,71 @@ const modalData = {
           </div>
         </div>
 
-        <p style="margin-top:16px;">각 컴포넌트 문서에는 variant, 상태값, 금지사항, 셀프 체크를 포함해 AI가 산출물을 만든 뒤 스스로 규칙 위반 여부를 검토할 수 있도록 했습니다.</p>`
+        <p class="pd-note">전역 원칙과 토큰이 기준을 만들고, 컴포넌트 규칙과 UX Writing이 화면 단위의 판단을 담당합니다.</p>`
       },
       {
-        icon: '&#x1F3AF;',
-        title: '개선 방향',
-        navLabel: '개선 방향',
-        html: `<ul>
-          <li>AI가 읽을 수 있는 전역 디자인 가이드 작성</li>
-          <li>디자인 토큰을 읽기 전용 기준으로 설정 (AI 수정 방지)</li>
-          <li>금지사항과 예외 케이스 명시로 임의 UI 생성 방지</li>
-          <li>구현 전 필수 게이트 (색상, 간격, 타이포, 문구 등 확인)</li>
-          <li>UX Writing 기준까지 함께 문서화</li>
-          <li>화면 조합 사이트로 확장 가능한 기반 마련</li>
-        </ul>`
+        icon: '&#x1F4D0;',
+        title: '규칙 설계 예시',
+        navLabel: '규칙 설계 예시',
+        html: `<div class="ai-point">컴포넌트의 모양뿐 아니라, <span class="hl">언제 사용하고 무엇을 하지 않아야 하는지</span>까지 정의했습니다.</div>
+
+        <p>전체 문서를 다시 설명하기보다, button.md 하나로 컴포넌트 규칙이 담고 있는 판단의 깊이를 보여줍니다.</p>
+
+        <div class="ai-doc">
+          <div class="ai-doc-head">
+            <span class="ai-doc-dot"></span><span class="ai-doc-dot"></span><span class="ai-doc-dot"></span>
+            <span class="ai-doc-file">button.md</span>
+            <span class="ai-doc-tag">구조 예시</span>
+          </div>
+          <div class="ai-doc-body">
+            <div class="ai-doc-row"><span class="ai-doc-key">역할</span><span class="ai-doc-val">CTA · Secondary · Text 등 버튼의 역할 구분</span></div>
+            <div class="ai-doc-row"><span class="ai-doc-key">사용 조건</span><span class="ai-doc-val">한 화면에서 가장 중요한 행동을 CTA로 설정</span></div>
+            <div class="ai-doc-row"><span class="ai-doc-key">상태</span><span class="ai-doc-val">Default · Pressed · Disabled · Loading</span></div>
+            <div class="ai-doc-row"><span class="ai-doc-key">금지사항</span><span class="ai-doc-val">같은 위계의 CTA를 한 화면에 반복 사용하지 않음</span></div>
+            <div class="ai-doc-row"><span class="ai-doc-key">셀프 체크</span><span class="ai-doc-val">색상, 문구, 상태, 위치가 기준에 맞는지 생성 후 확인</span></div>
+          </div>
+        </div>
+
+        <p class="pd-note">AI가 결과를 임의로 조합하지 않고, 선택과 검토에 사용할 판단 기준을 제공하는 것이 목적이었습니다.</p>`
+      },
+      {
+        icon: '&#x2696;',
+        title: '적용 전후 검증',
+        navLabel: '적용 전후 검증',
+        html: `<div class="ai-point">같은 화면을 요청해 <span class="hl">문서 적용 전후</span>의 규칙 준수 여부를 비교했습니다.</div>
+
+        <p>디자인 문서가 실제 AI 결과에 어떤 차이를 만드는지 정성적으로 비교했습니다.</p>
+
+        <div class="player-visual-board">
+          <div class="player-visual-card">
+            <div class="player-visual-head"><span class="player-visual-label before">문서 적용 전</span></div>
+            <div class="ai-clist neg">
+              <div class="ai-clist-item">임의 컴포넌트 생성</div>
+              <div class="ai-clist-item">정의되지 않은 색상과 간격 사용</div>
+              <div class="ai-clist-item">상태와 예외 처리 누락</div>
+              <div class="ai-clist-item">서비스 톤과 다른 문구</div>
+            </div>
+          </div>
+          <div class="player-visual-card after">
+            <div class="player-visual-head"><span class="player-visual-label after">문서 적용 후</span></div>
+            <div class="ai-clist pos">
+              <div class="ai-clist-item">기존 컴포넌트 기준 적용</div>
+              <div class="ai-clist-item">디자인 토큰 범위 안에서 화면 구성</div>
+              <div class="ai-clist-item">상태와 예외 조건 반영</div>
+              <div class="ai-clist-item">UX Writing 기준에 맞는 문구 사용</div>
+            </div>
+          </div>
+        </div>
+
+        <p class="pd-note">이 비교는 화면의 완성도를 평가하기보다, AI가 정의된 디자인 기준을 얼마나 일관되게 적용하는지 확인하기 위한 검증이었습니다.</p>`
       },
       {
         icon: '&#x1F9E9;',
         title: '화면 조립기 구현',
         navLabel: '화면 조립기 구현',
-        html: `<p>정리한 디자인 문서(가이드, 토큰, 컴포넌트 규칙, UX Writing 기준)를 실제로 적용해볼 수 있도록, 컴포넌트를 드래그해 화면을 조립하는 <strong>화면 조립기</strong>를 직접 만들었습니다.</p>
+        html: `<div class="ai-point">문서에 정의한 규칙이 <span class="hl">실제 화면 조합에서도 작동하는지</span> 검증했습니다.</div>
+
+        <p>문서로 정리한 기준이 실제 화면을 구성할 때도 유지되는지 확인하기 위해, 정의된 컴포넌트를 조합하는 화면 조립기를 구현했습니다.</p>
         <a class="tool-link-btn" href="시안%20생성기/화면조립기.html" target="_blank" rel="noopener noreferrer">
           <span class="tool-link-icon">&#x1F9E9;</span>
           <span class="tool-link-text">
@@ -2552,37 +2839,91 @@ const modalData = {
           <span class="tool-link-arrow">&rarr;</span>
         </a>
         <ul style="margin-top:16px;">
-          <li>홈, 목록/검색, 투어 상세, 마이페이지, 플레이어 등 화면 유형별 기본 템플릿 제공</li>
-          <li>상단 바, 리스트, 프로필, 아코디언 등 카테고리화된 컴포넌트를 드래그해 캔버스에 조립</li>
-          <li>레이어 패널에서 조립한 요소의 순서와 구성을 바로 확인·수정</li>
-          <li>조립한 화면은 이미지 또는 HTML 파일로 바로 내보내기(export) 가능</li>
+          <li>정의된 컴포넌트를 화면 유형에 맞게 조합</li>
+          <li>레이어 구조에서 요소의 순서와 구성 확인</li>
+          <li>조합한 결과를 이미지 또는 HTML로 내보내 협업에 활용</li>
         </ul>
-        <p style="margin-top:16px;">문서로만 존재하던 규칙을 도구 안에 그대로 반영해, 컴포넌트를 조합하는 것만으로도 디자인 시스템 기준에서 크게 벗어나지 않는 화면을 만들 수 있도록 했습니다.</p>`
+
+        <div class="flow-diagram" style="margin-top:24px;">
+          <div class="flow-diagram-title">사용 흐름</div>
+          <div class="flow-row">
+            <div class="flow-step">화면 유형 선택</div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-step">컴포넌트 조합</div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-step">구조 확인</div>
+            <div class="flow-arrow">&rarr;</div>
+            <div class="flow-step">결과 전달</div>
+          </div>
+        </div>
+
+        <h4 style="font-size:16px;font-weight:700;margin:28px 0 8px;color:var(--text);">작업 범위</h4>
+        <div class="ai-scope">
+          <span class="ai-scope-chip">기획 및 구조 설계</span>
+          <span class="ai-scope-chip">디자인 규칙 적용</span>
+          <span class="ai-scope-chip">AI를 활용한 프로토타입 구현</span>
+          <span class="ai-scope-chip">결과 검수 및 수정</span>
+        </div>
+
+        <p class="pd-note">화면 조립기는 독립적인 노코드 제작 도구가 아니라, 디자인 문서의 적용 가능성을 확인하기 위한 검증 도구입니다.</p>`
       },
       {
         icon: '&#x270F;',
         title: 'UX Writing 체커',
         navLabel: 'UX Writing 체커',
-        html: `<p>화면 안의 문구도 같은 기준으로 검증할 수 있도록, 조립기 안에 <strong>UX Writing 체커</strong>를 함께 만들었습니다. 버튼, 토스트, 팝업 제목/본문, 빈 상태 등 문맥을 선택하면 그 문맥에 맞는 규칙으로 입력한 문구를 분석합니다.</p>
-        <ul style="margin-top:16px;">
-          <li>금지 용어와 대체 표현을 자동으로 감지 (예: "재다운로드" → "다시 다운로드", "오프라인 저장" → "다운로드")</li>
-          <li>문맥별 톤앤매너(해요체 등) 위반 여부를 오류·경고로 구분해 표시</li>
-          <li>문맥별 문장 구조와 예시를 함께 제공해 새로 쓰는 문구도 기준에 맞게 작성 가능</li>
-        </ul>
-        <p style="margin-top:16px;">디자이너가 매번 문서를 열어 규칙을 확인하지 않아도, 도구 안에서 바로 검증하고 수정할 수 있게 되었습니다.</p>`
+        html: `<div class="ai-point">화면의 형태뿐 아니라, 사용자에게 전달되는 <span class="hl">문구도 같은 기준으로 검증했습니다.</span></div>
+
+        <p>단순 문자열 치환이 아니라, 문맥별 Writing 기준을 적용해 입력에서 수정 제안까지 이어지도록 만들었습니다.</p>
+
+        <div class="ai-uxw">
+          <div class="ai-uxw-step">
+            <div class="ai-uxw-label">입력</div>
+            <div class="ai-uxw-text">"콘텐츠를 재다운로드 해주세요."</div>
+          </div>
+          <div class="ai-uxw-arrow">&#8595;</div>
+          <div class="ai-uxw-step detect">
+            <div class="ai-uxw-label">감지</div>
+            <div class="ai-uxw-text">'재다운로드'는 서비스에서 사용하지 않는 표현</div>
+          </div>
+          <div class="ai-uxw-arrow">&#8595;</div>
+          <div class="ai-uxw-step suggest">
+            <div class="ai-uxw-label">제안</div>
+            <div class="ai-uxw-text">"콘텐츠를 다시 다운로드해 주세요."</div>
+            <div class="ai-uxw-basis">근거 · 서비스 용어와 자연스러운 행동 표현 기준 적용</div>
+          </div>
+        </div>
+
+        <h4 style="font-size:16px;font-weight:700;margin:28px 0 8px;color:var(--text);">체커가 확인하는 범위</h4>
+        <ul>
+          <li>금지 용어와 대체 표현</li>
+          <li>문맥별 말투와 문장 구조</li>
+          <li>버튼, 토스트, 팝업, 빈 상태별 작성 기준</li>
+        </ul>`
       },
       {
         icon: '&#x1F4CA;',
-        title: '결과',
-        navLabel: '결과',
-        html: `<ul>
-          <li>AI 결과물이 이전보다 더 일관되게 생성</li>
-          <li>개발자가 디자인을 하나하나 지정해야 하는 부담 감소</li>
-          <li>디자이너가 모든 간단한 시안을 직접 만들지 않아도 되는 협업 구조 확보</li>
-          <li>디자인 시스템 기준을 사람과 AI 모두 읽을 수 있는 형태로 전환</li>
-          <li>md 문서 기준을 실제 화면 조립기와 UX Writing 체커로 구현해 검증</li>
+        title: '결과와 다음 검증',
+        navLabel: '결과와 다음 검증',
+        html: `<div class="ai-point">디자인 기준을 사람만 참고하는 문서에서, <span class="hl">사람과 AI가 함께 사용하는 실행 규칙</span>으로 확장했습니다.</div>
+
+        <h4 style="font-size:16px;font-weight:700;margin:20px 0 8px;color:var(--text);">확인된 산출물과 검증</h4>
+        <ul>
+          <li>전역 가이드, 디자인 토큰, UX Writing 기준을 역할별로 구조화</li>
+          <li>16개 컴포넌트의 Variant, 상태, 금지사항, 셀프 체크 문서화</li>
+          <li>화면 조립기를 통해 컴포넌트 규칙의 화면 적용 가능성 검증</li>
+          <li>UX Writing 체커를 통해 문구 기준의 적용 가능성 검증</li>
         </ul>
-        <p style="margin-top:16px;font-size:14px;color:var(--text-secondary);font-style:italic;">이 프로젝트는 AI를 단순히 화면을 만드는 도구로 사용한 것이 아니라, AI가 일관된 디자인 결과를 만들 수 있도록 디자인 기준과 컴포넌트 규칙을 구조화한 작업입니다.</p>`
+        <!-- TODO(beth): 실제 팀에서 사용한 기록이나 피드백이 확인되면 이 위 목록에 결과로 추가 -->
+
+        <h4 style="font-size:16px;font-weight:700;margin:28px 0 8px;color:var(--text);">다음 검증</h4>
+        <div class="ai-next">
+          <div class="ai-next-item">실제 팀 업무에서 초안 작성 시간 변화 확인</div>
+          <div class="ai-next-item">문서 적용 전후 규칙 위반 항목 비교</div>
+          <div class="ai-next-item">개발자와 비디자이너 사용성 테스트</div>
+          <div class="ai-next-item">반복 사용 과정에서 문서와 컴포넌트 규칙 보완</div>
+        </div>
+
+        <p class="pd-note">도구를 만드는 것보다, 반복 사용을 통해 규칙이 실제 협업에서도 유효한지 검증하고 보완하는 것이 다음 단계입니다.</p>`
       }
     ]
   },
